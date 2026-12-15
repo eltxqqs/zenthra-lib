@@ -125,7 +125,7 @@ zenthra-lib/
     |   |-- icons.luau            - Lucide spritesheet resolver and alias map
     |   |-- util.luau             - Instance creation, tweens, layout helpers, key formatting
     |   |-- theme.luau            - Live reactive theme bindings and accent derivation
-    |   |-- config.luau           - Debounced JSON config encoder/decoder and flag store
+    |   |-- config.luau           - JSON config store, profiles, autoload, Base64 share codes, clipboard
     |   |-- notify.luau           - Stacked corner toast notification system
     |   \-- binds.luau            - Shared keybind registry, inline chips, and notify bells
     |-- components/
@@ -145,6 +145,7 @@ zenthra-lib/
     |-- media/
     |   \-- media_manager.luau    - Static, GIF, and sprite-sheet background media manager
     \-- window/
+        |-- config_tab.luau       - Built-in Configs tab (profiles, autoload, share & clipboard)
         \-- window.luau           - Window chrome, scaling, drag, mouse unlock, keybind HUD, Gui tab
 ```
 
@@ -156,7 +157,7 @@ Every library, window, tab, module, and component method accepts both `snake_cas
 
 | Method (`snake_case` / `PascalCase`) | Description |
 | --- | --- |
-| `window(config)` / `Window(config)` / `create_window(config)` / `CreateWindow(config)` | Opens a new window with built-in `Gui` tab and returns `window_api`. |
+| `window(config)` / `Window(config)` / `create_window(config)` / `CreateWindow(config)` | Opens a new window with built-in `Configs` and `Gui` tabs and returns `window_api`. |
 | `notify(options, text?)` / `Notify(options, text?)` | Pushes a corner toast notification. Accepts a table or `(title, text)`. |
 | `set_theme(overrides)` / `SetTheme(overrides)` | Applies partial or full `Color3` palette overrides live across all bound elements. |
 | `set_accent(color)` / `SetAccent(color)` | Sets the primary accent color and automatically derives `accent_soft`. |
@@ -165,6 +166,15 @@ Every library, window, tab, module, and component method accepts both `snake_cas
 | `get_notify_position()` / `GetNotifyPosition()` | Returns the active toast corner name. |
 | `on_binds_changed(listener)` / `OnBindsChanged(listener)` | Registers a listener invoked whenever keybinds are added, changed, or cleared. |
 | `save_config()` / `SaveConfig()` | Immediately flushes `zenthra.flags` to the active config JSON file. |
+| `list_configs()` / `ListConfigs()` | Lists saved local config profile names (`{ "None", ... }`) under `<config_folder>/configs`. |
+| `save_config_profile(name)` / `SaveConfigProfile(name)` | Saves a snapshot of current flags to `<config_folder>/configs/<name>.json`. |
+| `load_config_profile(name)` / `LoadConfigProfile(name)` | Loads a saved profile and applies every flag live to modules, controls, theme, and binds. |
+| `delete_config_profile(name)` / `DeleteConfigProfile(name)` | Deletes `<config_folder>/configs/<name>.json` and clears auto-load if it matched. |
+| `get_autoload_config()` / `GetAutoloadConfig()` | Returns the active auto-load profile name or `"None"`. |
+| `set_autoload_config(name?)` / `SetAutoloadConfig(name?)` | Sets (or clears when `nil`/`"None"`) the auto-load profile stored in `_autoload.txt`. |
+| `export_config(format?)` / `ExportConfig(format?)` | Serializes current flags to `"ZENTHRA_CFG:<base64>"` (default) or `"Raw JSON"`. |
+| `import_config(code_or_json)` / `ImportConfig(code_or_json)` | Parses a `ZENTHRA_CFG:` share code, raw Base64, or raw JSON string and applies it live. |
+| `apply_config(payload, save_after?)` / `ApplyConfig(payload, save_after?)` | Decodes a config table and applies all values live to controls, modules, rainbow states, and keybinds. |
 | `get_flag(flag)` / `GetFlag(flag)` | Reads the current value of `flag` from `zenthra.flags`. |
 | `init()` / `Init()` | Returns the library handle (compatibility no-op; services are cached on load). |
 
@@ -172,7 +182,7 @@ Shared tables exposed in both cases: `flags`/`Flags`, `options`/`Options`, `wind
 
 ### Window
 
-**Config options:** `title`/`Title`/`name`/`Name`, `subtitle`/`Subtitle`/`SubTitle`, `toggle_key`/`ToggleKey`, `accent`/`Accent`, `theme`/`Theme`, `icon`/`Icon`, `config_folder`/`ConfigFolder` (pass `false` to disable saving), `config_name`/`ConfigName`, `media_folder`/`MediaFolder`, `sheet_api_url`/`SheetApiUrl`, `cleanup_key`/`CleanupKey`, `on_destroy`/`OnDestroy`.
+**Config options:** `title`/`Title`/`name`/`Name`, `subtitle`/`Subtitle`/`SubTitle`, `toggle_key`/`ToggleKey`, `accent`/`Accent`, `theme`/`Theme`, `icon`/`Icon`, `config_folder`/`ConfigFolder` (pass `false` to disable saving), `config_name`/`ConfigName`, `config_tab`/`ConfigTab` (pass `false` to hide the built-in `Configs` tab), `media_folder`/`MediaFolder`, `sheet_api_url`/`SheetApiUrl`, `cleanup_key`/`CleanupKey`, `on_destroy`/`OnDestroy`.
 
 **Methods:**
 - `tab(config)` / `Tab(config)` - Creates a sidebar tab and two-column page.
@@ -180,6 +190,8 @@ Shared tables exposed in both cases: `flags`/`Flags`, `options`/`Options`, `wind
 - `toggle()` / `Toggle()` - Toggles minimized state or hides the window when `zenthra_hide_minimized` is enabled.
 - `set_visible(state)` / `SetVisible(state)` - Shows or hides the window with scale and fade animation.
 - `destroy()` / `Destroy()` - Unbinds input/mouse hooks, runs `on_destroy` and `cleanup_key`, stops media, saves config, and destroys all GUIs.
+- `load()` / `Load()` / `load_config()` / `LoadConfig()` - Replays saved flags onto mounted controls and modules, then invokes `on_config_loaded`.
+- `refresh_configs(select_name?)` / `RefreshConfigs(select_name?)` - Refreshes the built-in `Configs` tab profile dropdown and auto-load label.
 - `compact_pill_active()` / `CompactPillActive()` - Returns whether the window is minimized in compact pill mode.
 - `refresh_minimized()` / `RefreshMinimized()` - Recomputes minimized width/chrome after toggling compact mode.
 
@@ -206,6 +218,13 @@ All interactive components return a controller supporting `get()` / `Get()`, `se
 - **Button:** clickable row with press animation and `callback`.
 - **Colorpicker:** HSV square + hue slider + hex/RGB inputs + `set_rainbow(state)` / `SetRainbow(state)`.
 - **Paragraph & Divider:** rich-text info blocks and horizontal separators.
+
+### Built-in `Configs` Tab & Profile System
+
+Every window automatically includes a pinned `Configs` tab (above `Gui`; disable with `ConfigTab = false`) backed by `<config_folder>/configs/*.json` and `<config_folder>/configs/_autoload.txt`:
+- **Config Profiles (Left):** `Config Name` input (`cfg_new_name`), `Saved Configs` dropdown (`cfg_selected_profile`), `Auto-Load Profile` status paragraph, **Create / Save Config**, **Load Selected Config**, **Overwrite Selected Config**, **Delete Selected Config** (two-click 5-second confirmation), **Set Selected as Auto-Load**, and **Refresh Config List**.
+- **Share & Clipboard (Right):** `Export Format` dropdown (`cfg_export_format`: `"Share Code (ZENTHRA_CFG)"` or `"Raw JSON"`), **Export Config to Clipboard**, `Config Code / JSON` input (`cfg_import_code`), **Import from Code Box**, and **Import from Clipboard**.
+- **Live Apply & Auto-Load:** Loading or importing a config decodes `Color3` and `EnumItem` values, updates live modules, controls, colorpicker rainbow modes, inline keybinds/bells, and theme colors, and persists to the active `<config_folder>/<config_name>.json`. Transient UI flags (`cfg_new_name`, `cfg_selected_profile`, `cfg_import_code`, `cfg_export_format`) are excluded from snapshots and exports. Degrades cleanly with zero errors when `ConfigFolder = false` or executor filesystem/clipboard APIs are unavailable.
 
 ### Built-in `Gui` Tab Flags
 

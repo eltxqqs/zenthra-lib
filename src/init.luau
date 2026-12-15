@@ -26,6 +26,7 @@ require("./layout/module_card")
 require("./layout/page")
 require("./layout/tab")
 require("./media/media_manager")
+require("./window/config_tab")
 require("./window/window")
 
 type __core_bus = __types.__core_bus
@@ -93,6 +94,51 @@ local __config_save = __api(function(): ()
 	__save_fn()
 end)
 
+local __config_list = __api(function(): { string }
+	local __list_fn: any = __core.config.__list_profiles or __core.config.list_profiles
+	return __list_fn()
+end)
+
+local __config_save_profile = __api(function(__name: any): (boolean, any)
+	local __fn: any = __core.config.__save_profile or __core.config.save_profile
+	return __fn(__name)
+end)
+
+local __config_load_profile = __api(function(__name: any): (boolean, any)
+	local __fn: any = __core.config.__load_profile or __core.config.load_profile
+	return __fn(__name)
+end)
+
+local __config_delete_profile = __api(function(__name: any): (boolean, any)
+	local __fn: any = __core.config.__delete_profile or __core.config.delete_profile
+	return __fn(__name)
+end)
+
+local __config_get_autoload = __api(function(): string
+	local __fn: any = __core.config.__get_autoload or __core.config.get_autoload
+	return __fn()
+end)
+
+local __config_set_autoload = __api(function(__name: any): (boolean, any)
+	local __fn: any = __core.config.__set_autoload or __core.config.set_autoload
+	return __fn(__name)
+end)
+
+local __config_export = __api(function(__format: string?): (string?, string?)
+	local __fn: any = __core.config.__export_string or __core.config.export_string
+	return __fn(__format)
+end)
+
+local __config_import = __api(function(__raw: any): (boolean, any)
+	local __fn: any = __core.config.__import_string or __core.config.import_string
+	return __fn(__raw)
+end)
+
+local __config_apply = __api(function(__payload: any, __save_after: boolean?): (boolean, any)
+	local __fn: any = __core.config.__apply_payload or __core.config.apply_payload
+	return __fn(__payload, __save_after)
+end)
+
 local __flag_get = __api(function(__flag: string): any
 	return __zenthra.Flags[__flag]
 end)
@@ -112,6 +158,15 @@ __zenthra.SetNotifyPosition = __notify_set_position
 __zenthra.GetNotifyPosition = __notify_get_position
 __zenthra.OnBindsChanged = __binds_on_changed
 __zenthra.SaveConfig = __config_save
+__zenthra.ListConfigs = __config_list
+__zenthra.SaveConfigProfile = __config_save_profile
+__zenthra.LoadConfigProfile = __config_load_profile
+__zenthra.DeleteConfigProfile = __config_delete_profile
+__zenthra.GetAutoloadConfig = __config_get_autoload
+__zenthra.SetAutoloadConfig = __config_set_autoload
+__zenthra.ExportConfig = __config_export
+__zenthra.ImportConfig = __config_import
+__zenthra.ApplyConfig = __config_apply
 __zenthra.GetFlag = __flag_get
 __zenthra.Init = __init_self
 
@@ -126,6 +181,15 @@ __zenthra.set_notify_position = __notify_set_position
 __zenthra.get_notify_position = __notify_get_position
 __zenthra.on_binds_changed = __binds_on_changed
 __zenthra.save_config = __config_save
+__zenthra.list_configs = __config_list
+__zenthra.save_config_profile = __config_save_profile
+__zenthra.load_config_profile = __config_load_profile
+__zenthra.delete_config_profile = __config_delete_profile
+__zenthra.get_autoload_config = __config_get_autoload
+__zenthra.set_autoload_config = __config_set_autoload
+__zenthra.export_config = __config_export
+__zenthra.import_config = __config_import
+__zenthra.apply_config = __config_apply
 __zenthra.get_flag = __flag_get
 __zenthra.init = __init_self
 

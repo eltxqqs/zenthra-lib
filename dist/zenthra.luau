@@ -278,6 +278,7 @@ type __bind_entry = {
 	Flag: string?,
 	Label: string?,
 	Key: EnumItem?,
+	_sync: ((key: EnumItem?) -> ())?,
 }
 
 type __keybind_attach_settings = {
@@ -351,6 +352,7 @@ type __window_config = {
 	SectionFlagPrefix: string?,
 	UnlockFirstPerson: boolean?,
 	BindGameCursor: boolean?,
+	ConfigTab: boolean?,
 	title: string?,
 	name: string?,
 	subtitle: string?,
@@ -370,6 +372,7 @@ type __window_config = {
 	section_flag_prefix: string?,
 	unlock_first_person: boolean?,
 	bind_game_cursor: boolean?,
+	config_tab: boolean?,
 }
 
 type __tab_config = {
@@ -377,11 +380,13 @@ type __tab_config = {
 	Name: string?,
 	Icon: string?,
 	Internal: boolean?,
+	LayoutOrder: number?,
 	OnSelect: ((tab: __tab_api) -> ())?,
 	title: string?,
 	name: string?,
 	icon: string?,
 	internal: boolean?,
+	layout_order: number?,
 	on_select: ((tab: __tab_api) -> ())?,
 }
 
@@ -726,6 +731,14 @@ type __window_api = {
 	OnDestroy: (() -> ())?,
 	OnConfigLoaded: (() -> ())?,
 	on_config_loaded: (() -> ())?,
+	GuiTab: __tab_api?,
+	gui_tab: __tab_api?,
+	ConfigTab: __tab_api?,
+	config_tab: __tab_api?,
+	ConfigsTab: __tab_api?,
+	configs_tab: __tab_api?,
+	RefreshConfigs: ((self: __window_api, select_name: string?) -> ())?,
+	refresh_configs: ((self: __window_api, select_name: string?) -> ())?,
 	_destroying: boolean?,
 	CompactPillActive: (self: __window_api) -> boolean,
 	RefreshMinimized: (self: __window_api) -> (),
@@ -824,6 +837,29 @@ type __config_module = {
 	queue: (() -> ())?,
 	load: (() -> { [string]: any })?,
 	set_flag: ((flag: string?, value: any) -> ())?,
+	profiles_dir: (() -> string?)?,
+	autoload_path: (() -> string?)?,
+	sanitize_name: ((name: any) -> string)?,
+	is_ignored_flag: ((flag: string) -> boolean)?,
+	snapshot: (() -> { [string]: any })?,
+	apply_payload: ((payload: any, save_after: boolean?) -> (boolean, any))?,
+	list_profiles: (() -> { string })?,
+	save_profile: ((name: any) -> (boolean, any))?,
+	load_profile: ((name: any) -> (boolean, any))?,
+	delete_profile: ((name: any) -> (boolean, any))?,
+	get_autoload: (() -> string)?,
+	set_autoload: ((name: any) -> (boolean, any))?,
+	clear_autoload: (() -> (boolean, any))?,
+	read_profile_raw: ((name: any) -> ({ [string]: any }?, string?))?,
+	export_string: ((format: string?) -> (string?, string?))?,
+	parse_string: ((raw: any) -> ({ [string]: any }?, string?))?,
+	import_string: ((raw: any) -> (boolean, any))?,
+	set_clipboard: ((text: string) -> (boolean, string?))?,
+	get_clipboard: (() -> (string?, boolean))?,
+	export_clipboard: ((format: string?) -> (boolean, string?))?,
+	import_clipboard: ((fallback_raw: string?) -> (boolean, any))?,
+	base64_encode: ((raw: string) -> string?)?,
+	base64_decode: ((raw: string) -> string?)?,
 	[string]: any,
 }
 
@@ -850,6 +886,7 @@ type __notify_module = {
 type __binds_module = {
 	list: { __bind_entry },
 	listeners: { () -> () },
+	bells: { [string]: (state: boolean) -> () }?,
 	binding: boolean,
 	changed: (() -> ())?,
 	on_changed: ((listener: () -> ()) -> ())?,
@@ -939,6 +976,7 @@ type __window_factory = {
 	block_drag: boolean,
 	open: ((config: __window_config?) -> __window_api)?,
 	bind_game_cursor: ((screen: ScreenGui) -> ())?,
+	mount_config_tab: ((win: __window_api, preloaded_autoload: string?) -> __tab_api?)?,
 	[string]: any,
 }
 
@@ -1003,6 +1041,15 @@ type __zenthra_api = {
 	GetNotifyPosition: ((...any) -> string)?,
 	OnBindsChanged: ((...any) -> ())?,
 	SaveConfig: ((...any) -> ())?,
+	ListConfigs: ((...any) -> { string })?,
+	SaveConfigProfile: ((...any) -> (boolean, any))?,
+	LoadConfigProfile: ((...any) -> (boolean, any))?,
+	DeleteConfigProfile: ((...any) -> (boolean, any))?,
+	GetAutoloadConfig: ((...any) -> string)?,
+	SetAutoloadConfig: ((...any) -> (boolean, any))?,
+	ExportConfig: ((...any) -> (string?, string?))?,
+	ImportConfig: ((...any) -> (boolean, any))?,
+	ApplyConfig: ((...any) -> (boolean, any))?,
 	GetFlag: ((...any) -> any)?,
 	Init: ((self: __zenthra_api) -> __zenthra_api)?,
 	window: ((...any) -> __window_api)?,
@@ -1015,8 +1062,19 @@ type __zenthra_api = {
 	get_notify_position: ((...any) -> string)?,
 	on_binds_changed: ((...any) -> ())?,
 	save_config: ((...any) -> ())?,
+	list_configs: ((...any) -> { string })?,
+	save_config_profile: ((...any) -> (boolean, any))?,
+	load_config_profile: ((...any) -> (boolean, any))?,
+	delete_config_profile: ((...any) -> (boolean, any))?,
+	get_autoload_config: ((...any) -> string)?,
+	set_autoload_config: ((...any) -> (boolean, any))?,
+	export_config: ((...any) -> (string?, string?))?,
+	import_config: ((...any) -> (boolean, any))?,
+	apply_config: ((...any) -> (boolean, any))?,
 	get_flag: ((...any) -> any)?,
 	init: ((self: __zenthra_api) -> __zenthra_api)?,
+	_applyingConfigPayload: { [string]: any }?,
+	_applying_config_payload: { [string]: any }?,
 }
 
 type __state_bundle = {
@@ -1742,6 +1800,7 @@ local __core: __core_bus = {
 	binds = {
 		list = __binds_list,
 		listeners = {},
+		bells = {},
 		binding = false,
 	},
 	util = {},
@@ -1904,6 +1963,33 @@ local __section_aliases: { [string]: { [string]: string } } = {
 		Queue = "queue",
 		Load = "load",
 		SetFlag = "set_flag",
+		ProfilesDir = "profiles_dir",
+		AutoloadPath = "autoload_path",
+		SanitizeName = "sanitize_name",
+		IsIgnoredFlag = "is_ignored_flag",
+		Snapshot = "snapshot",
+		ApplyPayload = "apply_payload",
+		Apply = "apply_payload",
+		ListProfiles = "list_profiles",
+		List = "list_profiles",
+		SaveProfile = "save_profile",
+		LoadProfile = "load_profile",
+		DeleteProfile = "delete_profile",
+		GetAutoload = "get_autoload",
+		SetAutoload = "set_autoload",
+		ClearAutoload = "clear_autoload",
+		ReadProfileRaw = "read_profile_raw",
+		ExportString = "export_string",
+		Export = "export_string",
+		ParseString = "parse_string",
+		ImportString = "import_string",
+		Import = "import_string",
+		SetClipboard = "set_clipboard",
+		GetClipboard = "get_clipboard",
+		ExportClipboard = "export_clipboard",
+		ImportClipboard = "import_clipboard",
+		Base64Encode = "base64_encode",
+		Base64Decode = "base64_decode",
 	},
 	notify = {
 		Width = "width",
@@ -2007,6 +2093,7 @@ local __section_aliases: { [string]: { [string]: string } } = {
 		BlockDrag = "block_drag",
 		Open = "open",
 		BindGameCursor = "bind_game_cursor",
+		MountConfigTab = "mount_config_tab",
 	},
 }
 
@@ -4185,102 +4272,278 @@ local __config: __config_module = __core.config
 
 local __exec = __rt.exec
 local __ctor = __rt.ctor
-local __stdlib = __rt.stdlib
+local __st = __rt.stdlib
 local __svc = __core.services
-local __enum = __stdlib.enum
 
-local __c3_rgb = __ctor.c3_rgb
-local __pcall = __stdlib.pcall
-local __pairs = __stdlib.pairs
-local __type = __stdlib.type
-local __typeof = __stdlib.typeof
-local __tostring = __stdlib.tostring
-local __math_floor = __stdlib.math.floor
-local __string_match = __stdlib.string.match
-local __task_delay = __stdlib.task.delay
+local __base64_alphabet: string = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local __b64_cache: {
+	dec_buf: any,
+	enc_buf: any,
+	dec_tbl: { [number]: number }?,
+} = {
+	dec_buf = nil,
+	enc_buf = nil,
+	dec_tbl = nil,
+}
 
-local function __encode_value(value: any): any
-	local kind: string = __typeof(value)
-	if kind == "Color3" then
-		local col: Color3 = value :: Color3
+local __ignored_flags: { [string]: boolean } = {
+	cfg_new_name = true,
+	cfg_selected_profile = true,
+	cfg_import_code = true,
+	cfg_export_format = true,
+}
+
+local __theme_priority_flags: { string } = {
+	"bb_theme_preset",
+	"gui_theme_background",
+	"gui_theme_surface",
+	"gui_theme_accent",
+	"gui_theme_border",
+	"gui_theme_text",
+	"gui_theme_subtext",
+	"bb_theme_background",
+	"bb_theme_surface",
+	"bb_theme_accent",
+	"bb_theme_border",
+	"bb_theme_text",
+	"bb_theme_subtext",
+}
+
+local __theme_priority_set: { [string]: boolean } = {}
+for _, __k in __st.ipairs(__theme_priority_flags) do
+	__theme_priority_set[__k] = true
+end
+
+local function __get_genv(): { [string]: any }?
+	local __fn = __exec.getgenv
+	if __fn ~= nil then
+		local __ok: boolean, __env: any = __st.pcall(__fn)
+		if __ok and __st.type(__env) == "table" then
+			return __env :: { [string]: any }
+		end
+	end
+	return nil
+end
+
+local function __get_fenv(): { [string]: any }?
+	local __fn = __exec.getfenv
+	if __fn ~= nil then
+		local __ok: boolean, __env: any = __st.pcall(__fn, 0)
+		if __ok and __st.type(__env) == "table" then
+			return __env :: { [string]: any }
+		end
+	end
+	return nil
+end
+
+local function __find_global(__name: string): any
+	local __genv = __get_genv()
+	if __genv ~= nil then
+		local __val = __st.rawget(__genv, __name)
+		if __val ~= nil then
+			return __val
+		end
+	end
+	local __fenv = __get_fenv()
+	if __fenv ~= nil then
+		local __val = __st.rawget(__fenv, __name)
+		if __val ~= nil then
+			return __val
+		end
+	end
+	local __g_tbl: any = _G
+	if __st.type(__g_tbl) == "table" then
+		local __val = __st.rawget(__g_tbl, __name)
+		if __val ~= nil then
+			return __val
+		end
+	end
+	return nil
+end
+
+local function __encode_value(__value: any): any
+	local __kind: string = __st.typeof(__value)
+	if __kind == "Color3" then
+		local __col: Color3 = __value :: Color3
 		return {
 			__t = "Color3",
-			r = __math_floor(col.R * 255 + 0.5),
-			g = __math_floor(col.G * 255 + 0.5),
-			b = __math_floor(col.B * 255 + 0.5),
+			r = __st.math.floor(__col.R * 255 + 0.5),
+			g = __st.math.floor(__col.G * 255 + 0.5),
+			b = __st.math.floor(__col.B * 255 + 0.5),
 		}
-	elseif kind == "EnumItem" then
+	elseif __kind == "EnumItem" then
 		return {
 			__t = "Enum",
-			v = __tostring(value),
+			v = __st.tostring(__value),
 		}
 	end
-	return value
+	return __value
 end
 
-local function __resolve_enum(enum_class: string, member: string): EnumItem
-	return __enum[enum_class][member]
+local function __resolve_enum(__enum_class: string, __member: string): EnumItem
+	return __st.enum[__enum_class][__member]
 end
 
-local function __decode_value(value: any): any
-	if __type(value) == "table" then
-		local tbl: { [string]: any } = value
-		if tbl.__t == "Color3" then
-			if __type(tbl.r) == "number" and __type(tbl.g) == "number" and __type(tbl.b) == "number" then
-				return __c3_rgb(tbl.r :: number, tbl.g :: number, tbl.b :: number)
+local function __decode_value(__value: any): any
+	if __st.type(__value) == "table" then
+		local __tbl: { [string]: any } = __value
+		if __tbl.__t == "Color3" then
+			if __st.type(__tbl.r) == "number" and __st.type(__tbl.g) == "number" and __st.type(__tbl.b) == "number" then
+				return __ctor.c3_rgb(__tbl.r :: number, __tbl.g :: number, __tbl.b :: number)
 			end
 			return nil
-		elseif tbl.__t == "Enum" then
-			if __type(tbl.v) ~= "string" then
+		elseif __tbl.__t == "Enum" then
+			if __st.type(__tbl.v) ~= "string" then
 				return nil
 			end
-			local enum_class, member = __string_match(tbl.v :: string, "^Enum%.(%w+)%.(%w+)$")
-			if enum_class and member and __enum[enum_class] ~= nil then
-				local ok, item = __pcall(__resolve_enum, enum_class, member)
-				if ok then
-					return item
+			local __enum_class, __member = __st.string.match(__tbl.v :: string, "^Enum%.(%w+)%.(%w+)$")
+			if __enum_class and __member and __st.enum[__enum_class] ~= nil then
+				local __ok, __item = __st.pcall(__resolve_enum, __enum_class, __member)
+				if __ok then
+					return __item
 				end
 			end
 			return nil
 		end
 	end
-	return value
+	return __value
+end
+
+local function __is_ignored_flag(__flag: string): boolean
+	return __ignored_flags[__flag] == true
+end
+
+local function __sanitize_name(__raw: any): string
+	if __st.type(__raw) == "table" then
+		__raw = (__raw :: { any })[1]
+	end
+	if __st.type(__raw) ~= "string" then
+		return ""
+	end
+	local __str = __st.string
+	local __clean: string = __str.gsub(__raw :: string, '[\\/:%*%?"<>|]', "")
+	__clean = __str.gsub(__clean, "^%s+", "")
+	__clean = __str.gsub(__clean, "%s+$", "")
+	__clean = __str.gsub(__clean, "%.[Jj][Ss][Oo][Nn]$", "")
+	__clean = __str.gsub(__clean, "^%s+", "")
+	__clean = __str.gsub(__clean, "%s+$", "")
+	if __clean == "." or __clean == ".." then
+		return ""
+	end
+	return __clean
 end
 
 local function __path(): string?
-	local folder: string? = __config.folder
-	local name: string? = __config.name
-	if not folder or not name then
+	local __folder: string? = __config.folder
+	local __name: string? = __config.name
+	if not __folder or not __name then
 		return nil
 	end
-	return folder .. "/" .. name .. ".json"
+	return __folder .. "/" .. __name .. ".json"
 end
 
-local function __ensure_folder(folder_path: string): ()
+local function __profiles_dir(): string?
+	if not __config.enabled then
+		return nil
+	end
+	local __folder: string? = __config.folder
+	if __st.type(__folder) ~= "string" or __folder == "" then
+		return nil
+	end
+	return (__folder :: string) .. "/configs"
+end
+
+local function __autoload_path(): string?
+	local __dir: string? = __profiles_dir()
+	if __dir == nil then
+		return nil
+	end
+	return __dir .. "/_autoload.txt"
+end
+
+local function __safe_isfolder(__folder_path: string): boolean
+	local __fn = __exec.isfolder
+	if __fn == nil then
+		return false
+	end
+	local __ok: boolean, __exists: any = __st.pcall(__fn, __folder_path)
+	return __ok and __exists == true
+end
+
+local function __safe_isfile(__file_path: string): boolean
+	local __fn = __exec.isfile
+	if __fn == nil then
+		return false
+	end
+	local __ok: boolean, __exists: any = __st.pcall(__fn, __file_path)
+	return __ok and __exists == true
+end
+
+local function __ensure_folder(__folder_path: string): ()
 	if not __exec.isfolder or not __exec.makefolder then
 		return
 	end
-	if not __exec.isfolder(folder_path) then
-		__exec.makefolder(folder_path)
+	if not __exec.isfolder(__folder_path) then
+		__exec.makefolder(__folder_path)
 	end
 end
 
-local function __setup(folder: string?, name: string?): ()
+local function __ensure_profiles_dir(): (boolean, string?)
+	if not __core.env.filesystem then
+		return false, "Filesystem not supported by executor."
+	end
+	if not __config.enabled then
+		return false, "Config saving is disabled."
+	end
+	local __folder: string? = __config.folder
+	local __dir: string? = __profiles_dir()
+	if __folder == nil or __dir == nil then
+		return false, "Config saving is disabled."
+	end
+	__st.pcall(function()
+		__ensure_folder(__folder)
+		__ensure_folder(__dir)
+	end)
+	if __safe_isfolder(__dir) then
+		return true, __dir
+	end
+	return false, "Could not create configs folder."
+end
+
+local function __setup(__folder: string?, __name: string?): ()
 	if not __core.env.filesystem then
 		return
 	end
-	local resolved_folder: string = folder or "Zenthra"
-	local resolved_name: string = name or "config"
-	__config.folder = resolved_folder
-	__config.name = resolved_name
+	local __resolved_folder: string = __folder or "Zenthra"
+	local __resolved_name: string = __name or "config"
+	__config.folder = __resolved_folder
+	__config.name = __resolved_name
 	__config.enabled = true
 
-	__pcall(__ensure_folder, resolved_folder)
+	__st.pcall(__ensure_folder, __resolved_folder)
 
-	local media_folder: string = resolved_folder .. "/backgrounds"
-	__zenthra.MediaFolder = media_folder
-	__zenthra.media_folder = media_folder
-	__pcall(__ensure_folder, media_folder)
+	local __media_folder: string = __resolved_folder .. "/backgrounds"
+	__zenthra.MediaFolder = __media_folder
+	__zenthra.media_folder = __media_folder
+	__st.pcall(__ensure_folder, __media_folder)
+end
+
+local function __snapshot(): { [string]: any }
+	local __payload: { [string]: any } = {}
+	local __saved = __core.state.saved
+	if __st.type(__saved) == "table" then
+		for __flag, __value in __st.pairs(__saved) do
+			if __st.type(__flag) == "string" and not __ignored_flags[__flag] then
+				__payload[__flag] = __encode_value(__value)
+			end
+		end
+	end
+	for __flag, __value in __st.pairs(__zenthra.Flags) do
+		if __st.type(__flag) == "string" and not __ignored_flags[__flag] then
+			__payload[__flag] = __encode_value(__value)
+		end
+	end
+	return __payload
 end
 
 local function __save(): ()
@@ -4289,26 +4552,20 @@ local function __save(): ()
 	if not __config.enabled or not __core.env.filesystem then
 		return
 	end
-	local target_path: string? = __path()
-	if not target_path or not __exec.writefile then
+	local __target_path: string? = __path()
+	if not __target_path or not __exec.writefile then
 		return
 	end
 
-	local payload: { [string]: any } = {}
-	for flag, value in __pairs(__zenthra.Flags) do
-		if __type(flag) == "string" then
-			payload[flag] = __encode_value(value)
-		end
-	end
-
-	local write_fn = __exec.writefile
-	__pcall(function()
+	local __payload: { [string]: any } = __snapshot()
+	local __write_fn = __exec.writefile
+	__st.pcall(function()
 		if __config.folder then
 			__ensure_folder(__config.folder)
 		end
-		local encoded: string = __svc.http:JSONEncode(payload)
-		if write_fn then
-			write_fn(target_path, encoded)
+		local __encoded: string = __svc.http:JSONEncode(__payload)
+		if __write_fn then
+			__write_fn(__target_path, __encoded)
 		end
 	end)
 end
@@ -4318,11 +4575,11 @@ local function __queue(): ()
 		return
 	end
 	__config._queued = true
-	local token: number = (__core.state.pending_config_token or 0) + 1
-	__core.state.pending_config_token = token
+	local __token: number = (__core.state.pending_config_token or 0) + 1
+	__core.state.pending_config_token = __token
 
-	__task_delay(0.4, function()
-		if __core.state.pending_config_token ~= token then
+	__st.task.delay(0.4, function()
+		if __core.state.pending_config_token ~= __token then
 			return
 		end
 		__config._queued = false
@@ -4334,42 +4591,804 @@ local function __load(): { [string]: any }
 	if not __config.enabled or not __core.env.filesystem then
 		return {}
 	end
-	local target_path: string? = __path()
-	if not target_path or not __exec.isfile or not __exec.readfile then
+	local __target_path: string? = __path()
+	if not __target_path or not __exec.isfile or not __exec.readfile then
 		return {}
 	end
 
-	local ok_exists, exists = __pcall(__exec.isfile, target_path)
-	if not ok_exists or not exists then
+	if not __safe_isfile(__target_path) then
 		return {}
 	end
 
-	local ok_decode, decoded = __pcall(function()
-		local raw_text: string = (__exec.readfile :: (path: string) -> string)(target_path)
-		return __svc.http:JSONDecode(raw_text)
+	local __ok_decode, __decoded = __st.pcall(function()
+		local __raw_text: string = (__exec.readfile :: (path: string) -> string)(__target_path)
+		return __svc.http:JSONDecode(__raw_text)
 	end)
-	if not ok_decode or __type(decoded) ~= "table" then
+	if not __ok_decode or __st.type(__decoded) ~= "table" then
 		return {}
 	end
 
-	local saved: { [string]: any } = {}
-	for flag, value in __pairs(decoded :: { [string]: any }) do
-		if __type(flag) == "string" then
-			local ok_val, dec_val = __pcall(__decode_value, value)
-			if ok_val and dec_val ~= nil then
-				saved[flag] = dec_val
+	local __saved: { [string]: any } = {}
+	for __flag, __value in __st.pairs(__decoded :: { [string]: any }) do
+		if __st.type(__flag) == "string" and not __ignored_flags[__flag] then
+			local __ok_val, __dec_val = __st.pcall(__decode_value, __value)
+			if __ok_val and __dec_val ~= nil then
+				__saved[__flag] = __dec_val
 			end
 		end
 	end
-	return saved
+	return __saved
 end
 
-local function __set_flag(flag: string?, value: any): ()
-	if not flag then
+local function __set_flag(__flag: string?, __value: any): ()
+	if not __flag then
 		return
 	end
-	__zenthra.Flags[flag] = value
-	__queue()
+	__zenthra.Flags[__flag] = __value
+	if not __ignored_flags[__flag] then
+		__core.state.saved[__flag] = __value
+		__queue()
+	end
+end
+
+local function __native_b64_encode(__raw_text: string): string?
+	local __crypt_tbl: any = __exec.crypt
+	if __st.type(__crypt_tbl) == "table" then
+		if __st.typeof(__crypt_tbl.base64encode) == "function" then
+			local __ok: boolean, __res: any = __st.pcall(__crypt_tbl.base64encode, __raw_text)
+			if __ok and __st.type(__res) == "string" and #(__res :: string) > 0 then
+				return __res :: string
+			end
+		end
+		local __b64_sub: any = __crypt_tbl.base64
+		if __st.type(__b64_sub) == "table" and __st.typeof(__b64_sub.encode) == "function" then
+			local __ok: boolean, __res: any = __st.pcall(__b64_sub.encode, __raw_text)
+			if __ok and __st.type(__res) == "string" and #(__res :: string) > 0 then
+				return __res :: string
+			end
+		end
+	end
+	local __fn: any = __find_global("base64encode") or __find_global("base64_encode")
+	if __st.typeof(__fn) ~= "function" then
+		local __b64_tbl: any = __find_global("base64")
+		if __st.type(__b64_tbl) == "table" and __st.typeof(__b64_tbl.encode) == "function" then
+			__fn = __b64_tbl.encode
+		end
+	end
+	if __st.typeof(__fn) == "function" then
+		local __ok: boolean, __res: any = __st.pcall(__fn, __raw_text)
+		if __ok and __st.type(__res) == "string" and #(__res :: string) > 0 then
+			return __res :: string
+		end
+	end
+	local __enc_svc: any = __svc.encoding_service
+	local __buf_lib: any = __st.buffer
+	if __enc_svc ~= nil and __buf_lib ~= nil and __st.type(__enc_svc.Base64Encode) == "function" then
+		local __ok: boolean, __res: any = __st.pcall(__enc_svc.Base64Encode, __enc_svc, __buf_lib.fromstring(__raw_text))
+		if __ok and __st.typeof(__res) == "buffer" and __buf_lib.len(__res) > 0 then
+			return __buf_lib.tostring(__res)
+		end
+	end
+	return nil
+end
+
+local function __native_b64_decode(__raw_text: string): string?
+	local __crypt_tbl: any = __exec.crypt
+	if __st.type(__crypt_tbl) == "table" then
+		if __st.typeof(__crypt_tbl.base64decode) == "function" then
+			local __ok: boolean, __res: any = __st.pcall(__crypt_tbl.base64decode, __raw_text)
+			if __ok and __st.type(__res) == "string" and #(__res :: string) > 0 then
+				return __res :: string
+			end
+		end
+		local __b64_sub: any = __crypt_tbl.base64
+		if __st.type(__b64_sub) == "table" and __st.typeof(__b64_sub.decode) == "function" then
+			local __ok: boolean, __res: any = __st.pcall(__b64_sub.decode, __raw_text)
+			if __ok and __st.type(__res) == "string" and #(__res :: string) > 0 then
+				return __res :: string
+			end
+		end
+	end
+	local __fn: any = __find_global("base64decode") or __find_global("base64_decode")
+	if __st.typeof(__fn) ~= "function" then
+		local __b64_tbl: any = __find_global("base64")
+		if __st.type(__b64_tbl) == "table" and __st.typeof(__b64_tbl.decode) == "function" then
+			__fn = __b64_tbl.decode
+		end
+	end
+	if __st.typeof(__fn) == "function" then
+		local __ok: boolean, __res: any = __st.pcall(__fn, __raw_text)
+		if __ok and __st.type(__res) == "string" and #(__res :: string) > 0 then
+			return __res :: string
+		end
+	end
+	local __enc_svc: any = __svc.encoding_service
+	local __buf_lib: any = __st.buffer
+	if __enc_svc ~= nil and __buf_lib ~= nil and __st.type(__enc_svc.Base64Decode) == "function" then
+		local __ok: boolean, __res: any = __st.pcall(__enc_svc.Base64Decode, __enc_svc, __buf_lib.fromstring(__raw_text))
+		if __ok and __st.typeof(__res) == "buffer" and __buf_lib.len(__res) > 0 then
+			return __buf_lib.tostring(__res)
+		end
+	end
+	return nil
+end
+
+local function __base64_encode(__raw_text: string): string?
+	if __st.type(__raw_text) ~= "string" then
+		return nil
+	end
+	if #__raw_text == 0 then
+		return ""
+	end
+	local __native: string? = __native_b64_encode(__raw_text)
+	if __native ~= nil then
+		return __native
+	end
+
+	local __str = __st.string
+	local __buf_lib: any = __st.buffer
+	local __bit_lib: any = __st.bit32
+	if __buf_lib ~= nil and __bit_lib ~= nil then
+		local __lut: any = __b64_cache.enc_buf
+		if __lut == nil then
+			__lut = __buf_lib.create(64)
+			for __idx = 0, 63 do
+				__buf_lib.writeu8(__lut, __idx, __str.byte(__base64_alphabet, __idx + 1) or 0)
+			end
+			__b64_cache.enc_buf = __lut
+		end
+		local __len: number = #__raw_text
+		local __out_buf: any = __buf_lib.create(__st.math.ceil(__len / 3) * 4)
+		local __pos: number = 0
+		local __idx: number = 1
+		while __idx <= __len do
+			local __b1: number = __str.byte(__raw_text, __idx) or 0
+			local __b2: number? = __str.byte(__raw_text, __idx + 1)
+			local __b3: number? = __str.byte(__raw_text, __idx + 2)
+			local __n: number = __bit_lib.lshift(__b1, 16) + __bit_lib.lshift(__b2 or 0, 8) + (__b3 or 0)
+			__buf_lib.writeu8(__out_buf, __pos, __buf_lib.readu8(__lut, __bit_lib.band(__bit_lib.rshift(__n, 18), 63)))
+			__buf_lib.writeu8(__out_buf, __pos + 1, __buf_lib.readu8(__lut, __bit_lib.band(__bit_lib.rshift(__n, 12), 63)))
+			__buf_lib.writeu8(
+				__out_buf,
+				__pos + 2,
+				if __b2 ~= nil then __buf_lib.readu8(__lut, __bit_lib.band(__bit_lib.rshift(__n, 6), 63)) else 61
+			)
+			__buf_lib.writeu8(
+				__out_buf,
+				__pos + 3,
+				if __b3 ~= nil then __buf_lib.readu8(__lut, __bit_lib.band(__n, 63)) else 61
+			)
+			__pos += 4
+			__idx += 3
+		end
+		return __buf_lib.tostring(__out_buf)
+	end
+
+	local __out: { string } = {}
+	local __len: number = #__raw_text
+	local __cursor: number = 0
+	for __index = 1, __len, 3 do
+		local __b1: number, __b2: number?, __b3: number? = __str.byte(__raw_text, __index, __index + 2)
+		local __n: number = __b1 * 65536 + (__b2 or 0) * 256 + (__b3 or 0)
+		local __p1: number = __st.math.floor(__n / 262144) % 64 + 1
+		local __p2: number = __st.math.floor(__n / 4096) % 64 + 1
+		local __p3: number = __st.math.floor(__n / 64) % 64 + 1
+		local __p4: number = (__n % 64) + 1
+		__out[__cursor + 1] = __str.sub(__base64_alphabet, __p1, __p1)
+		__out[__cursor + 2] = __str.sub(__base64_alphabet, __p2, __p2)
+		__out[__cursor + 3] = if __b2 ~= nil then __str.sub(__base64_alphabet, __p3, __p3) else "="
+		__out[__cursor + 4] = if __b3 ~= nil then __str.sub(__base64_alphabet, __p4, __p4) else "="
+		__cursor += 4
+	end
+	return __st.table.concat(__out)
+end
+
+local function __base64_decode(__raw_text: string): string?
+	if __st.type(__raw_text) ~= "string" or #__raw_text == 0 then
+		return nil
+	end
+	local __native: string? = __native_b64_decode(__raw_text)
+	if __native ~= nil then
+		return __native
+	end
+
+	local __str = __st.string
+	local __buf_lib: any = __st.buffer
+	local __bit_lib: any = __st.bit32
+	if __buf_lib ~= nil and __bit_lib ~= nil then
+		local __lut: any = __b64_cache.dec_buf
+		if __lut == nil then
+			__lut = __buf_lib.create(256)
+			__buf_lib.fill(__lut, 0, 255, 256)
+			for __idx = 1, 64 do
+				__buf_lib.writeu8(__lut, __str.byte(__base64_alphabet, __idx) or 0, __idx - 1)
+			end
+			__b64_cache.dec_buf = __lut
+		end
+		local __len: number = #__raw_text
+		local __out_buf: any = __buf_lib.create(__bit_lib.rshift(__len * 3, 2) + 4)
+		local __pos: number = 0
+		local __acc: number = 0
+		local __bits: number = 0
+		for __idx = 1, __len do
+			local __val: number = __buf_lib.readu8(__lut, __str.byte(__raw_text, __idx) or 0)
+			if __val < 64 then
+				__acc = __bit_lib.bor(__bit_lib.lshift(__bit_lib.band(__acc, 0xFFF), 6), __val)
+				__bits += 6
+				if __bits >= 8 then
+					__bits -= 8
+					__buf_lib.writeu8(__out_buf, __pos, __bit_lib.band(__bit_lib.rshift(__acc, __bits), 255))
+					__pos += 1
+				end
+			end
+		end
+		return __buf_lib.readstring(__out_buf, 0, __pos)
+	end
+
+	local __lookup: { [number]: number }
+	if __b64_cache.dec_tbl == nil then
+		__lookup = {}
+		for __index = 1, #__base64_alphabet do
+			local __code: number = __str.byte(__base64_alphabet, __index) or 0
+			__lookup[__code] = __index - 1
+		end
+		__b64_cache.dec_tbl = __lookup
+	else
+		__lookup = __b64_cache.dec_tbl
+	end
+
+	local __clean: string = __str.gsub(__raw_text, "[^%w%+/=]", "")
+	local __out: { string } = {}
+	local __count: number = 0
+	local __index: number = 1
+	local __len: number = #__clean
+	while __index <= __len do
+		local __b1: number? = __str.byte(__clean, __index)
+		local __b2: number? = __str.byte(__clean, __index + 1)
+		local __c1: number? = if __b1 ~= nil then __lookup[__b1] else nil
+		local __c2: number? = if __b2 ~= nil then __lookup[__b2] else nil
+		if __c1 == nil or __c2 == nil then
+			break
+		end
+		local __b3: number? = __str.byte(__clean, __index + 2)
+		local __b4: number? = __str.byte(__clean, __index + 3)
+		local __c3: number? = if __b3 ~= nil then __lookup[__b3] else nil
+		local __c4: number? = if __b4 ~= nil then __lookup[__b4] else nil
+
+		__count += 1
+		__out[__count] = __str.char(__c1 * 4 + __st.math.floor(__c2 / 16))
+		if __c3 ~= nil then
+			__count += 1
+			__out[__count] = __str.char((__c2 % 16) * 16 + __st.math.floor(__c3 / 4))
+			if __c4 ~= nil then
+				__count += 1
+				__out[__count] = __str.char((__c3 % 4) * 64 + __c4)
+			end
+		end
+		__index += 4
+	end
+	return __st.table.concat(__out)
+end
+
+local function __list_profiles(): { string }
+	local __out: { string } = { "None" }
+	if not __config.enabled or not __core.env.filesystem or __exec.listfiles == nil then
+		return __out
+	end
+	local __dir: string? = __profiles_dir()
+	if __dir == nil or not __safe_isfolder(__dir) then
+		return __out
+	end
+	local __ok: boolean, __entries: any = __st.pcall(__exec.listfiles, __dir)
+	if not __ok or __st.type(__entries) ~= "table" then
+		return __out
+	end
+
+	local __str = __st.string
+	local __names: { string } = {}
+	for _, __entry in __st.ipairs(__entries :: { any }) do
+		local __base: string? = __str.match(__st.tostring(__entry), "([^/\\]+)$")
+		if __base ~= nil and __str.match(__str.lower(__base), "%.json$") ~= nil and __str.sub(__base, 1, 1) ~= "_" then
+			local __clean: string = __str.gsub(__base, "%.[Jj][Ss][Oo][Nn]$", "")
+			if __clean ~= "" then
+				__names[#__names + 1] = __clean
+			end
+		end
+	end
+
+	__st.table.sort(__names, function(__a: string, __b: string): boolean
+		return __str.lower(__a) < __str.lower(__b)
+	end)
+
+	for _, __name in __st.ipairs(__names) do
+		__out[#__out + 1] = __name
+	end
+	return __out
+end
+
+local function __get_autoload(): string
+	if not __config.enabled or not __core.env.filesystem then
+		return "None"
+	end
+	local __auto_file: string? = __autoload_path()
+	if __auto_file == nil or __exec.readfile == nil or not __safe_isfile(__auto_file) then
+		return "None"
+	end
+	local __ok: boolean, __raw: any = __st.pcall(__exec.readfile, __auto_file)
+	if not __ok or __st.type(__raw) ~= "string" then
+		return "None"
+	end
+	local __clean: string = __sanitize_name(__raw)
+	if __clean == "" or __st.string.lower(__clean) == "none" then
+		return "None"
+	end
+	return __clean
+end
+
+local function __set_autoload(__raw_name: any): (boolean, any)
+	local __dir_ok: boolean, __dir_or_err: string? = __ensure_profiles_dir()
+	if not __dir_ok then
+		return false, __dir_or_err
+	end
+	local __auto_file: string? = __autoload_path()
+	if __auto_file == nil then
+		return false, "Config saving is disabled."
+	end
+	local __clean: string = __sanitize_name(__raw_name)
+	if __clean == "" or __st.string.lower(__clean) == "none" then
+		__st.pcall(function()
+			if __safe_isfile(__auto_file) and __exec.delfile ~= nil then
+				__exec.delfile(__auto_file)
+			elseif __exec.writefile ~= nil then
+				__exec.writefile(__auto_file, "")
+			end
+		end)
+		return true, "None"
+	end
+	if __st.string.sub(__clean, 1, 1) == "_" then
+		return false, "Enter a valid Config Name first."
+	end
+	if __exec.writefile == nil then
+		return false, "Filesystem not supported by executor."
+	end
+	local __ok: boolean, __err: any = __st.pcall(__exec.writefile, __auto_file, __clean)
+	if not __ok then
+		return false, __st.tostring(__err)
+	end
+	return true, __clean
+end
+
+local function __clear_autoload(): (boolean, any)
+	return __set_autoload(nil)
+end
+
+local function __save_profile(__raw_name: any): (boolean, any)
+	local __dir_ok: boolean, __dir_or_err: string? = __ensure_profiles_dir()
+	if not __dir_ok or __dir_or_err == nil then
+		return false, __dir_or_err or "Filesystem not supported by executor."
+	end
+	local __clean: string = __sanitize_name(__raw_name)
+	if __clean == "" or __st.string.lower(__clean) == "none" or __st.string.sub(__clean, 1, 1) == "_" then
+		return false, "Enter a valid Config Name first."
+	end
+	if __exec.writefile == nil then
+		return false, "Filesystem not supported by executor."
+	end
+
+	local __payload: { [string]: any } = __snapshot()
+	local __target: string = __dir_or_err .. "/" .. __clean .. ".json"
+	local __write_fn = __exec.writefile
+	local __ok: boolean, __err: any = __st.pcall(function()
+		local __encoded: string = __svc.http:JSONEncode(__payload)
+		if __write_fn ~= nil then
+			__write_fn(__target, __encoded)
+		end
+	end)
+	if not __ok then
+		return false, __st.tostring(__err)
+	end
+	return true, __clean
+end
+
+local function __read_profile_raw(__raw_name: any): ({ [string]: any }?, string?)
+	local __clean: string = __sanitize_name(__raw_name)
+	if __clean == "" or __st.string.lower(__clean) == "none" then
+		return nil, "Select a saved config first."
+	end
+	if not __config.enabled then
+		return nil, "Config saving is disabled."
+	end
+	local __dir: string? = __profiles_dir()
+	if not __core.env.filesystem or __dir == nil or __exec.readfile == nil then
+		return nil, "Filesystem not supported by executor."
+	end
+	local __target: string = __dir .. "/" .. __clean .. ".json"
+	if not __safe_isfile(__target) then
+		return nil, "Config '" .. __clean .. "' not found."
+	end
+	local __ok: boolean, __decoded: any = __st.pcall(function()
+		local __raw_text: string = (__exec.readfile :: (path: string) -> string)(__target)
+		return __svc.http:JSONDecode(__raw_text)
+	end)
+	if not __ok or __st.type(__decoded) ~= "table" then
+		return nil, "Corrupted config file."
+	end
+	return __decoded :: { [string]: any }, nil
+end
+
+local function __apply_single_flag(
+	__flag: string,
+	__val: any,
+	__decoded_map: { [string]: any },
+	__modules_by_flag: { [string]: { any } }
+): ()
+	local __mods: { any }? = __modules_by_flag[__flag]
+	if __mods ~= nil then
+		for _, __mod in __st.ipairs(__mods) do
+			local __set_en: any = __mod.SetEnabled or __mod.set_enabled
+			if __st.type(__set_en) == "function" then
+				__st.pcall(__set_en, __mod, __val == true, false, true)
+			end
+		end
+	end
+
+	local __ctrl: any = __zenthra.Options[__flag]
+	if __ctrl == nil then
+		return
+	end
+	local __ctrl_type: any = __ctrl.Type or __ctrl.type
+	if __ctrl_type == "Paragraph" or __ctrl_type == "Divider" or __ctrl_type == "Button" then
+		return
+	end
+	if __ctrl_type == "Colorpicker" then
+		local __set_fn: any = __ctrl.Set or __ctrl.set
+		if __st.typeof(__val) == "Color3" and __st.type(__set_fn) == "function" then
+			__st.pcall(__set_fn, __ctrl, __val, false)
+		end
+		local __rb_val: any = __decoded_map[__flag .. "__rainbow"]
+		local __set_rb: any = __ctrl.SetRainbow or __ctrl.set_rainbow
+		if __rb_val ~= nil and __st.type(__set_rb) == "function" then
+			__st.pcall(__set_rb, __ctrl, __rb_val == true)
+		end
+	else
+		local __set_fn: any = __ctrl.Set or __ctrl.set
+		if __st.type(__set_fn) == "function" then
+			__st.pcall(__set_fn, __ctrl, __val, false)
+		end
+	end
+end
+
+local function __index_toggleable_modules(): { [string]: { any } }
+	local __map: { [string]: { any } } = {}
+	for _, __win: any in __st.ipairs(__zenthra.Windows) do
+		local __tabs: any = __win.Tabs or __win.tabs
+		if __st.type(__tabs) == "table" then
+			for _, __tab_entry: any in __st.ipairs(__tabs) do
+				local __mods: any = __tab_entry.Modules or __tab_entry.modules
+				if __st.type(__mods) == "table" then
+					for _, __mod: any in __st.ipairs(__mods) do
+						local __mod_flag: any = __mod.Flag or __mod.flag
+						local __toggleable: boolean = (__mod.Toggleable ~= false) and (__mod.toggleable ~= false)
+						if __toggleable and __st.type(__mod_flag) == "string" and __mod_flag ~= "" then
+							local __bucket: { any }? = __map[__mod_flag]
+							if __bucket == nil then
+								local __created: { any } = { __mod }
+								__map[__mod_flag] = __created
+							else
+								__bucket[#__bucket + 1] = __mod
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return __map
+end
+
+local function __sync_inline_meta(__flag: string, __val: any, __decoded_map: { [string]: any }): ()
+	local __str = __st.string
+	local __rb_base: string? = __str.match(__flag, "^(.+)__rainbow$")
+	if __rb_base ~= nil then
+		if __decoded_map[__rb_base] == nil then
+			local __ctrl: any = __zenthra.Options[__rb_base]
+			if __ctrl ~= nil then
+				local __set_rb: any = __ctrl.SetRainbow or __ctrl.set_rainbow
+				if __st.type(__set_rb) == "function" then
+					__st.pcall(__set_rb, __ctrl, __val == true)
+				end
+			end
+		end
+		return
+	end
+
+	local __kb_base: string? = __str.match(__flag, "^(.+)__key$")
+	if __kb_base ~= nil then
+		for _, __entry: any in __st.ipairs(__zenthra.Binds) do
+			local __entry_flag: any = __entry.flag or __entry.Flag
+			if __entry_flag == __kb_base and __st.type(__entry._sync) == "function" then
+				__st.pcall(__entry._sync, __val)
+			end
+		end
+		return
+	end
+
+	local __bells: any = __core.binds.bells
+	if __st.type(__bells) == "table" and __st.type(__bells[__flag]) == "function" then
+		__st.pcall(__bells[__flag], __val == true)
+	end
+end
+
+local function __apply_payload(__payload: any, __save_after: boolean?): (boolean, any)
+	if __st.type(__payload) ~= "table" then
+		return false, "Invalid config table"
+	end
+
+	local __decoded_map: { [string]: any } = {}
+	local __count: number = 0
+	for __flag, __raw_val in __st.pairs(__payload :: { [string]: any }) do
+		if __st.type(__flag) == "string" and not __ignored_flags[__flag] then
+			local __ok_dec: boolean, __dec_val: any = __st.pcall(__decode_value, __raw_val)
+			if __ok_dec and __dec_val ~= nil then
+				__decoded_map[__flag] = __dec_val
+				__core.state.saved[__flag] = __dec_val
+				__zenthra.Flags[__flag] = __dec_val
+				__count += 1
+			end
+		end
+	end
+
+	local __z_any: any = __zenthra
+	__z_any._applyingConfigPayload = __payload
+	__z_any._applying_config_payload = __payload
+	for _, __win: any in __st.ipairs(__zenthra.Windows) do
+		__win._ConfigLoading = true
+	end
+
+	__st.pcall(function()
+		local __modules_by_flag: { [string]: { any } } = __index_toggleable_modules()
+
+		for _, __t_flag in __st.ipairs(__theme_priority_flags) do
+			local __t_val: any = __decoded_map[__t_flag]
+			if __t_val ~= nil then
+				__apply_single_flag(__t_flag, __t_val, __decoded_map, __modules_by_flag)
+			end
+		end
+
+		local __str = __st.string
+		for __flag, __val in __st.pairs(__decoded_map) do
+			if
+				not __theme_priority_set[__flag]
+				and __str.match(__flag, "__rainbow$") == nil
+				and __str.match(__flag, "__key$") == nil
+				and __str.match(__flag, "__notify$") == nil
+			then
+				__apply_single_flag(__flag, __val, __decoded_map, __modules_by_flag)
+			end
+		end
+
+		for __flag, __val in __st.pairs(__decoded_map) do
+			__sync_inline_meta(__flag, __val, __decoded_map)
+		end
+
+		local __npos: any = __decoded_map.zenthra_notify_position
+		if __st.type(__npos) == "string" and __zenthra.Options.zenthra_notify_position == nil then
+			local __set_pos: any = __core.notify.__set_position or __core.notify.set_position
+			if __st.type(__set_pos) == "function" then
+				__st.pcall(__set_pos, __npos)
+			end
+		end
+	end)
+
+	__z_any._applyingConfigPayload = nil
+	__z_any._applying_config_payload = nil
+	for _, __win: any in __st.ipairs(__zenthra.Windows) do
+		__win._ConfigLoading = false
+		local __on_loaded: any = __win.OnConfigLoaded or __win.on_config_loaded
+		if __st.type(__on_loaded) == "function" then
+			__st.pcall(__on_loaded)
+		end
+	end
+
+	if __save_after ~= false then
+		__save()
+	end
+	return true, __count
+end
+
+local function __load_profile(__raw_name: any): (boolean, any)
+	local __decoded: { [string]: any }?, __err: string? = __read_profile_raw(__raw_name)
+	if __decoded == nil then
+		return false, __err or "Failed to load config."
+	end
+	return __apply_payload(__decoded, true)
+end
+
+local function __delete_profile(__raw_name: any): (boolean, any)
+	if __exec.delfile == nil then
+		return false, "Executor does not support delfile."
+	end
+	if not __config.enabled then
+		return false, "Config saving is disabled."
+	end
+	local __dir: string? = __profiles_dir()
+	if not __core.env.filesystem or __dir == nil then
+		return false, "Filesystem not supported by executor."
+	end
+	local __clean: string = __sanitize_name(__raw_name)
+	if __clean == "" or __st.string.lower(__clean) == "none" then
+		return false, "Select a saved config first."
+	end
+
+	local __target: string = __dir .. "/" .. __clean .. ".json"
+	__st.pcall(function()
+		if __safe_isfile(__target) and __exec.delfile ~= nil then
+			__exec.delfile(__target)
+		end
+	end)
+
+	if __get_autoload() == __clean then
+		__clear_autoload()
+	end
+	return true, __clean
+end
+
+local function __export_string(__format: string?): (string?, string?)
+	local __payload: { [string]: any } = __snapshot()
+	local __ok_json: boolean, __json_text: any = __st.pcall(function(): string
+		return __svc.http:JSONEncode(__payload)
+	end)
+	if not __ok_json or __st.type(__json_text) ~= "string" then
+		return nil, "Failed to encode config."
+	end
+
+	local __fmt: string = if __st.type(__format) == "string" and __format ~= ""
+		then (__format :: string)
+		else "Share Code (ZENTHRA_CFG)"
+	local __fmt_low: string = __st.string.lower(__fmt)
+	if __fmt == "Raw JSON" or __fmt_low == "json" or __fmt_low == "raw" or __fmt_low == "raw_json" then
+		return __json_text :: string, nil
+	end
+
+	local __encoded: string? = __base64_encode(__json_text :: string)
+	if __encoded == nil then
+		return nil, "Failed to encode config."
+	end
+	return "ZENTHRA_CFG:" .. __encoded, nil
+end
+
+local function __parse_string(__raw: any): ({ [string]: any }?, string?)
+	if __st.type(__raw) ~= "string" then
+		return nil, "Empty config string"
+	end
+	local __str = __st.string
+	local __trimmed: string = __str.gsub(__str.gsub(__raw :: string, "^%s+", ""), "%s+$", "")
+	if __trimmed == "" then
+		return nil, "Paste a config code or JSON first"
+	end
+
+	local __json_text: string = __trimmed
+	if __str.sub(__trimmed, 1, 12) == "ZENTHRA_CFG:" then
+		local __b64_part: string = __str.gsub(__str.sub(__trimmed, 13), "%s+", "")
+		if __b64_part == "" or __str.match(__b64_part, "[^A-Za-z0-9%+/=]") ~= nil then
+			return nil, "Invalid ZENTHRA_CFG share code"
+		end
+		local __ok_b64: boolean, __dec_str: any = __st.pcall(__base64_decode, __b64_part)
+		if not __ok_b64 or __st.type(__dec_str) ~= "string" or #(__dec_str :: string) < 2 then
+			return nil, "Invalid ZENTHRA_CFG share code"
+		end
+		__json_text = __dec_str :: string
+	elseif __str.sub(__trimmed, 1, 1) ~= "{" then
+		local __compact: string = __str.gsub(__trimmed, "%s+", "")
+		if __compact ~= "" and __str.match(__compact, "[^A-Za-z0-9%+/=]") == nil then
+			local __ok_b64: boolean, __dec_str: any = __st.pcall(__base64_decode, __compact)
+			if __ok_b64 and __st.type(__dec_str) == "string" and __str.sub(__dec_str :: string, 1, 1) == "{" then
+				__json_text = __dec_str :: string
+			end
+		end
+	end
+
+	local __ok_json: boolean, __decoded: any = __st.pcall(function(): any
+		return __svc.http:JSONDecode(__json_text)
+	end)
+	if not __ok_json or __st.type(__decoded) ~= "table" then
+		return nil, "Could not parse config data"
+	end
+	return __decoded :: { [string]: any }, nil
+end
+
+local function __import_string(__raw: any): (boolean, any)
+	local __decoded: { [string]: any }?, __err: string? = __parse_string(__raw)
+	if __decoded == nil then
+		return false, __err or "Could not parse config data"
+	end
+	return __apply_payload(__decoded, true)
+end
+
+local function __resolve_set_clipboard(): ((text: string) -> ())?
+	local __direct: any = __find_global("setclipboard") or __find_global("toclipboard")
+	if __st.typeof(__direct) == "function" then
+		return __direct
+	end
+	local __clip_tbl: any = __find_global("Clipboard")
+	if __st.type(__clip_tbl) == "table" and __st.typeof(__clip_tbl.set) == "function" then
+		return __clip_tbl.set
+	end
+	local __syn_tbl: any = __exec.syn or __find_global("syn")
+	if __st.type(__syn_tbl) == "table" and __st.typeof(__syn_tbl.write_clipboard) == "function" then
+		return __syn_tbl.write_clipboard
+	end
+	return nil
+end
+
+local function __resolve_get_clipboard(): (() -> string?)?
+	local __direct: any = __find_global("getclipboard") or __find_global("fromclipboard")
+	if __st.typeof(__direct) == "function" then
+		return __direct
+	end
+	local __clip_tbl: any = __find_global("Clipboard")
+	if __st.type(__clip_tbl) == "table" and __st.typeof(__clip_tbl.get) == "function" then
+		return __clip_tbl.get
+	end
+	return nil
+end
+
+local function __set_clipboard(__text: string): (boolean, string?)
+	local __setter = __resolve_set_clipboard()
+	if __setter == nil then
+		return false, "Clipboard not supported by executor."
+	end
+	local __ok: boolean, __err: any = __st.pcall(__setter, __text)
+	if not __ok then
+		return false, __st.tostring(__err)
+	end
+	return true, nil
+end
+
+local function __get_clipboard(): (string?, boolean)
+	local __getter = __resolve_get_clipboard()
+	if __getter == nil then
+		return nil, false
+	end
+	local __ok: boolean, __val: any = __st.pcall(__getter)
+	if __ok and __st.type(__val) == "string" and __val ~= "" then
+		return __val :: string, true
+	end
+	return nil, true
+end
+
+local function __export_clipboard(__format: string?): (boolean, string?)
+	local __setter = __resolve_set_clipboard()
+	if __setter == nil then
+		return false, "Clipboard not supported by executor."
+	end
+	local __exported: string?, __err: string? = __export_string(__format)
+	if __exported == nil then
+		return false, __err or "Failed to encode config."
+	end
+	local __ok: boolean, __clip_err: any = __st.pcall(__setter, __exported)
+	if not __ok then
+		return false, __st.tostring(__clip_err)
+	end
+	return true, __exported
+end
+
+local function __import_clipboard(__fallback_raw: string?): (boolean, any)
+	local __clip_text: string?, __has_getter: boolean = __get_clipboard()
+	local __source: string = if __clip_text ~= nil and __clip_text ~= ""
+		then __clip_text
+		elseif __st.type(__fallback_raw) == "string" and __fallback_raw ~= "" then (__fallback_raw :: string)
+		elseif __st.type(__zenthra.Flags.cfg_import_code) == "string" then (__zenthra.Flags.cfg_import_code :: string)
+		else ""
+
+	local __decoded: { [string]: any }?, __err: string? = __parse_string(__source)
+	if __decoded == nil then
+		local __msg: string = if __has_getter
+			then (__err or "Could not parse config data")
+			else "Paste the code into Config Code / JSON box first."
+		return false, __msg
+	end
+	return __apply_payload(__decoded, true)
 end
 
 __config.__encode_value = __encode_value
@@ -4380,6 +5399,29 @@ __config.__save = __save
 __config.__queue = __queue
 __config.__load = __load
 __config.__set_flag = __set_flag
+__config.__profiles_dir = __profiles_dir
+__config.__autoload_path = __autoload_path
+__config.__sanitize_name = __sanitize_name
+__config.__is_ignored_flag = __is_ignored_flag
+__config.__snapshot = __snapshot
+__config.__apply_payload = __apply_payload
+__config.__list_profiles = __list_profiles
+__config.__save_profile = __save_profile
+__config.__load_profile = __load_profile
+__config.__delete_profile = __delete_profile
+__config.__get_autoload = __get_autoload
+__config.__set_autoload = __set_autoload
+__config.__clear_autoload = __clear_autoload
+__config.__read_profile_raw = __read_profile_raw
+__config.__export_string = __export_string
+__config.__parse_string = __parse_string
+__config.__import_string = __import_string
+__config.__set_clipboard = __set_clipboard
+__config.__get_clipboard = __get_clipboard
+__config.__export_clipboard = __export_clipboard
+__config.__import_clipboard = __import_clipboard
+__config.__base64_encode = __base64_encode
+__config.__base64_decode = __base64_decode
 
 __config.encode_value = __encode_value
 __config.decode_value = __decode_value
@@ -4389,6 +5431,29 @@ __config.save = __save
 __config.queue = __queue
 __config.load = __load
 __config.set_flag = __set_flag
+__config.profiles_dir = __profiles_dir
+__config.autoload_path = __autoload_path
+__config.sanitize_name = __sanitize_name
+__config.is_ignored_flag = __is_ignored_flag
+__config.snapshot = __snapshot
+__config.apply_payload = __apply_payload
+__config.list_profiles = __list_profiles
+__config.save_profile = __save_profile
+__config.load_profile = __load_profile
+__config.delete_profile = __delete_profile
+__config.get_autoload = __get_autoload
+__config.set_autoload = __set_autoload
+__config.clear_autoload = __clear_autoload
+__config.read_profile_raw = __read_profile_raw
+__config.export_string = __export_string
+__config.parse_string = __parse_string
+__config.import_string = __import_string
+__config.set_clipboard = __set_clipboard
+__config.get_clipboard = __get_clipboard
+__config.export_clipboard = __export_clipboard
+__config.import_clipboard = __import_clipboard
+__config.base64_encode = __base64_encode
+__config.base64_decode = __base64_decode
 
 return __config
 end
@@ -4923,6 +5988,11 @@ local function __attach_keybind(settings: { [string]: any }): __keybind_handle?
 		entry.Key = key
 		__changed()
 	end
+	local function __sync_key(next_raw: any): ()
+		key = if next_raw == nil then nil else __util.__to_key_code(next_raw)
+		__render()
+	end
+	entry._sync = __sync_key
 	__render()
 
 	local function __begin_choose(): ()
@@ -5033,15 +6103,24 @@ local function __attach_bell(settings: { [string]: any }): any
 	end)
 	bell.ImageTransparency = on and 0.05 or 0.5
 
+	local function __sync_bell(next_on: boolean): ()
+		on = next_on == true
+		__util.__tween(bell, {
+			ImageColor3 = on and __theme.__get("accent") or __theme.__get("sub_text"),
+			ImageTransparency = on and 0.05 or 0.5,
+		}, 0.26)
+	end
+
+	if flag ~= "" and __binds.bells ~= nil then
+		__binds.bells[store] = __sync_bell
+	end
+
 	__util.__connect(bell.MouseButton1Click, function()
 		on = not on
 		if flag ~= "" then
 			__config.__set_flag(store, on)
 		end
-		__util.__tween(bell, {
-			ImageColor3 = on and __theme.__get("accent") or __theme.__get("sub_text"),
-			ImageTransparency = on and 0.05 or 0.5,
-		}, 0.26)
+		__sync_bell(on)
 	end)
 
 	local function __is_on(): boolean
@@ -8793,11 +9872,15 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	local __title: string = if __title_raw ~= nil then __tostring(__title_raw) else "Tab"
 	local __icon: any = __pick_field(__cfg, "Icon", "icon")
 	local __internal: boolean = __pick_field(__cfg, "Internal", "internal") == true
+	local __order_opt: any = __pick_field(__cfg, "LayoutOrder", "layout_order")
 	local __on_select_raw: any = __pick_field(__cfg, "OnSelect", "on_select")
 	local __on_select: ((tab: __tab_api) -> ())? = if __type(__on_select_raw) == "function"
 		then __on_select_raw
 		else nil
 	local __index: number = #__tabs + 1
+	local __layout_order: number = if __type(__order_opt) == "number"
+		then (__order_opt :: number)
+		else (__internal and 9999 or __index)
 	local __modules: { __module_api } = {}
 
 	local __tab_holder: Instance = __win.TabHolder or __win.tab_holder
@@ -8810,7 +9893,7 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 		Size = __u2(1, 0, 0, __layout.tab_h),
 		BackgroundTransparency = 1,
 		ZIndex = 2,
-		LayoutOrder = __internal and 9999 or __index,
+		LayoutOrder = __layout_order,
 		Parent = __tab_holder,
 	}) :: TextButton
 
@@ -10685,6 +11768,376 @@ __media_any.Apply = __pub_apply
 return __media
 end
 
+__modules["window/config_tab"] = function(): any
+local __state: __state_bundle = __require("core/state")
+__require("core/config")
+__require("core/notify")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+local __st = __rt.stdlib
+
+local function __notify_user(__title: string, __text: string, __kind: string): ()
+	local __notify_mod: any = __core.notify
+	local __push: any = __notify_mod and (__notify_mod.__push or __notify_mod.push)
+	if __st.type(__push) == "function" then
+		__st.pcall(__push, {
+			Title = __title,
+			Text = __text,
+			Type = __kind,
+		})
+	end
+end
+
+local function __selected_profile_name(): string
+	local __cfg_mod: any = __core.config
+	local __raw: any = __zenthra.Flags.cfg_selected_profile
+	if __cfg_mod and __st.type(__cfg_mod.__sanitize_name) == "function" then
+		return __cfg_mod.__sanitize_name(__raw)
+	end
+	if __st.type(__raw) == "table" then
+		__raw = (__raw :: { any })[1]
+	end
+	return if __st.type(__raw) == "string" then (__raw :: string) else ""
+end
+
+local function __mount_config_tab(__win: __window_api, __preloaded_autoload: string?): __tab_api?
+	local __tab_mod: any = __core.tab
+	local __tab_create: any = __tab_mod and (__tab_mod.__create or __tab_mod.create)
+	if __st.type(__tab_create) ~= "function" then
+		return nil
+	end
+
+	local __cfg_mod: any = __core.config
+	local __win_any: any = __win
+	local __cfg_tab: __tab_api = __tab_create(__win, {
+		Title = "Configs",
+		Icon = "folder",
+		Internal = true,
+		LayoutOrder = 9998,
+	})
+	__win_any.ConfigTab = __cfg_tab
+	__win_any.config_tab = __cfg_tab
+	__win_any.ConfigsTab = __cfg_tab
+	__win_any.configs_tab = __cfg_tab
+
+	local __profiles_mod: __module_api = __cfg_tab:Module({
+		Title = "Config Profiles",
+		Description = "Save, load and manage local configs",
+		Side = "Left",
+		Toggleable = false,
+	})
+
+	local __share_mod: __module_api = __cfg_tab:Module({
+		Title = "Share & Clipboard",
+		Description = "Export or import configs to share with friends",
+		Side = "Right",
+		Toggleable = false,
+	})
+
+	__profiles_mod:Input({
+		Title = "Config Name",
+		Flag = "cfg_new_name",
+		Default = "",
+		Placeholder = "e.g. legit, tournament, main",
+	})
+
+	local __initial_profiles: { string } = if __cfg_mod and __st.type(__cfg_mod.__list_profiles) == "function"
+		then __cfg_mod.__list_profiles()
+		else { "None" }
+	local __initial_selected: string = if __st.type(__preloaded_autoload) == "string" and __preloaded_autoload ~= ""
+		then (__preloaded_autoload :: string)
+		else "None"
+
+	local __profile_dropdown: __controller = __profiles_mod:Dropdown({
+		Title = "Saved Configs",
+		Flag = "cfg_selected_profile",
+		Options = __initial_profiles,
+		Default = __initial_selected,
+		MaxVisible = 8,
+		Multi = false,
+	})
+
+	local function __current_autoload(): string
+		if __cfg_mod and __st.type(__cfg_mod.__get_autoload) == "function" then
+			return __cfg_mod.__get_autoload()
+		end
+		return "None"
+	end
+
+	local __autoload_info: __controller = __profiles_mod:Paragraph({
+		Title = "Auto-Load Profile",
+		Text = "Current: " .. __current_autoload(),
+	})
+
+	local function __refresh_ui(__select_name: string?): ()
+		local __list: { string } = if __cfg_mod and __st.type(__cfg_mod.__list_profiles) == "function"
+			then __cfg_mod.__list_profiles()
+			else { "None" }
+		local __set_opts = __profile_dropdown.SetOptions or __profile_dropdown.set_options
+		if __st.type(__set_opts) == "function" then
+			__st.pcall(__set_opts, __profile_dropdown, __list)
+		end
+		local __opt_dd: any = __zenthra.Options.cfg_selected_profile
+		if __opt_dd ~= nil and __opt_dd ~= __profile_dropdown then
+			local __opt_set_opts = __opt_dd.SetOptions or __opt_dd.set_options
+			if __st.type(__opt_set_opts) == "function" then
+				__st.pcall(__opt_set_opts, __opt_dd, __list)
+			end
+		end
+		if __st.type(__select_name) == "string" and __select_name ~= "" then
+			__zenthra.Flags.cfg_selected_profile = __select_name
+			local __set_val = __profile_dropdown.Set or __profile_dropdown.set
+			if __st.type(__set_val) == "function" then
+				__st.pcall(__set_val, __profile_dropdown, __select_name, true)
+			end
+			if __opt_dd ~= nil and __opt_dd ~= __profile_dropdown then
+				local __opt_set_val = __opt_dd.Set or __opt_dd.set
+				if __st.type(__opt_set_val) == "function" then
+					__st.pcall(__opt_set_val, __opt_dd, __select_name, true)
+				end
+			end
+		end
+		local __set_para = __autoload_info.Set or __autoload_info.set
+		if __st.type(__set_para) == "function" then
+			__st.pcall(__set_para, __autoload_info, "Current: " .. __current_autoload())
+		end
+	end
+
+	local function __win_refresh(__first: any, __second: any?): ()
+		local __target: any = if __first == __win then __second else __first
+		__refresh_ui(if __st.type(__target) == "string" then (__target :: string) else nil)
+	end
+	__win_any.RefreshConfigs = __win_refresh
+	__win_any.refresh_configs = __win_refresh
+
+	local __tab_any: any = __cfg_tab
+	__tab_any.OnSelect = function()
+		__refresh_ui(nil)
+	end
+	__tab_any.on_select = __tab_any.OnSelect
+
+	__profiles_mod:Button({
+		Title = "Create / Save Config",
+		Callback = function()
+			local __ok: boolean, __res: any = __cfg_mod.__save_profile(__zenthra.Flags.cfg_new_name or "")
+			if not __ok then
+				__notify_user("Configs", __st.tostring(__res), "error")
+				return
+			end
+			local __saved_name: string = __st.tostring(__res)
+			__refresh_ui(__saved_name)
+			__notify_user("Configs", "Saved config '" .. __saved_name .. "'.", "success")
+		end,
+	})
+
+	__profiles_mod:Button({
+		Title = "Load Selected Config",
+		Callback = function()
+			local __selected: string = __selected_profile_name()
+			if __selected == "" or __st.string.lower(__selected) == "none" then
+				__notify_user("Configs", "Select a saved config first.", "error")
+				return
+			end
+			local __ok: boolean, __res: any = __cfg_mod.__load_profile(__selected)
+			if not __ok then
+				local __msg: string = __st.tostring(__res)
+				__notify_user("Configs", __msg, "error")
+				if __st.string.find(__msg, "not found", 1, true) ~= nil then
+					__refresh_ui("None")
+				end
+				return
+			end
+			__notify_user("Configs", "Loaded '" .. __selected .. "' (" .. __st.tostring(__res) .. " settings).", "success")
+		end,
+	})
+
+	__profiles_mod:Button({
+		Title = "Overwrite Selected Config",
+		Callback = function()
+			local __selected: string = __selected_profile_name()
+			if __selected == "" or __st.string.lower(__selected) == "none" then
+				__notify_user("Configs", "Select a saved config to overwrite.", "error")
+				return
+			end
+			local __ok: boolean, __res: any = __cfg_mod.__save_profile(__selected)
+			if not __ok then
+				__notify_user("Configs", "Failed to overwrite: " .. __st.tostring(__res), "error")
+				return
+			end
+			__refresh_ui(__selected)
+			__notify_user("Configs", "Updated config '" .. __selected .. "'.", "success")
+		end,
+	})
+
+	local __pending_delete: string? = nil
+	__profiles_mod:Button({
+		Title = "Delete Selected Config",
+		Callback = function()
+			if __rt.exec.delfile == nil then
+				__notify_user("Configs", "Executor does not support delfile.", "error")
+				return
+			end
+			if not __core.config.enabled then
+				__notify_user("Configs", "Config saving is disabled.", "error")
+				return
+			end
+			local __selected: string = __selected_profile_name()
+			if __selected == "" or __st.string.lower(__selected) == "none" then
+				__pending_delete = nil
+				__notify_user("Configs", "Select a saved config first.", "error")
+				return
+			end
+			if __pending_delete ~= __selected then
+				__pending_delete = __selected
+				__notify_user("Configs", "Click again to delete '" .. __selected .. "'.", "warning")
+				__st.task.delay(5, function()
+					if __pending_delete == __selected then
+						__pending_delete = nil
+					end
+				end)
+				return
+			end
+			__pending_delete = nil
+			local __ok: boolean, __res: any = __cfg_mod.__delete_profile(__selected)
+			if not __ok then
+				__notify_user("Configs", __st.tostring(__res), "error")
+				return
+			end
+			__refresh_ui("None")
+			__notify_user("Configs", "Deleted config '" .. __selected .. "'.", "info")
+		end,
+	})
+
+	__profiles_mod:Button({
+		Title = "Set Selected as Auto-Load",
+		Callback = function()
+			local __selected: string = __selected_profile_name()
+			if __selected == "" or __st.string.lower(__selected) == "none" then
+				local __ok: boolean, __res: any = __cfg_mod.__clear_autoload()
+				if not __ok then
+					__notify_user("Configs", __st.tostring(__res), "error")
+					return
+				end
+				__refresh_ui(nil)
+				__notify_user("Configs", "Cleared Auto-Load config.", "info")
+				return
+			end
+			local __ok: boolean, __res: any = __cfg_mod.__set_autoload(__selected)
+			if not __ok then
+				__notify_user("Configs", __st.tostring(__res), "error")
+				return
+			end
+			__refresh_ui(__selected)
+			__notify_user("Configs", "Set '" .. __selected .. "' as Auto-Load.", "success")
+		end,
+	})
+
+	__profiles_mod:Button({
+		Title = "Refresh Config List",
+		Callback = function()
+			__refresh_ui(nil)
+			__notify_user("Configs", "Config list refreshed.", "info")
+		end,
+	})
+
+	__share_mod:Dropdown({
+		Title = "Export Format",
+		Flag = "cfg_export_format",
+		Options = { "Share Code (ZENTHRA_CFG)", "Raw JSON" },
+		Default = "Share Code (ZENTHRA_CFG)",
+		MaxVisible = 2,
+		Multi = false,
+	})
+
+	__share_mod:Button({
+		Title = "Export Config to Clipboard",
+		Callback = function()
+			local __fmt: any = __zenthra.Flags.cfg_export_format
+			local __ok: boolean, __res: any = __cfg_mod.__export_clipboard(
+				if __st.type(__fmt) == "string" then (__fmt :: string) else "Share Code (ZENTHRA_CFG)"
+			)
+			if not __ok then
+				__notify_user("Share Config", __st.tostring(__res), "error")
+				return
+			end
+			__notify_user("Share Config", "Config copied to clipboard! Share it anywhere.", "success")
+		end,
+	})
+
+	__share_mod:Paragraph({
+		Title = "Import Shared Config",
+		Text = "",
+	})
+	__share_mod:Divider()
+
+	__share_mod:Input({
+		Title = "Config Code / JSON",
+		Flag = "cfg_import_code",
+		Default = "",
+		Placeholder = "Paste ZENTHRA_CFG:... or JSON here",
+	})
+
+	__share_mod:Button({
+		Title = "Import from Code Box",
+		Callback = function()
+			local __ok: boolean, __res: any = __cfg_mod.__import_string(__zenthra.Flags.cfg_import_code or "")
+			if not __ok then
+				__notify_user("Import Config", __st.tostring(__res), "error")
+				return
+			end
+			__notify_user("Import Config", "Imported and applied " .. __st.tostring(__res) .. " settings!", "success")
+		end,
+	})
+
+	__share_mod:Button({
+		Title = "Import from Clipboard",
+		Callback = function()
+			local __ok: boolean, __res: any = __cfg_mod.__import_clipboard(__zenthra.Flags.cfg_import_code)
+			if not __ok then
+				__notify_user("Import Config", __st.tostring(__res), "error")
+				return
+			end
+			__notify_user(
+				"Import Config",
+				"Imported from clipboard (" .. __st.tostring(__res) .. " settings)!",
+				"success"
+			)
+		end,
+	})
+
+	__st.task.defer(function()
+		if __win_any._destroying then
+			return
+		end
+		local __auto_name: string = __current_autoload()
+		if __auto_name == "" or __auto_name == "None" then
+			return
+		end
+		if __auto_name == __preloaded_autoload then
+			__refresh_ui(__auto_name)
+			if __cfg_mod and __st.type(__cfg_mod.__save) == "function" then
+				__st.pcall(__cfg_mod.__save)
+			end
+			return
+		end
+		local __ok: boolean = __cfg_mod.__load_profile(__auto_name)
+		if __ok then
+			__refresh_ui(__auto_name)
+		end
+	end)
+
+	return __cfg_tab
+end
+
+__core.window.__mount_config_tab = __mount_config_tab
+__core.window.mount_config_tab = __mount_config_tab
+
+return __mount_config_tab
+end
+
 __modules["window/window"] = function(): any
 local __state: __state_bundle = __require("core/state")
 
@@ -10916,6 +12369,14 @@ function __h.load_window_config(__win: any, _opts: any?): any
 			if __st.type(__set_fn) == "function" then
 				__st.pcall(__set_fn, __ctrl, __val, false)
 			end
+			local __ctrl_type: any = __ctrl.Type or __ctrl.type
+			if __ctrl_type == "Colorpicker" then
+				local __rb_saved: any = __core.state.saved[__flag .. "__rainbow"]
+				local __set_rb: any = __ctrl.SetRainbow or __ctrl.set_rainbow
+				if __rb_saved ~= nil and __st.type(__set_rb) == "function" then
+					__st.pcall(__set_rb, __ctrl, __rb_saved == true)
+				end
+			end
 		end
 	end
 	if __st.type(__win.Tabs) == "table" then
@@ -10962,7 +12423,12 @@ local function __open(__raw_config: __window_config?): __window_api
 
 	local __cfg_folder: any = __h.pick(__cfg, "ConfigFolder", "config_folder")
 	local __cfg_name: any = __h.pick(__cfg, "ConfigName", "config_name")
-	if __cfg_folder ~= false then
+	local __preloaded_autoload: string? = nil
+	if __cfg_folder == false then
+		if __config_mod ~= nil then
+			__config_mod.enabled = false
+		end
+	else
 		local __folder_str: string = if __stdlib.type(__cfg_folder) == "string" and __cfg_folder ~= ""
 			then __cfg_folder
 			else "Zenthra"
@@ -10976,6 +12442,32 @@ local function __open(__raw_config: __window_config?): __window_api
 			then __config_mod.__load()
 			else {}
 		__core.state.saved = if __stdlib.type(__loaded) == "table" then __loaded else {}
+		if
+			__config_mod
+			and __stdlib.type(__config_mod.__get_autoload) == "function"
+			and __stdlib.type(__config_mod.__read_profile_raw) == "function"
+			and __stdlib.type(__config_mod.__decode_value) == "function"
+		then
+			local __auto_name: string = __config_mod.__get_autoload()
+			if __auto_name ~= "" and __auto_name ~= "None" then
+				local __raw_auto: { [string]: any }? = __config_mod.__read_profile_raw(__auto_name)
+				if __raw_auto ~= nil then
+					local __is_ign: any = __config_mod.__is_ignored_flag
+					for __a_flag: string, __a_val: any in __stdlib.pairs(__raw_auto) do
+						if
+							__stdlib.type(__a_flag) == "string"
+							and (not __is_ign or not __is_ign(__a_flag))
+						then
+							local __ok_dec: boolean, __dec_val: any = __stdlib.pcall(__config_mod.__decode_value, __a_val)
+							if __ok_dec and __dec_val ~= nil then
+								__core.state.saved[__a_flag] = __dec_val
+							end
+						end
+					end
+					__preloaded_autoload = __auto_name
+				end
+			end
+		end
 		for __flag: string, __val: any in __stdlib.pairs(__core.state.saved) do
 			__zenthra.Flags[__flag] = __val
 		end
@@ -12111,6 +13603,9 @@ local function __open(__raw_config: __window_config?): __window_api
 			__stdlib.table.clear(__core.state.theme_bindings)
 			__stdlib.table.clear(__zenthra.Binds)
 			__stdlib.table.clear(__core.binds.listeners)
+			if __stdlib.type(__core.binds.bells) == "table" then
+				__stdlib.table.clear(__core.binds.bells)
+			end
 			__core.binds.binding = false
 			local __genv: { [string]: any }? = __h.get_genv()
 			if __genv ~= nil then
@@ -12400,9 +13895,21 @@ local function __open(__raw_config: __window_config?): __window_api
 		end)
 	end
 
+	if __h.pick(__cfg, "ConfigTab", "config_tab") ~= false then
+		local __mount_cfg: any = __core.window.__mount_config_tab or __core.window.mount_config_tab
+		if __stdlib.type(__mount_cfg) == "function" then
+			__stdlib.pcall(__mount_cfg, __win, __preloaded_autoload)
+		end
+	end
+
 	local __tab_mod_init: any = __core.tab
 	local __tab_create_fn = __tab_mod_init.__create or __tab_mod_init.create
-	local __gui_tab: __tab_api = __tab_create_fn(__win, { Title = "Gui", Icon = "settings", Internal = true })
+	local __gui_tab: __tab_api = __tab_create_fn(__win, {
+		Title = "Gui",
+		Icon = "settings",
+		Internal = true,
+		LayoutOrder = 9999,
+	})
 	__win.GuiTab = __gui_tab
 	__win.gui_tab = __gui_tab
 
@@ -12909,6 +14416,7 @@ __require("layout/module_card")
 __require("layout/page")
 __require("layout/tab")
 __require("media/media_manager")
+__require("window/config_tab")
 __require("window/window")
 
 
@@ -12970,6 +14478,51 @@ local __config_save = __api(function(): ()
 	__save_fn()
 end)
 
+local __config_list = __api(function(): { string }
+	local __list_fn: any = __core.config.__list_profiles or __core.config.list_profiles
+	return __list_fn()
+end)
+
+local __config_save_profile = __api(function(__name: any): (boolean, any)
+	local __fn: any = __core.config.__save_profile or __core.config.save_profile
+	return __fn(__name)
+end)
+
+local __config_load_profile = __api(function(__name: any): (boolean, any)
+	local __fn: any = __core.config.__load_profile or __core.config.load_profile
+	return __fn(__name)
+end)
+
+local __config_delete_profile = __api(function(__name: any): (boolean, any)
+	local __fn: any = __core.config.__delete_profile or __core.config.delete_profile
+	return __fn(__name)
+end)
+
+local __config_get_autoload = __api(function(): string
+	local __fn: any = __core.config.__get_autoload or __core.config.get_autoload
+	return __fn()
+end)
+
+local __config_set_autoload = __api(function(__name: any): (boolean, any)
+	local __fn: any = __core.config.__set_autoload or __core.config.set_autoload
+	return __fn(__name)
+end)
+
+local __config_export = __api(function(__format: string?): (string?, string?)
+	local __fn: any = __core.config.__export_string or __core.config.export_string
+	return __fn(__format)
+end)
+
+local __config_import = __api(function(__raw: any): (boolean, any)
+	local __fn: any = __core.config.__import_string or __core.config.import_string
+	return __fn(__raw)
+end)
+
+local __config_apply = __api(function(__payload: any, __save_after: boolean?): (boolean, any)
+	local __fn: any = __core.config.__apply_payload or __core.config.apply_payload
+	return __fn(__payload, __save_after)
+end)
+
 local __flag_get = __api(function(__flag: string): any
 	return __zenthra.Flags[__flag]
 end)
@@ -12989,6 +14542,15 @@ __zenthra.SetNotifyPosition = __notify_set_position
 __zenthra.GetNotifyPosition = __notify_get_position
 __zenthra.OnBindsChanged = __binds_on_changed
 __zenthra.SaveConfig = __config_save
+__zenthra.ListConfigs = __config_list
+__zenthra.SaveConfigProfile = __config_save_profile
+__zenthra.LoadConfigProfile = __config_load_profile
+__zenthra.DeleteConfigProfile = __config_delete_profile
+__zenthra.GetAutoloadConfig = __config_get_autoload
+__zenthra.SetAutoloadConfig = __config_set_autoload
+__zenthra.ExportConfig = __config_export
+__zenthra.ImportConfig = __config_import
+__zenthra.ApplyConfig = __config_apply
 __zenthra.GetFlag = __flag_get
 __zenthra.Init = __init_self
 
@@ -13003,6 +14565,15 @@ __zenthra.set_notify_position = __notify_set_position
 __zenthra.get_notify_position = __notify_get_position
 __zenthra.on_binds_changed = __binds_on_changed
 __zenthra.save_config = __config_save
+__zenthra.list_configs = __config_list
+__zenthra.save_config_profile = __config_save_profile
+__zenthra.load_config_profile = __config_load_profile
+__zenthra.delete_config_profile = __config_delete_profile
+__zenthra.get_autoload_config = __config_get_autoload
+__zenthra.set_autoload_config = __config_set_autoload
+__zenthra.export_config = __config_export
+__zenthra.import_config = __config_import
+__zenthra.apply_config = __config_apply
 __zenthra.get_flag = __flag_get
 __zenthra.init = __init_self
 

@@ -190,11 +190,15 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	local __title: string = if __title_raw ~= nil then __tostring(__title_raw) else "Tab"
 	local __icon: any = __pick_field(__cfg, "Icon", "icon")
 	local __internal: boolean = __pick_field(__cfg, "Internal", "internal") == true
+	local __order_opt: any = __pick_field(__cfg, "LayoutOrder", "layout_order")
 	local __on_select_raw: any = __pick_field(__cfg, "OnSelect", "on_select")
 	local __on_select: ((tab: __tab_api) -> ())? = if __type(__on_select_raw) == "function"
 		then __on_select_raw
 		else nil
 	local __index: number = #__tabs + 1
+	local __layout_order: number = if __type(__order_opt) == "number"
+		then (__order_opt :: number)
+		else (__internal and 9999 or __index)
 	local __modules: { __module_api } = {}
 
 	local __tab_holder: Instance = __win.TabHolder or __win.tab_holder
@@ -207,7 +211,7 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 		Size = __u2(1, 0, 0, __layout.tab_h),
 		BackgroundTransparency = 1,
 		ZIndex = 2,
-		LayoutOrder = __internal and 9999 or __index,
+		LayoutOrder = __layout_order,
 		Parent = __tab_holder,
 	}) :: TextButton
 

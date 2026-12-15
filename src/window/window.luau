@@ -240,6 +240,14 @@ function __h.load_window_config(__win: any, _opts: any?): any
 			if __st.type(__set_fn) == "function" then
 				__st.pcall(__set_fn, __ctrl, __val, false)
 			end
+			local __ctrl_type: any = __ctrl.Type or __ctrl.type
+			if __ctrl_type == "Colorpicker" then
+				local __rb_saved: any = __core.state.saved[__flag .. "__rainbow"]
+				local __set_rb: any = __ctrl.SetRainbow or __ctrl.set_rainbow
+				if __rb_saved ~= nil and __st.type(__set_rb) == "function" then
+					__st.pcall(__set_rb, __ctrl, __rb_saved == true)
+				end
+			end
 		end
 	end
 	if __st.type(__win.Tabs) == "table" then
@@ -286,7 +294,12 @@ local function __open(__raw_config: __window_config?): __window_api
 
 	local __cfg_folder: any = __h.pick(__cfg, "ConfigFolder", "config_folder")
 	local __cfg_name: any = __h.pick(__cfg, "ConfigName", "config_name")
-	if __cfg_folder ~= false then
+	local __preloaded_autoload: string? = nil
+	if __cfg_folder == false then
+		if __config_mod ~= nil then
+			__config_mod.enabled = false
+		end
+	else
 		local __folder_str: string = if __stdlib.type(__cfg_folder) == "string" and __cfg_folder ~= ""
 			then __cfg_folder
 			else "Zenthra"
@@ -300,6 +313,32 @@ local function __open(__raw_config: __window_config?): __window_api
 			then __config_mod.__load()
 			else {}
 		__core.state.saved = if __stdlib.type(__loaded) == "table" then __loaded else {}
+		if
+			__config_mod
+			and __stdlib.type(__config_mod.__get_autoload) == "function"
+			and __stdlib.type(__config_mod.__read_profile_raw) == "function"
+			and __stdlib.type(__config_mod.__decode_value) == "function"
+		then
+			local __auto_name: string = __config_mod.__get_autoload()
+			if __auto_name ~= "" and __auto_name ~= "None" then
+				local __raw_auto: { [string]: any }? = __config_mod.__read_profile_raw(__auto_name)
+				if __raw_auto ~= nil then
+					local __is_ign: any = __config_mod.__is_ignored_flag
+					for __a_flag: string, __a_val: any in __stdlib.pairs(__raw_auto) do
+						if
+							__stdlib.type(__a_flag) == "string"
+							and (not __is_ign or not __is_ign(__a_flag))
+						then
+							local __ok_dec: boolean, __dec_val: any = __stdlib.pcall(__config_mod.__decode_value, __a_val)
+							if __ok_dec and __dec_val ~= nil then
+								__core.state.saved[__a_flag] = __dec_val
+							end
+						end
+					end
+					__preloaded_autoload = __auto_name
+				end
+			end
+		end
 		for __flag: string, __val: any in __stdlib.pairs(__core.state.saved) do
 			__zenthra.Flags[__flag] = __val
 		end
@@ -1435,6 +1474,9 @@ local function __open(__raw_config: __window_config?): __window_api
 			__stdlib.table.clear(__core.state.theme_bindings)
 			__stdlib.table.clear(__zenthra.Binds)
 			__stdlib.table.clear(__core.binds.listeners)
+			if __stdlib.type(__core.binds.bells) == "table" then
+				__stdlib.table.clear(__core.binds.bells)
+			end
 			__core.binds.binding = false
 			local __genv: { [string]: any }? = __h.get_genv()
 			if __genv ~= nil then
@@ -1724,9 +1766,21 @@ local function __open(__raw_config: __window_config?): __window_api
 		end)
 	end
 
+	if __h.pick(__cfg, "ConfigTab", "config_tab") ~= false then
+		local __mount_cfg: any = __core.window.__mount_config_tab or __core.window.mount_config_tab
+		if __stdlib.type(__mount_cfg) == "function" then
+			__stdlib.pcall(__mount_cfg, __win, __preloaded_autoload)
+		end
+	end
+
 	local __tab_mod_init: any = __core.tab
 	local __tab_create_fn = __tab_mod_init.__create or __tab_mod_init.create
-	local __gui_tab: __tab_api = __tab_create_fn(__win, { Title = "Gui", Icon = "settings", Internal = true })
+	local __gui_tab: __tab_api = __tab_create_fn(__win, {
+		Title = "Gui",
+		Icon = "settings",
+		Internal = true,
+		LayoutOrder = 9999,
+	})
 	__win.GuiTab = __gui_tab
 	__win.gui_tab = __gui_tab
 

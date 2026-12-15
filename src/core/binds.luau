@@ -154,6 +154,11 @@ local function __attach_keybind(settings: { [string]: any }): __keybind_handle?
 		entry.Key = key
 		__changed()
 	end
+	local function __sync_key(next_raw: any): ()
+		key = if next_raw == nil then nil else __util.__to_key_code(next_raw)
+		__render()
+	end
+	entry._sync = __sync_key
 	__render()
 
 	local function __begin_choose(): ()
@@ -264,15 +269,24 @@ local function __attach_bell(settings: { [string]: any }): any
 	end)
 	bell.ImageTransparency = on and 0.05 or 0.5
 
+	local function __sync_bell(next_on: boolean): ()
+		on = next_on == true
+		__util.__tween(bell, {
+			ImageColor3 = on and __theme.__get("accent") or __theme.__get("sub_text"),
+			ImageTransparency = on and 0.05 or 0.5,
+		}, 0.26)
+	end
+
+	if flag ~= "" and __binds.bells ~= nil then
+		__binds.bells[store] = __sync_bell
+	end
+
 	__util.__connect(bell.MouseButton1Click, function()
 		on = not on
 		if flag ~= "" then
 			__config.__set_flag(store, on)
 		end
-		__util.__tween(bell, {
-			ImageColor3 = on and __theme.__get("accent") or __theme.__get("sub_text"),
-			ImageTransparency = on and 0.05 or 0.5,
-		}, 0.26)
+		__sync_bell(on)
 	end)
 
 	local function __is_on(): boolean

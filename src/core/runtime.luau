@@ -93,6 +93,8 @@ local __stdlib: __stdlib_api = {
 	task = task,
 	os = os,
 	utf8 = utf8,
+	bit32 = bit32,
+	buffer = buffer,
 	vector2 = __vector2,
 	vector3 = __vector3,
 	cframe = __cframe,
@@ -175,6 +177,7 @@ local __user_input: any = __safe_service("UserInputService")
 local __workspace: any = __safe_service("Workspace")
 local __gui: any = __safe_service("GuiService")
 local __http: any = __safe_service("HttpService")
+local __encoding_service: any = __safe_service("EncodingService")
 local __core_gui: any = __safe_service("CoreGui")
 
 local __local_player: any = nil
@@ -195,6 +198,7 @@ local __svc: __service_map = {
 	workspace = __workspace,
 	gui = __gui,
 	http = __http,
+	encoding_service = __encoding_service,
 	core_gui = __core_gui,
 	local_player = __local_player,
 }

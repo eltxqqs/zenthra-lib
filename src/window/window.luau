@@ -609,6 +609,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		GroupTransparency = 0,
+		Active = false,
 		Visible = false,
 		ZIndex = 0,
 		Parent = __root,
@@ -621,6 +622,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
+		Active = false,
 		Visible = false,
 		Looped = true,
 		Volume = 0,
@@ -635,6 +637,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
+		Active = false,
 		Image = "",
 		ImageTransparency = 1,
 		ScaleType = __enum.ScaleType.Stretch,
@@ -1299,6 +1302,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		end
 
 		if __next_state then
+			__h.call_media("__set_paused", "SetPaused", false)
 			if __minimized then
 				__minimized = false
 				__apply_compact_chrome()
@@ -1314,6 +1318,7 @@ local function __open(__raw_config: __window_config?): __window_api
 			__visibility_tween = __util.__tween(__root, { GroupTransparency = 0 }, 0.28)
 			__shadow_tween = __util.__tween(__shadow, { ImageTransparency = 0.45 }, 0.32)
 		else
+			__h.call_media("__set_paused", "SetPaused", true)
 			__scale_tween = __util.__tween(
 				__root_scale,
 				{ Scale = __CLOSE_SCALE },
@@ -2019,7 +2024,7 @@ local function __open(__raw_config: __window_config?): __window_api
 						if __dropdown ~= nil then
 							local __set_val = __dropdown.Set
 							if __stdlib.type(__set_val) == "function" and __set_val ~= nil then
-								__stdlib.pcall(__set_val, __dropdown, __url)
+								__stdlib.pcall(__set_val, __dropdown, __url, true)
 							end
 						end
 						__notify_mod.__push({
@@ -2043,6 +2048,9 @@ local function __open(__raw_config: __window_config?): __window_api
 							__url,
 							__zenthra.Flags.gui_bg_save_name
 						)
+						if __win._destroying then
+							return
+						end
 						if not __ok_save then
 							__notify_mod.__push({
 								Title = "Background",
@@ -2063,7 +2071,7 @@ local function __open(__raw_config: __window_config?): __window_api
 								__set_opts(__dropdown, __h.call_media("__list", "List") or { "None" })
 								local __set_val = __dropdown.Set
 								if __stdlib.type(__set_val) == "function" and __set_val ~= nil then
-									__stdlib.pcall(__set_val, __dropdown, __result)
+									__stdlib.pcall(__set_val, __dropdown, __result, true)
 								end
 							end
 						end
@@ -2135,7 +2143,7 @@ local function __open(__raw_config: __window_config?): __window_api
 							end
 							local __set_val = __dropdown.Set
 							if __stdlib.type(__set_val) == "function" and __set_val ~= nil then
-								__stdlib.pcall(__set_val, __dropdown, "None")
+								__stdlib.pcall(__set_val, __dropdown, "None", true)
 							end
 						end
 						__notify_mod.__push({
@@ -2156,6 +2164,9 @@ local function __open(__raw_config: __window_config?): __window_api
 			})
 
 			__stdlib.task.defer(function()
+				if __win._destroying then
+					return
+				end
 				__h.call_media(
 					"__set_opacity",
 					"SetOpacity",
@@ -2176,6 +2187,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		if __start_hidden then
 			__win.Open = false
 			__win.open = false
+			__h.call_media("__set_paused", "SetPaused", true)
 			__holder.Visible = false
 			__shadow.Visible = false
 		else

@@ -147,7 +147,7 @@ local __icons_data: { [string]: __types.__icon_entry } = {}
 local __media_slot: __types.__media_module = {}
 
 local __version: string = "1.0.0"
-local __sheet_api_url: string = "http://prem-eu4.bot-hosting.net:21456"
+local __sheet_api_url: string = "http://prem-eu3.bot-hosting.net:20035"
 local __media_folder: string = "Zenthra/backgrounds"
 
 local __core: __core_bus = {
@@ -173,6 +173,7 @@ local __core: __core_bus = {
 		workspace = __rt.svc.workspace,
 		gui = __rt.svc.gui,
 		http = __rt.svc.http,
+		encoding_service = __rt.svc.encoding_service,
 		core_gui = __rt.svc.core_gui,
 		local_player = __rt.svc.local_player,
 	},
@@ -306,6 +307,7 @@ local __section_aliases: { [string]: { [string]: string } } = {
 		Http = "http",
 		HttpService = "http",
 		http_service = "http",
+		EncodingService = "encoding_service",
 		CoreGui = "core_gui",
 		LocalPlayer = "local_player",
 	},
@@ -461,15 +463,23 @@ local __section_aliases: { [string]: { [string]: string } } = {
 	},
 	media = {
 		ApiBase = "api_base",
+		ApiBaseCandidates = "api_base_candidates",
 		Fetch = "fetch",
 		Save = "save",
 		List = "list",
 		Delete = "delete",
 		Stop = "stop",
 		SetOpacity = "set_opacity",
+		SetPaused = "set_paused",
+		IsPaused = "is_paused",
 		ShowStatic = "show_static",
 		PlayPages = "play_pages",
 		Apply = "apply",
+		Seq = "seq",
+		Active = "active",
+		Paused = "paused",
+		Opacity = "opacity",
+		Preloads = "preloads",
 	},
 	window = {
 		BlockDrag = "block_drag",

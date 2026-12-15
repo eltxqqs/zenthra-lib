@@ -1,0 +1,10277 @@
+--!strict
+
+type __exec_fn = (...any) -> ...any
+
+type __exec_api = {
+	getgenv: (() -> { [string]: any })?,
+	gethui: (() -> Instance)?,
+	compareinstances: ((a: Instance, b: Instance) -> boolean)?,
+	loadstring: (<A...>(source: string, chunk_name: string?) -> (((A...) -> any)?, string?))?,
+	isfile: ((path: string) -> boolean)?,
+	readfile: ((path: string) -> string)?,
+	writefile: ((path: string, data: string) -> ())?,
+	isfolder: ((path: string) -> boolean)?,
+	makefolder: ((path: string) -> ())?,
+	delfile: ((path: string) -> ())?,
+	listfiles: ((path: string) -> { string })?,
+	request: ((options: { [string]: any }) -> { [string]: any })?,
+	http_request: ((options: { [string]: any }) -> { [string]: any })?,
+	getcustomasset: ((path: string) -> string)?,
+	getsynasset: ((path: string) -> string)?,
+	crypt: { [string]: any }?,
+	syn: { [string]: any }?,
+	filtergc: __exec_fn?,
+	getgc: __exec_fn?,
+	getrenv: (() -> { [string]: any })?,
+	setfenv: (<T..., R...>(target: ((T...) -> R...) | number, env: { [string]: any }) -> ((T...) -> R...)?)?,
+	getfenv: __exec_fn?,
+	newcclosure: (<T>(fn: T) -> T)?,
+	setidentity: ((level: number) -> ())?,
+	getidentity: (() -> number)?,
+}
+
+type __ctor_api = {
+	color_sequence: any,
+	color_sequence_keypoint: any,
+	number_sequence: any,
+	number_sequence_keypoint: any,
+	raycast_params: any,
+	random: any,
+	font: any,
+	v2: (x: number?, y: number?) -> Vector2,
+	v3: (x: number?, y: number?, z: number?) -> Vector3,
+	cf: (...any) -> CFrame,
+	cf_look_at: (at: Vector3, look_at: Vector3, up: Vector3?) -> CFrame,
+	cfa: (rx: number, ry: number, rz: number) -> CFrame,
+	tween_info: (
+		time: number?,
+		style: EnumItem?,
+		direction: EnumItem?,
+		repeat_count: number?,
+		reverses: boolean?,
+		delay_time: number?
+	) -> TweenInfo,
+	u2: (xs: number?, xo: number?, ys: number?, yo: number?) -> UDim2,
+	u2_off: (x: number, y: number) -> UDim2,
+	u2_scl: (x: number, y: number) -> UDim2,
+	u: (scale: number, offset: number) -> UDim,
+	c3_rgb: (r: number, g: number, b: number) -> Color3,
+	c3: (r: number?, g: number?, b: number?) -> Color3,
+	c3_hsv: (h: number, s: number, v: number) -> Color3,
+	inst: (class_name: string) -> Instance,
+	clock: () -> number,
+}
+
+type __stdlib_api = {
+	math: any,
+	string: any,
+	table: any,
+	task: any,
+	os: any,
+	utf8: any,
+	vector2: any,
+	vector3: any,
+	cframe: any,
+	color3: any,
+	udim2: any,
+	udim: any,
+	tween_info: any,
+	enum: any,
+	instance: any,
+	pairs: any,
+	ipairs: any,
+	next: any,
+	type: <T>(v: T) -> string,
+	typeof: <T>(v: T) -> string,
+	tostring: <T>(v: T) -> string,
+	tonumber: <T>(v: T, base: number?) -> number?,
+	pcall: any,
+	select: any,
+	rawget: any,
+	rawset: any,
+	setmetatable: any,
+}
+
+type __service_map = {
+	players: any,
+	replicated_storage: any,
+	collection_service: any,
+	run: any,
+	tween: any,
+	user_input: any,
+	workspace: any,
+	gui: any,
+	http: any,
+	core_gui: any,
+	local_player: any,
+}
+
+type __tween_presets = {
+	fast: TweenInfo,
+	hover: TweenInfo,
+	normal: TweenInfo,
+	smooth: TweenInfo,
+	notify: TweenInfo,
+	exit_fast: TweenInfo,
+	exit_normal: TweenInfo,
+}
+
+type __layout_metrics = {
+	font_family: string,
+	weight: any,
+	ease: EnumItem,
+	ease_in: EnumItem,
+	ease_out: EnumItem,
+	row: number,
+	option_h: number,
+	field_h: number,
+	tab_h: number,
+	tab_pad: number,
+	tab_gap: number,
+	tab_indicator_slide: number,
+	width: number,
+	height: number,
+	topbar_h: number,
+	sidebar_w: number,
+	chip_h: number,
+	header_top: number,
+	control_h: number,
+}
+
+type __runtime = {
+	exec: __exec_api,
+	ctor: __ctor_api,
+	stdlib: __stdlib_api,
+	svc: __service_map,
+	cloneref: <T>(object: T) -> T,
+	game_inst: any,
+	local_player: any,
+	is_mobile: boolean,
+	filesystem_ready: boolean,
+	tween_presets: __tween_presets,
+	font_family: string,
+	weight: any,
+	ease: EnumItem,
+	ease_in: EnumItem,
+	ease_out: EnumItem,
+	layout: __layout_metrics,
+}
+
+type __theme_palette = {
+	accent: Color3,
+	accent_soft: Color3,
+	accent_dim: Color3,
+	background: Color3,
+	surface: Color3,
+	surface_alt: Color3,
+	border: Color3,
+	border_soft: Color3,
+	text: Color3,
+	sub_text: Color3,
+	muted: Color3,
+	danger: Color3,
+	success: Color3,
+	warning: Color3,
+	Accent: Color3?,
+	AccentSoft: Color3?,
+	AccentDim: Color3?,
+	Background: Color3?,
+	Surface: Color3?,
+	SurfaceAlt: Color3?,
+	Border: Color3?,
+	BorderSoft: Color3?,
+	Text: Color3?,
+	SubText: Color3?,
+	Muted: Color3?,
+	Danger: Color3?,
+	Success: Color3?,
+	Warning: Color3?,
+}
+
+type __theme_overrides = { [string]: Color3 }
+
+type __theme_binding = {
+	instance: Instance,
+	property: string,
+	key: string?,
+	resolve: (() -> any)?,
+}
+
+type __icon_entry = string | {
+	id: string,
+	rect_offset: Vector2?,
+	rect_size: Vector2?,
+}
+
+type __notify_kind = {
+	key: string,
+	glyph: string,
+}
+
+type __notify_profile = {
+	ax: number,
+	ay: number,
+	xs: number,
+	ys: number,
+	shown: number,
+	hidden: number,
+	sign: number,
+}
+
+type __notify_entry = {
+	card: GuiObject,
+	height: number,
+	dismissing: boolean,
+	dismiss: (() -> ())?,
+}
+
+type __notify_options = {
+	Title: string?,
+	Header: string?,
+	Text: string?,
+	Content: string?,
+	Description: string?,
+	Message: string?,
+	Type: string?,
+	Icon: string?,
+	Duration: number?,
+	RichText: boolean?,
+	title: string?,
+	header: string?,
+	text: string?,
+	content: string?,
+	description: string?,
+	message: string?,
+	type: string?,
+	icon: string?,
+	duration: number?,
+	rich_text: boolean?,
+}
+
+type __bind_entry = {
+	flag: string,
+	label: string,
+	key: EnumItem?,
+	Flag: string?,
+	Label: string?,
+	Key: EnumItem?,
+}
+
+type __keybind_attach_settings = {
+	parent: Instance?,
+	host: GuiObject?,
+	anchor_point: Vector2?,
+	position: UDim2?,
+	layout_order: number?,
+	flag: string?,
+	label: string?,
+	max_width: number?,
+	on_press: (() -> ())?,
+	Parent: Instance?,
+	Host: GuiObject?,
+	AnchorPoint: Vector2?,
+	Position: UDim2?,
+	LayoutOrder: number?,
+	Flag: string?,
+	Label: string?,
+	MaxWidth: number?,
+	OnPress: (() -> ())?,
+}
+
+type __bell_attach_settings = {
+	parent: Instance?,
+	anchor_point: Vector2?,
+	position: UDim2?,
+	layout_order: number?,
+	flag: string?,
+	size: number?,
+	Parent: Instance?,
+	AnchorPoint: Vector2?,
+	Position: UDim2?,
+	LayoutOrder: number?,
+	Flag: string?,
+	Size: number?,
+}
+
+type __keybind_handle = {
+	chip: TextButton,
+	get: () -> EnumItem?,
+	Chip: TextButton?,
+	Get: (() -> EnumItem?)?,
+}
+
+type __bell_handle = {
+	bell: ImageButton,
+	is_enabled: () -> boolean,
+	Bell: ImageButton?,
+	IsEnabled: (() -> boolean)?,
+}
+
+type __window_config = {
+	Title: string?,
+	Name: string?,
+	Subtitle: string?,
+	ToggleKey: EnumItem?,
+	Accent: Color3?,
+	Theme: __theme_overrides?,
+	ConfigFolder: (string | boolean)?,
+	ConfigName: string?,
+	title: string?,
+	name: string?,
+	subtitle: string?,
+	toggle_key: EnumItem?,
+	accent: Color3?,
+	theme: __theme_overrides?,
+	config_folder: (string | boolean)?,
+	config_name: string?,
+}
+
+type __tab_config = {
+	Title: string?,
+	Name: string?,
+	Icon: string?,
+	Internal: boolean?,
+	title: string?,
+	name: string?,
+	icon: string?,
+	internal: boolean?,
+}
+
+type __module_config = {
+	Title: string?,
+	Name: string?,
+	Description: string?,
+	Side: string?,
+	Flag: string?,
+	Default: boolean?,
+	Toggleable: boolean?,
+	AlwaysOpen: boolean?,
+	Keybind: boolean?,
+	Notify: boolean?,
+	RichText: boolean?,
+	Callback: ((state: boolean) -> ())?,
+	title: string?,
+	name: string?,
+	description: string?,
+	side: string?,
+	flag: string?,
+	default: boolean?,
+	toggleable: boolean?,
+	always_open: boolean?,
+	keybind: boolean?,
+	notify: boolean?,
+	rich_text: boolean?,
+	callback: ((state: boolean) -> ())?,
+}
+
+type __toggle_config = {
+	Title: string?,
+	Name: string?,
+	Flag: string?,
+	Default: boolean?,
+	Keybind: boolean?,
+	Notify: boolean?,
+	Callback: ((value: boolean) -> ())?,
+	title: string?,
+	name: string?,
+	flag: string?,
+	default: boolean?,
+	keybind: boolean?,
+	notify: boolean?,
+	callback: ((value: boolean) -> ())?,
+}
+
+type __slider_config = {
+	Title: string?,
+	Name: string?,
+	Flag: string?,
+	Min: number?,
+	Max: number?,
+	Default: number?,
+	Decimals: number?,
+	Suffix: string?,
+	Callback: ((value: number) -> ())?,
+	title: string?,
+	name: string?,
+	flag: string?,
+	min: number?,
+	max: number?,
+	default: number?,
+	decimals: number?,
+	suffix: string?,
+	callback: ((value: number) -> ())?,
+}
+
+type __dropdown_config = {
+	Title: string?,
+	Name: string?,
+	Flag: string?,
+	Options: { string }?,
+	Default: any?,
+	Multi: boolean?,
+	MaxVisible: number?,
+	Keybind: boolean?,
+	Notify: boolean?,
+	Callback: ((value: any) -> ())?,
+	title: string?,
+	name: string?,
+	flag: string?,
+	options: { string }?,
+	default: any?,
+	multi: boolean?,
+	max_visible: number?,
+	keybind: boolean?,
+	notify: boolean?,
+	callback: ((value: any) -> ())?,
+}
+
+type __keybind_config = {
+	Title: string?,
+	Name: string?,
+	Flag: string?,
+	Default: any?,
+	Callback: (() -> ())?,
+	Changed: ((keycode: EnumItem?) -> ())?,
+	title: string?,
+	name: string?,
+	flag: string?,
+	default: any?,
+	callback: (() -> ())?,
+	changed: ((keycode: EnumItem?) -> ())?,
+}
+
+type __input_config = {
+	Title: string?,
+	Name: string?,
+	Flag: string?,
+	Default: string?,
+	Placeholder: string?,
+	ClearOnEnter: boolean?,
+	Callback: ((text: string) -> ())?,
+	title: string?,
+	name: string?,
+	flag: string?,
+	default: string?,
+	placeholder: string?,
+	clear_on_enter: boolean?,
+	callback: ((text: string) -> ())?,
+}
+
+type __button_config = {
+	Title: string?,
+	Name: string?,
+	Callback: (() -> ())?,
+	title: string?,
+	name: string?,
+	callback: (() -> ())?,
+}
+
+type __colorpicker_config = {
+	Title: string?,
+	Name: string?,
+	Flag: string?,
+	Default: Color3?,
+	Rainbow: boolean?,
+	RainbowSpeed: number?,
+	Callback: ((color: Color3) -> ())?,
+	title: string?,
+	name: string?,
+	flag: string?,
+	default: Color3?,
+	rainbow: boolean?,
+	rainbow_speed: number?,
+	callback: ((color: Color3) -> ())?,
+}
+
+type __paragraph_config = {
+	Title: string?,
+	Name: string?,
+	Text: string?,
+	RichText: boolean?,
+	title: string?,
+	name: string?,
+	text: string?,
+	rich_text: boolean?,
+}
+
+type __divider_config = {
+	Height: number?,
+	height: number?,
+}
+
+type __controller = {
+	Type: string,
+	Value: any?,
+	Options: { string }?,
+	Root: GuiObject,
+	Set: ((self: __controller, value: any, skip_callback: boolean?, instant: boolean?) -> ())?,
+	Get: ((self: __controller) -> any)?,
+	SetOptions: ((self: __controller, options: { string }) -> ())?,
+	SetTitle: ((self: __controller, title: string) -> ())?,
+	SetRainbow: ((self: __controller, state: boolean) -> ())?,
+	type: string?,
+	value: any?,
+	options: { string }?,
+	root: GuiObject?,
+	set: ((self: __controller, value: any, skip_callback: boolean?, instant: boolean?) -> ())?,
+	get: ((self: __controller) -> any)?,
+	set_options: ((self: __controller, options: { string }) -> ())?,
+	set_title: ((self: __controller, title: string) -> ())?,
+	set_rainbow: ((self: __controller, state: boolean) -> ())?,
+}
+
+type __media_meta = {
+	fps: number?,
+	frames: number?,
+	cols: number?,
+	rows: number?,
+	frame_w: number?,
+	frame_h: number?,
+	pages: { string }?,
+	[string]: any,
+}
+
+type __module_api = {
+	Tab: __tab_api,
+	Config: __module_config,
+	Title: string,
+	Flag: string,
+	Side: string,
+	Toggleable: boolean,
+	AlwaysOpen: boolean,
+	Enabled: boolean,
+	Expanded: boolean,
+	Order: number,
+	Keyword: string,
+	Column: GuiObject,
+	Frame: Frame,
+	Header: GuiObject,
+	Body: Frame,
+	Content: Frame,
+	Stroke: UIStroke,
+	Resize: (self: __module_api, animate: boolean?) -> (),
+	SetExpanded: (self: __module_api, state: boolean, animate: boolean?) -> (),
+	SetEnabled: (self: __module_api, state: boolean, skip_callback: boolean?, instant: boolean?) -> (),
+	Get: (self: __module_api) -> boolean,
+	Toggle: (self: __module_api, config: __toggle_config?) -> __controller,
+	Slider: (self: __module_api, config: __slider_config?) -> __controller,
+	Dropdown: (self: __module_api, config: __dropdown_config?) -> __controller,
+	Keybind: (self: __module_api, config: __keybind_config?) -> __controller,
+	Input: (self: __module_api, config: __input_config?) -> __controller,
+	Button: (self: __module_api, config: __button_config?) -> __controller,
+	Colorpicker: (self: __module_api, config: __colorpicker_config?) -> __controller,
+	Paragraph: (self: __module_api, config: __paragraph_config?) -> __controller,
+	Divider: (self: __module_api, config: __divider_config?) -> __controller,
+	Label: (self: __module_api, text: string | __paragraph_config) -> __controller,
+	[string]: any,
+}
+
+type __tab_api = {
+	Window: __window_api,
+	Title: string,
+	Index: number,
+	Internal: boolean,
+	Button: TextButton,
+	Glyph: ImageLabel?,
+	Text: TextLabel,
+	Page: CanvasGroup,
+	Scroller: ScrollingFrame,
+	Left: Frame,
+	Right: Frame,
+	Modules: { __module_api },
+	Select: (self: __tab_api, instant: boolean?) -> (),
+	SyncIndicator: (self: __tab_api, animate: boolean?) -> (),
+	Module: (self: __tab_api, config: __module_config?) -> __module_api,
+	CreateModule: (self: __tab_api, config: __module_config?) -> __module_api,
+	[string]: any,
+}
+
+type __window_api = {
+	Tabs: { __tab_api },
+	ActiveTab: __tab_api?,
+	Open: boolean,
+	ToggleKey: EnumItem,
+	Screen: ScreenGui,
+	Root: Frame,
+	RootScale: UIScale,
+	Scale: UIScale,
+	Holder: Frame,
+	Sidebar: Frame,
+	TabScroll: ScrollingFrame,
+	TabHolder: Frame,
+	Indicator: Frame,
+	TabIndicatorTween: Tween?,
+	Content: Frame,
+	SearchBox: TextBox?,
+	Wallpaper: ImageLabel?,
+	BgCanvas: GuiObject?,
+	BgVideo: any?,
+	OnDestroy: (() -> ())?,
+	_destroying: boolean?,
+	CompactPillActive: (self: __window_api) -> boolean,
+	RefreshMinimized: (self: __window_api) -> (),
+	Toggle: (self: __window_api) -> (),
+	SetVisible: (self: __window_api, state: boolean) -> (),
+	Destroy: (self: __window_api) -> (),
+	Tab: (self: __window_api, config: __tab_config?) -> __tab_api,
+	Notify: (self: __window_api, options: __notify_options | string, text: string?) -> any,
+	[string]: any,
+}
+
+type __core_state = {
+	saved: { [string]: any },
+	connections: { RBXScriptConnection },
+	theme_bindings: { __theme_binding },
+	font_cache: { [any]: Font },
+	ui_cursor_unlocked: boolean,
+	ui_orbit_lock: boolean,
+	thirdperson_active: boolean,
+	get_shooter_mouse_locked: (() -> boolean)?,
+	ui_mouse_bind: string?,
+	on_destroy: (() -> ())?,
+	pending_config_token: number,
+}
+
+type __env_module = {
+	clone: <T>(object: T) -> T,
+	filesystem: boolean,
+	mobile: boolean,
+	overlay_display_order: number,
+	gui_display_order: number,
+	notify_display_order: number,
+	notify_gui: ScreenGui?,
+	safe_parent: (() -> Instance?)?,
+	gui_parent: (() -> Instance?)?,
+	ensure_plugin_cap: ((force_flip: boolean?) -> ())?,
+	promote_gui: ((gui: Instance, order: number?) -> ())?,
+	random_name: (() -> string)?,
+	registry: (() -> { Instance })?,
+	prune_registry: ((remove_gui: Instance?) -> ())?,
+	adopt: ((gui: ScreenGui) -> ScreenGui)?,
+	[string]: any,
+}
+
+type __icons_module = {
+	data: { [string]: __icon_entry },
+	resolve: ((name: string?) -> string)?,
+	[string]: any,
+}
+
+type __theme_module = {
+	palette: __theme_palette,
+	defaults: __theme_palette,
+	key_aliases: { [string]: string },
+	resolve_key: ((key: string) -> string?)?,
+	bind: ((instance: Instance, property: string, key: string) -> Instance)?,
+	bind_dynamic: ((instance: Instance, property: string, resolve: () -> any) -> Instance)?,
+	set: ((overrides: __theme_overrides?) -> ())?,
+	set_accent: ((color: Color3) -> ())?,
+	reset: (() -> ())?,
+	[string]: any,
+}
+
+type __config_module = {
+	folder: string?,
+	name: string?,
+	enabled: boolean,
+	_queued: boolean,
+	encode_value: ((value: any) -> any)?,
+	decode_value: ((value: any) -> any)?,
+	path: (() -> string?)?,
+	setup: ((folder: string, name: string?) -> ())?,
+	save: (() -> ())?,
+	queue: (() -> ())?,
+	load: (() -> { [string]: any })?,
+	set_flag: ((flag: string?, value: any) -> ())?,
+	[string]: any,
+}
+
+type __notify_module = {
+	width: number,
+	gap: number,
+	edge: number,
+	position: string,
+	active: { __notify_entry },
+	profiles: { [string]: __notify_profile },
+	kinds: { [string]: __notify_kind },
+	gui: ScreenGui?,
+	layer: Frame?,
+	scale: UIScale?,
+	profile: (() -> __notify_profile)?,
+	base_offset: ((profile: __notify_profile) -> number)?,
+	restack: ((animate: boolean?) -> ())?,
+	set_position: ((name: string) -> boolean)?,
+	get_position: (() -> string)?,
+	push: ((options: __notify_options | string, text: string?) -> any)?,
+	[string]: any,
+}
+
+type __binds_module = {
+	list: { __bind_entry },
+	listeners: { () -> () },
+	binding: boolean,
+	changed: (() -> ())?,
+	on_changed: ((listener: () -> ()) -> ())?,
+	attach_keybind: ((settings: __keybind_attach_settings) -> __keybind_handle?)?,
+	attach_bell: ((settings: __bell_attach_settings) -> __bell_handle)?,
+	[string]: any,
+}
+
+type __util_module = {
+	font: ((weight: EnumItem?) -> Font)?,
+	connect: ((signal: RBXScriptSignal, callback: (...any) -> ...any) -> RBXScriptConnection)?,
+	new: ((class_name: string, props: { [string]: any }?, children: { Instance }?) -> any)?,
+	tween: ((instance: Instance, props: { [string]: any }, duration: number?, style: EnumItem?, direction: EnumItem?) -> Tween?)?,
+	corner: ((radius: number?) -> UICorner)?,
+	stroke: ((key: string?, thickness: number?, transparency: number?) -> UIStroke)?,
+	gradient: ((resolve_color: () -> ColorSequence, transparency: NumberSequence?, rotation: number?) -> UIGradient)?,
+	fade: ((...any) -> ())?,
+	padding: ((top: number?, bottom: number?, left: number?, right: number?) -> UIPadding)?,
+	list: ((gap: number?, alignment: EnumItem?) -> UIListLayout)?,
+	flex_row: ((gap: number?) -> UIListLayout)?,
+	grow: (() -> UIFlexItem)?,
+	label: ((props: { [string]: any }?, children: { Instance }?) -> TextLabel)?,
+	image: ((props: { [string]: any }?, children: { Instance }?) -> ImageLabel)?,
+	hover: ((button: GuiObject, on_enter: () -> (), on_leave: () -> ()) -> ())?,
+	press: ((button: GuiObject, scaler: UIScale?) -> ())?,
+	round: ((value: number, decimals: number?) -> number)?,
+	key_name: ((keycode: EnumItem?) -> string)?,
+	to_key_code: ((value: any) -> EnumItem?)?,
+	[string]: any,
+}
+
+type __components_module = {
+	option_root: ((parent: Instance, height: number?, order: number?) -> Frame)?,
+	toggle: ((parent: Instance, config: __toggle_config, order: number?) -> __controller)?,
+	slider: ((parent: Instance, config: __slider_config, order: number?) -> __controller)?,
+	dropdown: ((parent: Instance, config: __dropdown_config, order: number?) -> __controller)?,
+	keybind: ((parent: Instance, config: __keybind_config, order: number?) -> __controller)?,
+	input: ((parent: Instance, config: __input_config, order: number?) -> __controller)?,
+	button: ((parent: Instance, config: __button_config, order: number?) -> __controller)?,
+	colorpicker: ((parent: Instance, config: __colorpicker_config, order: number?) -> __controller)?,
+	paragraph: ((parent: Instance, config: __paragraph_config, order: number?) -> __controller)?,
+	divider: ((parent: Instance, config: __divider_config?, order: number?) -> __controller)?,
+	[string]: any,
+}
+
+type __module_factory = {
+	create: ((tab: __tab_api, config: __module_config?) -> __module_api)?,
+	[string]: any,
+}
+
+type __tab_factory = {
+	indicator_position: ((window: __window_api, tab: __tab_api) -> number)?,
+	slide_indicator: ((window: __window_api, tab: __tab_api, animate: boolean?) -> ())?,
+	create: ((window: __window_api, config: __tab_config?) -> __tab_api)?,
+	[string]: any,
+}
+
+type __page_factory = {
+	create: ((parent: Instance) -> (CanvasGroup, ScrollingFrame, Frame, Frame))?,
+	[string]: any,
+}
+
+type __media_module = {
+	api_base: (() -> string?)?,
+	fetch: ((media_url: string) -> (boolean, any))?,
+	save: ((media_url: string, save_name: string?) -> (boolean, any))?,
+	list: (() -> { string })?,
+	delete: ((name: string) -> (boolean, any))?,
+	stop: ((window: __window_api) -> ())?,
+	set_opacity: ((value: number, window: __window_api) -> ())?,
+	show_static: ((asset: string, window: __window_api) -> ())?,
+	play_pages: ((assets: { string }, meta: __media_meta, window: __window_api) -> ())?,
+	apply: ((name: string?, window: __window_api) -> ())?,
+	[string]: any,
+}
+
+type __window_factory = {
+	block_drag: boolean,
+	open: ((config: __window_config?) -> __window_api)?,
+	[string]: any,
+}
+
+type __core_bus = {
+	env: __env_module,
+	services: __service_map,
+	state: __core_state,
+	icons: __icons_module,
+	theme: __theme_module,
+	layout: __layout_metrics,
+	config: __config_module,
+	notify: __notify_module,
+	binds: __binds_module,
+	util: __util_module,
+	components: __components_module,
+	module: __module_factory,
+	tab: __tab_factory,
+	page: __page_factory,
+	media: __media_module,
+	window: __window_factory,
+}
+
+type __zenthra_api = {
+	Version: string,
+	Flags: { [string]: any },
+	Options: { [string]: __controller },
+	Windows: { __window_api },
+	NotifyPositions: { string },
+	SheetApiUrl: string,
+	MediaFolder: string,
+	IsMobile: boolean,
+	Theme: __theme_palette,
+	Binds: { __bind_entry },
+	Icons: { [string]: __icon_entry },
+	Media: __media_module,
+	version: string,
+	flags: { [string]: any },
+	options: { [string]: __controller },
+	windows: { __window_api },
+	notify_positions: { string },
+	sheet_api_url: string,
+	media_folder: string,
+	is_mobile: boolean,
+	theme: __theme_palette,
+	binds: { __bind_entry },
+	icons: { [string]: __icon_entry },
+	media: __media_module,
+	Window: ((...any) -> __window_api)?,
+	CreateWindow: ((...any) -> __window_api)?,
+	Notify: ((...any) -> any)?,
+	SetTheme: ((...any) -> ())?,
+	SetAccent: ((...any) -> ())?,
+	ResetTheme: ((...any) -> ())?,
+	SetNotifyPosition: ((...any) -> boolean)?,
+	GetNotifyPosition: ((...any) -> string)?,
+	OnBindsChanged: ((...any) -> ())?,
+	SaveConfig: ((...any) -> ())?,
+	GetFlag: ((...any) -> any)?,
+	Init: ((self: __zenthra_api) -> __zenthra_api)?,
+	window: ((...any) -> __window_api)?,
+	create_window: ((...any) -> __window_api)?,
+	notify: ((...any) -> any)?,
+	set_theme: ((...any) -> ())?,
+	set_accent: ((...any) -> ())?,
+	reset_theme: ((...any) -> ())?,
+	set_notify_position: ((...any) -> boolean)?,
+	get_notify_position: ((...any) -> string)?,
+	on_binds_changed: ((...any) -> ())?,
+	save_config: ((...any) -> ())?,
+	get_flag: ((...any) -> any)?,
+	init: ((self: __zenthra_api) -> __zenthra_api)?,
+}
+
+type __state_bundle = {
+	rt: __runtime,
+	core: __core_bus,
+	zenthra: __zenthra_api,
+}
+
+local __modules: { [string]: () -> any } = {}
+local __cache: { [string]: any } = {}
+local __loading: { [string]: boolean } = {}
+
+local function __require(id: string): any
+	local cached = __cache[id]
+	if cached ~= nil then
+		return cached
+	end
+	local factory = __modules[id]
+	if factory == nil then
+		error("[zenthra] missing module: " .. tostring(id))
+	end
+	if __loading[id] then
+		error("[zenthra] circular require: " .. tostring(id))
+	end
+	__loading[id] = true
+	local result = factory()
+	__loading[id] = nil
+	if result == nil then
+		result = true
+	end
+	__cache[id] = result
+	return result
+end
+
+__modules["core/runtime"] = function(): any
+local __typeof = typeof
+
+local __exec: __exec_api = {
+	getgenv = (__typeof(getgenv) == "function") and getgenv or nil,
+	gethui = (__typeof(gethui) == "function") and gethui or nil,
+	compareinstances = (__typeof(compareinstances) == "function") and compareinstances or nil,
+	loadstring = (__typeof(loadstring) == "function") and loadstring or nil,
+	isfile = (__typeof(isfile) == "function") and isfile or nil,
+	readfile = (__typeof(readfile) == "function") and readfile or nil,
+	writefile = (__typeof(writefile) == "function") and writefile or nil,
+	isfolder = (__typeof(isfolder) == "function") and isfolder or nil,
+	makefolder = (__typeof(makefolder) == "function") and makefolder or nil,
+	delfile = (__typeof(delfile) == "function") and delfile or nil,
+	listfiles = (__typeof(listfiles) == "function") and listfiles or nil,
+	request = (__typeof(request) == "function") and request or nil,
+	http_request = (__typeof(http_request) == "function") and http_request or nil,
+	getcustomasset = (__typeof(getcustomasset) == "function") and getcustomasset or nil,
+	getsynasset = (__typeof(getsynasset) == "function") and getsynasset or nil,
+	crypt = (__typeof(crypt) == "table") and crypt or nil,
+	syn = (__typeof(syn) == "table") and syn or nil,
+	filtergc = (__typeof(filtergc) == "function") and filtergc or nil,
+	getgc = (__typeof(getgc) == "function") and getgc or nil,
+	getrenv = (__typeof(getrenv) == "function") and getrenv or nil,
+	setfenv = (__typeof(setfenv) == "function") and setfenv or nil,
+	getfenv = (__typeof(getfenv) == "function") and getfenv or nil,
+	newcclosure = (__typeof(newcclosure) == "function") and newcclosure or nil,
+	setidentity = ((__typeof(setthreadidentity) == "function") and setthreadidentity)
+		or ((__typeof(set_thread_identity) == "function") and set_thread_identity)
+		or ((__typeof(setidentity) == "function") and setidentity)
+		or nil,
+	getidentity = ((__typeof(getthreadidentity) == "function") and getthreadidentity)
+		or ((__typeof(get_thread_identity) == "function") and get_thread_identity)
+		or ((__typeof(getidentity) == "function") and getidentity)
+		or nil,
+}
+
+local __cloneref: <T>(object: T) -> T = (__typeof(cloneref) == "function") and cloneref
+	or function<T>(object: T): T
+		return object
+	end
+
+local __vector3 = Vector3
+local __cframe = CFrame
+local __color3 = Color3
+local __udim2 = UDim2
+local __udim = UDim
+local __vector2 = Vector2
+local __tween_info = TweenInfo
+local __enum = Enum
+local __instance = Instance
+
+local __stdlib: __stdlib_api = {
+	math = math,
+	string = string,
+	table = table,
+	task = task,
+	os = os,
+	utf8 = utf8,
+	vector2 = __vector2,
+	vector3 = __vector3,
+	cframe = __cframe,
+	color3 = __color3,
+	udim2 = __udim2,
+	udim = __udim,
+	tween_info = __tween_info,
+	enum = __enum,
+	instance = __instance,
+	pairs = pairs,
+	ipairs = ipairs,
+	next = next,
+	type = type,
+	typeof = __typeof,
+	tostring = tostring,
+	tonumber = tonumber,
+	pcall = pcall,
+	select = select,
+	rawget = rawget,
+	rawset = rawset,
+	setmetatable = setmetatable,
+}
+
+local __ctor: __ctor_api = {
+	color_sequence = ColorSequence,
+	color_sequence_keypoint = ColorSequenceKeypoint,
+	number_sequence = NumberSequence,
+	number_sequence_keypoint = NumberSequenceKeypoint,
+	raycast_params = RaycastParams,
+	random = Random,
+	font = Font,
+	v2 = __vector2.new,
+	v3 = __vector3.new,
+	cf = __cframe.new,
+	cf_look_at = __cframe.lookAt,
+	cfa = __cframe.Angles,
+	tween_info = __tween_info.new,
+	u2 = __udim2.new,
+	u2_off = __udim2.fromOffset,
+	u2_scl = __udim2.fromScale,
+	u = __udim.new,
+	c3_rgb = __color3.fromRGB,
+	c3 = __color3.new,
+	c3_hsv = __color3.fromHSV,
+	inst = __instance.new,
+	clock = os.clock,
+}
+
+local __game_inst: any = game
+local __players: any = __cloneref(__game_inst:GetService("Players"))
+local __replicated_storage: any = __cloneref(__game_inst:GetService("ReplicatedStorage"))
+local __collection_service: any = __cloneref(__game_inst:GetService("CollectionService"))
+local __run: any = __cloneref(__game_inst:GetService("RunService"))
+local __tween: any = __cloneref(__game_inst:GetService("TweenService"))
+local __user_input: any = __cloneref(__game_inst:GetService("UserInputService"))
+local __workspace: any = __cloneref(__game_inst:GetService("Workspace"))
+local __gui: any = __cloneref(__game_inst:GetService("GuiService"))
+local __http: any = __cloneref(__game_inst:GetService("HttpService"))
+local __core_gui: any = __cloneref(__game_inst:GetService("CoreGui"))
+local __local_player: any = __players.LocalPlayer
+
+local __svc: __service_map = {
+	players = __players,
+	replicated_storage = __replicated_storage,
+	collection_service = __collection_service,
+	run = __run,
+	tween = __tween,
+	user_input = __user_input,
+	workspace = __workspace,
+	gui = __gui,
+	http = __http,
+	core_gui = __core_gui,
+	local_player = __local_player,
+}
+
+local __is_mobile: boolean = (__user_input.TouchEnabled == true) and (__user_input.KeyboardEnabled ~= true)
+local __filesystem_ready: boolean = (__exec.writefile ~= nil)
+	and (__exec.readfile ~= nil)
+	and (__exec.isfile ~= nil)
+	and (__exec.isfolder ~= nil)
+	and (__exec.makefolder ~= nil)
+
+local __font_family: string = "rbxasset://fonts/families/GothamSSm.json"
+local __weight: any = __enum.FontWeight
+local __ease: EnumItem = __enum.EasingStyle.Quint
+local __ease_in: EnumItem = __enum.EasingDirection.In
+local __ease_out: EnumItem = __enum.EasingDirection.Out
+
+local __tween_presets: __tween_presets = {
+	fast = __ctor.tween_info(0.16, __ease, __ease_out),
+	hover = __ctor.tween_info(0.18, __ease, __ease_out),
+	normal = __ctor.tween_info(0.22, __ease, __ease_out),
+	smooth = __ctor.tween_info(0.28, __ease, __ease_out),
+	notify = __ctor.tween_info(0.34, __ease, __ease_out),
+	exit_fast = __ctor.tween_info(0.18, __ease, __ease_in),
+	exit_normal = __ctor.tween_info(0.22, __ease, __ease_in),
+}
+
+local __layout: __layout_metrics = {
+	font_family = __font_family,
+	weight = __weight,
+	ease = __ease,
+	ease_in = __ease_in,
+	ease_out = __ease_out,
+	row = __is_mobile and 30 or 24,
+	option_h = __is_mobile and 30 or 24,
+	field_h = __is_mobile and 34 or 30,
+	tab_h = __is_mobile and 40 or 34,
+	tab_pad = 8,
+	tab_gap = 2,
+	tab_indicator_slide = 0.22,
+	width = 680,
+	height = 468,
+	topbar_h = 46,
+	sidebar_w = 172,
+	chip_h = 16,
+	header_top = 46,
+	control_h = __is_mobile and 36 or 30,
+}
+
+local __rt: __runtime = {
+	exec = __exec,
+	ctor = __ctor,
+	stdlib = __stdlib,
+	svc = __svc,
+	cloneref = __cloneref,
+	game_inst = __game_inst,
+	local_player = __local_player,
+	is_mobile = __is_mobile,
+	filesystem_ready = __filesystem_ready,
+	tween_presets = __tween_presets,
+	font_family = __font_family,
+	weight = __weight,
+	ease = __ease,
+	ease_in = __ease_in,
+	ease_out = __ease_out,
+	layout = __layout,
+}
+
+return __rt
+end
+
+__modules["core/state"] = function(): any
+local __rt: __runtime = __require("core/runtime")
+
+
+local __c3_rgb = __rt.ctor.c3_rgb
+local __math_random = __rt.stdlib.math.random
+local __table_clone = __rt.stdlib.table.clone
+local __rawget = __rt.stdlib.rawget
+local __rawset = __rt.stdlib.rawset
+local __setmetatable = __rt.stdlib.setmetatable
+
+local __theme_key_aliases: { [string]: string } = {
+	accent = "accent",
+	accent_soft = "accent_soft",
+	accent_dim = "accent_dim",
+	background = "background",
+	surface = "surface",
+	surface_alt = "surface_alt",
+	border = "border",
+	border_soft = "border_soft",
+	text = "text",
+	sub_text = "sub_text",
+	muted = "muted",
+	danger = "danger",
+	success = "success",
+	warning = "warning",
+	Accent = "accent",
+	AccentSoft = "accent_soft",
+	AccentDim = "accent_dim",
+	Background = "background",
+	Surface = "surface",
+	SurfaceAlt = "surface_alt",
+	Border = "border",
+	BorderSoft = "border_soft",
+	Text = "text",
+	SubText = "sub_text",
+	Muted = "muted",
+	Danger = "danger",
+	Success = "success",
+	Warning = "warning",
+}
+
+local __palette_base: __theme_palette = {
+	accent = __c3_rgb(246, 246, 249),
+	accent_soft = __c3_rgb(198, 198, 206),
+	accent_dim = __c3_rgb(104, 104, 112),
+	background = __c3_rgb(8, 8, 10),
+	surface = __c3_rgb(16, 16, 19),
+	surface_alt = __c3_rgb(25, 25, 29),
+	border = __c3_rgb(40, 40, 46),
+	border_soft = __c3_rgb(28, 28, 33),
+	text = __c3_rgb(246, 246, 249),
+	sub_text = __c3_rgb(136, 136, 144),
+	muted = __c3_rgb(92, 92, 99),
+	danger = __c3_rgb(232, 94, 94),
+	success = __c3_rgb(214, 214, 219),
+	warning = __c3_rgb(226, 200, 130),
+}
+
+local __palette_defaults: __theme_palette = __table_clone(__palette_base)
+
+local __palette: __theme_palette = __setmetatable(__palette_base, {
+	__index = function(self: any, key: any): any
+		local canonical = __theme_key_aliases[key]
+		if canonical ~= nil then
+			return __rawget(self, canonical)
+		end
+		return nil
+	end,
+	__newindex = function(self: any, key: any, value: any): ()
+		local canonical = __theme_key_aliases[key]
+		if canonical ~= nil then
+			__rawset(self, canonical, value)
+			return
+		end
+		__rawset(self, key, value)
+	end,
+})
+
+local __notify_width: number = 292
+local __notify_gap: number = 8
+local __notify_edge: number = 18
+
+local __notify_profiles: { [string]: __notify_profile } = {
+	["Right Bottom"] = {
+		ax = 1,
+		ay = 1,
+		xs = 1,
+		ys = 1,
+		shown = -__notify_edge,
+		hidden = __notify_width + __notify_edge,
+		sign = -1,
+	},
+	["Right Top"] = {
+		ax = 1,
+		ay = 0,
+		xs = 1,
+		ys = 0,
+		shown = -__notify_edge,
+		hidden = __notify_width + __notify_edge,
+		sign = 1,
+	},
+	["Left Bottom"] = {
+		ax = 0,
+		ay = 1,
+		xs = 0,
+		ys = 1,
+		shown = __notify_edge,
+		hidden = -(__notify_width + __notify_edge),
+		sign = -1,
+	},
+	["Left Top"] = {
+		ax = 0,
+		ay = 0,
+		xs = 0,
+		ys = 0,
+		shown = __notify_edge,
+		hidden = -(__notify_width + __notify_edge),
+		sign = 1,
+	},
+}
+
+local __notify_kinds: { [string]: __notify_kind } = {
+	info = { key = "accent", glyph = "info" },
+	success = { key = "success", glyph = "check" },
+	error = { key = "danger", glyph = "alert" },
+	warning = { key = "warning", glyph = "alert" },
+}
+
+local __flags: { [string]: any } = {}
+local __options: { [string]: __controller } = {}
+local __windows: { __window_api } = {}
+local __notify_positions: { string } = { "Right Bottom", "Right Top", "Left Bottom", "Left Top" }
+local __binds_list: { __bind_entry } = {}
+local __icons_data: { [string]: __icon_entry } = {}
+local __media_slot: __media_module = {}
+
+local __version: string = "1.0.0"
+local __sheet_api_url: string = "http://prem-eu4.bot-hosting.net:21456"
+local __media_folder: string = "Zenthra/backgrounds"
+
+local __core: __core_bus = {
+	env = {
+		clone = __rt.cloneref,
+		filesystem = __rt.filesystem_ready,
+		mobile = __rt.is_mobile,
+		overlay_display_order = __math_random(100, 220),
+		gui_display_order = __math_random(230, 360),
+		notify_display_order = __math_random(370, 480),
+		notify_gui = nil,
+	},
+	services = {
+		players = __rt.svc.players,
+		replicated_storage = __rt.svc.replicated_storage,
+		collection_service = __rt.svc.collection_service,
+		run = __rt.svc.run,
+		tween = __rt.svc.tween,
+		user_input = __rt.svc.user_input,
+		workspace = __rt.svc.workspace,
+		gui = __rt.svc.gui,
+		http = __rt.svc.http,
+		core_gui = __rt.svc.core_gui,
+		local_player = __rt.svc.local_player,
+	},
+	state = {
+		saved = {},
+		connections = {},
+		theme_bindings = {},
+		font_cache = {},
+		ui_cursor_unlocked = false,
+		ui_orbit_lock = false,
+		thirdperson_active = false,
+		get_shooter_mouse_locked = nil,
+		ui_mouse_bind = nil,
+		on_destroy = nil,
+		pending_config_token = 0,
+	},
+	icons = {
+		data = __icons_data,
+	},
+	theme = {
+		palette = __palette,
+		defaults = __palette_defaults,
+		key_aliases = __theme_key_aliases,
+	},
+	layout = __rt.layout,
+	config = {
+		folder = nil,
+		name = nil,
+		enabled = false,
+		_queued = false,
+	},
+	notify = {
+		width = __notify_width,
+		gap = __notify_gap,
+		edge = __notify_edge,
+		position = "Right Bottom",
+		active = {},
+		profiles = __notify_profiles,
+		kinds = __notify_kinds,
+		gui = nil,
+		layer = nil,
+		scale = nil,
+	},
+	binds = {
+		list = __binds_list,
+		listeners = {},
+		binding = false,
+	},
+	util = {},
+	components = {},
+	module = {},
+	tab = {},
+	page = {},
+	media = __media_slot,
+	window = {
+		block_drag = false,
+	},
+}
+
+local __zenthra: __zenthra_api = {
+	Version = __version,
+	Flags = __flags,
+	Options = __options,
+	Windows = __windows,
+	NotifyPositions = __notify_positions,
+	SheetApiUrl = __sheet_api_url,
+	MediaFolder = __media_folder,
+	IsMobile = __rt.is_mobile,
+	Theme = __palette,
+	Binds = __binds_list,
+	Icons = __icons_data,
+	Media = __media_slot,
+	version = __version,
+	flags = __flags,
+	options = __options,
+	windows = __windows,
+	notify_positions = __notify_positions,
+	sheet_api_url = __sheet_api_url,
+	media_folder = __media_folder,
+	is_mobile = __rt.is_mobile,
+	theme = __palette,
+	binds = __binds_list,
+	icons = __icons_data,
+	media = __media_slot,
+}
+
+local __bundle: __state_bundle = {
+	rt = __rt,
+	core = __core,
+	zenthra = __zenthra,
+}
+
+return __bundle
+end
+
+__modules["core/env"] = function(): any
+local __state: __state_bundle = __require("core/state")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+local __env: __env_module = __core.env
+
+local __exec = __rt.exec
+local __stdlib = __rt.stdlib
+local __svc = __core.services
+local __enum = __stdlib.enum
+
+local __pcall = __stdlib.pcall
+local __type = __stdlib.type
+local __typeof = __stdlib.typeof
+local __rawget = __stdlib.rawget
+local __rawset = __stdlib.rawset
+local __ipairs = __stdlib.ipairs
+local __task_spawn = __stdlib.task.spawn
+local __math_random = __stdlib.math.random
+local __string_sub = __stdlib.string.sub
+local __table_create = __stdlib.table.create
+local __table_concat = __stdlib.table.concat
+local __table_insert = __stdlib.table.insert
+local __table_remove = __stdlib.table.remove
+local __table_clear = __stdlib.table.clear
+
+local __fallback_registry: { Instance } = {}
+local __cap_ready: boolean = false
+local __gui_chars: string = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+local __gui_chars_len: number = #__gui_chars
+
+local function __is_player_gui_or_descendant(inst: any, player_gui: Instance?): boolean
+	if not player_gui or __typeof(inst) ~= "Instance" then
+		return false
+	end
+	if inst == player_gui then
+		return true
+	end
+	local ok_check, is_descendant = __pcall(inst.IsDescendantOf, inst, player_gui)
+	return ok_check and is_descendant == true
+end
+
+local function __is_usable_hidden_container(hidden: any, player_gui: Instance?): boolean
+	if __typeof(hidden) ~= "Instance" or __is_player_gui_or_descendant(hidden, player_gui) then
+		return false
+	end
+	if hidden.Name == "RobloxGui" then
+		return false
+	end
+	local ok_layer, is_layer = __pcall(hidden.IsA, hidden, "LayerCollector")
+	if ok_layer and is_layer then
+		return false
+	end
+	local ok_screen, is_screen = __pcall(hidden.IsA, hidden, "ScreenGui")
+	if ok_screen and is_screen then
+		return false
+	end
+	local ok_kids = __pcall(hidden.GetChildren, hidden)
+	return ok_kids == true
+end
+
+local function __read_name(inst: any): string
+	return inst.Name
+end
+
+local function __read_parent(inst: any): Instance?
+	return inst.Parent
+end
+
+local function __write_parent(inst: any, target: Instance): ()
+	inst.Parent = target
+end
+
+local function __destroy_instance(inst: any): ()
+	inst:Destroy()
+end
+
+local function __disconnect_conn(conn: RBXScriptConnection): ()
+	conn:Disconnect()
+end
+
+local function __safe_parent(): Instance?
+	local lp = __svc.local_player
+	local player_gui: Instance? = lp and lp:FindFirstChild("PlayerGui") or nil
+
+	if __exec.gethui then
+		local ok_h, hidden = __pcall(__exec.gethui)
+		if ok_h and __is_usable_hidden_container(hidden, player_gui) then
+			return hidden :: Instance
+		end
+	end
+
+	local cg = __svc.core_gui
+	local ok_core = __typeof(cg) == "Instance" and __pcall(__read_name, cg)
+	if ok_core then
+		return cg :: Instance
+	end
+
+	return nil
+end
+
+local function __gui_parent(): Instance?
+	local lp = __svc.local_player
+	local player_gui: Instance? = lp and lp:FindFirstChild("PlayerGui") or nil
+
+	if __exec.gethui then
+		local ok_h, hidden = __pcall(__exec.gethui)
+		if ok_h and __is_usable_hidden_container(hidden, player_gui) then
+			return hidden :: Instance
+		end
+	end
+
+	local cg = __svc.core_gui
+	local ok_core = __typeof(cg) == "Instance" and __pcall(__read_name, cg)
+	if ok_core then
+		return cg :: Instance
+	end
+
+	return nil
+end
+
+local function __ensure_plugin_cap(force_flip: boolean?): ()
+	local set_id = __exec.setidentity
+	if not set_id then
+		return
+	end
+	if not force_flip and __cap_ready then
+		return
+	end
+	local get_id = __exec.getidentity
+	local ok_cur: boolean = false
+	local cur: any = 8
+	if get_id then
+		ok_cur, cur = __pcall(get_id)
+	end
+	local cur_num: number = (ok_cur and __type(cur) == "number") and (cur :: number) or 8
+	local target: number = (cur_num >= 7) and cur_num or 8
+	if force_flip or cur_num < 7 then
+		if force_flip then
+			__pcall(set_id, 2)
+		end
+		__pcall(set_id, target)
+	end
+	__cap_ready = true
+end
+
+local function __apply_screen_props(gui: any, order: number, check_diff: boolean): ()
+	if check_diff then
+		if gui.IgnoreGuiInset ~= true then
+			gui.IgnoreGuiInset = true
+		end
+		if gui.ResetOnSpawn ~= false then
+			gui.ResetOnSpawn = false
+		end
+		if gui.AutoLocalize ~= false then
+			gui.AutoLocalize = false
+		end
+		if gui.DisplayOrder ~= order then
+			gui.DisplayOrder = order
+		end
+		if gui.Enabled ~= true then
+			gui.Enabled = true
+		end
+	else
+		gui.IgnoreGuiInset = true
+		gui.ResetOnSpawn = false
+		gui.AutoLocalize = false
+		gui.DisplayOrder = order
+		gui.Enabled = true
+	end
+end
+
+local function __promote_gui(gui: ScreenGui, order: number?): ()
+	if __typeof(gui) ~= "Instance" then
+		return
+	end
+	local ok_screen, is_screen = __pcall(gui.IsA, gui, "ScreenGui")
+	if not ok_screen or not is_screen then
+		return
+	end
+
+	local resolved_order: number = order or __env.gui_display_order
+	local ok_props = __pcall(__apply_screen_props, gui, resolved_order, true)
+	if not ok_props then
+		__ensure_plugin_cap(true)
+		__pcall(__apply_screen_props, gui, resolved_order, false)
+	end
+
+	local g: any = gui
+	__pcall(function()
+		g.ClipToDeviceSafeArea = false
+	end)
+	__pcall(function()
+		g.SafeAreaCompatibility = __enum.SafeAreaCompatibility.None
+	end)
+	__pcall(function()
+		g.ScreenInsets = __enum.ScreenInsets.None
+	end)
+	__pcall(function()
+		g.ZIndexBehavior = __enum.ZIndexBehavior.Sibling
+	end)
+
+	local target_parent: Instance? = __gui_parent()
+	if not target_parent then
+		return
+	end
+
+	local function __in_target_parent(): boolean
+		local ok_p, parent_now = __pcall(__read_parent, gui)
+		if not ok_p or not parent_now then
+			return false
+		end
+		if __exec.compareinstances and __exec.compareinstances(parent_now, target_parent) then
+			return true
+		end
+		if parent_now == target_parent then
+			return true
+		end
+		local ok_is, is_core = __pcall(parent_now.IsA, parent_now, "CoreGui")
+		return ok_is and is_core == true
+	end
+
+	if not __in_target_parent() then
+		local ok_set = __pcall(__write_parent, gui, target_parent)
+		if not ok_set or not __in_target_parent() then
+			__task_spawn(function()
+				__ensure_plugin_cap(true)
+				local ok_alive, parent_now = __pcall(__read_parent, gui)
+				if ok_alive and parent_now ~= target_parent then
+					__pcall(__write_parent, gui, target_parent)
+				end
+			end)
+		end
+	end
+end
+
+local function __random_name(): string
+	local n: number = __math_random(9, 15)
+	local parts: { string } = __table_create(n)
+	for index = 1, n do
+		local pick: number = __math_random(1, __gui_chars_len)
+		parts[index] = __string_sub(__gui_chars, pick, pick)
+	end
+	return __table_concat(parts)
+end
+
+local function __registry(): { Instance }
+	local genv = __exec.getgenv and __exec.getgenv() or nil
+	if genv then
+		local registry = __rawget(genv, "__ZenthraGuis")
+		if __type(registry) ~= "table" then
+			registry = {}
+			__rawset(genv, "__ZenthraGuis", registry)
+		end
+		return registry :: { Instance }
+	end
+	return __fallback_registry
+end
+
+local function __prune_registry(remove_gui: any?): ()
+	local registry: { Instance } = __registry()
+	if remove_gui == true then
+		for index = #registry, 1, -1 do
+			local item = registry[index]
+			if __typeof(item) == "Instance" then
+				__pcall(__destroy_instance, item)
+			end
+			__table_remove(registry, index)
+		end
+		return
+	end
+
+	local target_inst: Instance? = (__typeof(remove_gui) == "Instance") and (remove_gui :: Instance) or nil
+	for index = #registry, 1, -1 do
+		local item = registry[index]
+		if __typeof(item) ~= "Instance" or (target_inst ~= nil and item == target_inst) then
+			__table_remove(registry, index)
+		end
+	end
+end
+
+local function __adopt(gui: ScreenGui): ScreenGui
+	if __typeof(gui) ~= "Instance" then
+		return gui
+	end
+	local genv = __exec.getgenv and __exec.getgenv() or nil
+	local protect: any = genv and __rawget(genv, "protectgui") or nil
+	if __typeof(protect) ~= "function" then
+		local syn_tbl = (genv and __rawget(genv, "syn")) or __exec.syn
+		protect = (__type(syn_tbl) == "table") and (syn_tbl :: any).protect_gui or nil
+	end
+	if __typeof(protect) == "function" then
+		__pcall(protect, gui)
+	end
+
+	local registry: { Instance } = __registry()
+	for index = #registry, 1, -1 do
+		if __typeof(registry[index]) ~= "Instance" then
+			__table_remove(registry, index)
+		elseif registry[index] == (gui :: any) then
+			return gui
+		end
+	end
+	__table_insert(registry, gui :: Instance)
+	return gui
+end
+
+local function __teardown(): ()
+	local genv = __exec.getgenv and __exec.getgenv() or nil
+	__core.state.pending_config_token = (__core.state.pending_config_token or 0) + 1
+	__core.config._queued = false
+
+	local on_destroy = __core.state.on_destroy
+	__core.state.on_destroy = nil
+	if __type(on_destroy) == "function" then
+		__pcall(on_destroy)
+	end
+
+	local media = __core.media
+	local stop_fn: any = media and (media.__stop or media.stop or media.Stop) or nil
+	if __type(stop_fn) == "function" then
+		for _, win in __ipairs(__zenthra.Windows) do
+			__pcall(stop_fn, win)
+		end
+	end
+
+	local bind_name = __core.state.ui_mouse_bind
+	__core.state.ui_mouse_bind = nil
+	if bind_name then
+		__pcall(function()
+			__svc.run:UnbindFromRenderStep(bind_name)
+		end)
+	end
+
+	__core.state.ui_cursor_unlocked = false
+	__core.state.ui_orbit_lock = false
+	__core.state.thirdperson_active = false
+	__core.state.get_shooter_mouse_locked = nil
+
+	for _, conn in __ipairs(__core.state.connections) do
+		__pcall(__disconnect_conn, conn)
+	end
+	__table_clear(__core.state.connections)
+	__table_clear(__core.state.theme_bindings)
+	__table_clear(__zenthra.Options)
+	__table_clear(__zenthra.Binds)
+	__table_clear(__core.binds.listeners)
+	__core.binds.binding = false
+
+	local registry = __registry()
+	for _, gui in __ipairs(registry) do
+		if __typeof(gui) == "Instance" then
+			__pcall(__destroy_instance, gui)
+		end
+	end
+	__table_clear(registry)
+
+	if genv then
+		__rawset(genv, "__ZenthraTeardown", nil)
+	end
+end
+
+__env.__safe_parent = __safe_parent
+__env.__gui_parent = __gui_parent
+__env.__ensure_plugin_cap = __ensure_plugin_cap
+__env.__promote_gui = __promote_gui
+__env.__random_name = __random_name
+__env.__registry = __registry
+__env.__prune_registry = __prune_registry
+__env.__adopt = __adopt
+__env.__teardown = __teardown
+
+__env.safe_parent = __safe_parent
+__env.gui_parent = __gui_parent
+__env.ensure_plugin_cap = __ensure_plugin_cap
+__env.promote_gui = __promote_gui :: any
+__env.random_name = __random_name
+__env.registry = __registry
+__env.prune_registry = __prune_registry :: any
+__env.adopt = __adopt
+
+do
+	__ensure_plugin_cap(false)
+	local genv = __exec.getgenv and __exec.getgenv() or nil
+	local previous = genv and __rawget(genv, "__ZenthraTeardown") or nil
+	if __type(previous) == "function" then
+		__pcall(previous)
+	end
+
+	local registry = __registry()
+	for _, gui in __ipairs(registry) do
+		if __typeof(gui) == "Instance" then
+			__pcall(__destroy_instance, gui)
+		end
+	end
+	__table_clear(registry)
+
+	if genv then
+		__rawset(genv, "__ZenthraTeardown", __teardown)
+	end
+end
+
+return __env
+end
+
+__modules["core/icons"] = function(): any
+local __state: __state_bundle = __require("core/state")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+local __icons: __icons_module = __core.icons
+
+local __exec = __rt.exec
+local __stdlib = __rt.stdlib
+local __pcall = __stdlib.pcall
+local __type = __stdlib.type
+local __pairs = __stdlib.pairs
+local __next = __stdlib.next
+local __setmetatable = __stdlib.setmetatable
+local __string_lower = __stdlib.string.lower
+local __string_gsub = __stdlib.string.gsub
+local __string_match = __stdlib.string.match
+local __string_sub = __stdlib.string.sub
+local __table_clear = __stdlib.table.clear
+
+local __data: { [string]: __icon_entry } = __icons.data
+local __alias_map: { [string]: string } = {}
+local __resolve_cache: { [string]: string } = {}
+local __pending: { [any]: string } = __setmetatable({}, { __mode = "k" })
+
+local __cache_paths: { string } = {
+	"Zenthra/icons.lua",
+	"ZenthraV2/icons.lua",
+}
+
+local function __normalize_key(raw: string): string
+	local lowered: string = __string_lower(raw)
+	local compact: string = __string_gsub(lowered, "[_%-%s]+", "")
+	return compact
+end
+
+local function __extract_uri(entry: __icon_entry?): string
+	if __type(entry) == "string" then
+		return entry :: string
+	end
+	if __type(entry) == "table" then
+		local id = (entry :: any).id
+		if __type(id) == "string" then
+			return id :: string
+		end
+	end
+	return ""
+end
+
+local function __apply_entry_to_image(picture: any, entry: __icon_entry): ()
+	if __type(entry) == "string" then
+		picture.Image = entry
+		return
+	end
+	if __type(entry) == "table" then
+		local tbl: any = entry
+		if __type(tbl.id) == "string" then
+			picture.Image = tbl.id
+		end
+		if tbl.rect_offset ~= nil then
+			picture.ImageRectOffset = tbl.rect_offset
+		end
+		if tbl.rect_size ~= nil then
+			picture.ImageRectSize = tbl.rect_size
+		end
+	end
+end
+
+local function __lookup_data(name: string): __icon_entry?
+	local direct = __data[name]
+	if direct ~= nil then
+		return direct
+	end
+	local canonical = __alias_map[__normalize_key(name)]
+	if canonical ~= nil then
+		return __data[canonical]
+	end
+	return nil
+end
+
+local function __refresh(): ()
+	for picture, name in __pairs(__pending) do
+		local entry = __lookup_data(name)
+		if entry ~= nil then
+			__pcall(__apply_entry_to_image, picture, entry)
+			__pending[picture] = nil
+		end
+	end
+end
+
+local function __register(name: string, entry: __icon_entry): ()
+	if __type(name) ~= "string" or name == "" then
+		return
+	end
+	__data[name] = entry
+	__alias_map[__normalize_key(name)] = name
+	__table_clear(__resolve_cache)
+end
+
+local function __absorb(parsed: { [string]: __icon_entry }): ()
+	for name, entry in __pairs(parsed) do
+		if __type(name) == "string" and name ~= "" then
+			__data[name] = entry
+			__alias_map[__normalize_key(name)] = name
+		end
+	end
+	__table_clear(__resolve_cache)
+	__refresh()
+end
+
+local function __parse_cache_source(source: any): { [string]: __icon_entry }?
+	if __type(source) ~= "string" or #(source :: string) < 50 or not __exec.loadstring then
+		return nil
+	end
+	local ok_compile, chunk = __pcall(__exec.loadstring, source :: string)
+	if not ok_compile or __type(chunk) ~= "function" then
+		return nil
+	end
+	local ok_run, result = __pcall(chunk :: () -> any)
+	if ok_run and __type(result) == "table" and __next(result :: any) ~= nil then
+		return result :: { [string]: __icon_entry }
+	end
+	return nil
+end
+
+local function __resolve(name: string?): string
+	if __type(name) ~= "string" or name == "" then
+		return ""
+	end
+	local key: string = name :: string
+	local cached: string? = __resolve_cache[key]
+	if cached ~= nil then
+		return cached
+	end
+
+	if __string_sub(key, 1, 13) == "rbxassetid://" or __string_sub(key, 1, 11) == "rbxasset://" then
+		__resolve_cache[key] = key
+		return key
+	end
+	if __string_match(key, "^%d+$") ~= nil then
+		local uri: string = "rbxassetid://" .. key
+		__resolve_cache[key] = uri
+		return uri
+	end
+
+	local entry = __lookup_data(key)
+	if entry ~= nil then
+		local uri: string = __extract_uri(entry)
+		if uri ~= "" then
+			__resolve_cache[key] = uri
+			return uri
+		end
+	end
+
+	return ""
+end
+
+local function __resolve_entry(name: string?): __icon_entry?
+	if __type(name) ~= "string" or name == "" then
+		return nil
+	end
+	local key: string = name :: string
+	if __string_sub(key, 1, 13) == "rbxassetid://" or __string_sub(key, 1, 11) == "rbxasset://" then
+		return key
+	end
+	if __string_match(key, "^%d+$") ~= nil then
+		return "rbxassetid://" .. key
+	end
+	return __lookup_data(key)
+end
+
+for name in __pairs(__data) do
+	if __type(name) == "string" and name ~= "" then
+		__alias_map[__normalize_key(name)] = name
+	end
+end
+
+if __core.env.filesystem and __exec.isfile and __exec.readfile then
+	for _, cache_path in __rt.stdlib.ipairs(__cache_paths) do
+		local ok_exists, exists = __pcall(__exec.isfile, cache_path)
+		if ok_exists and exists then
+			local ok_read, body = __pcall(__exec.readfile, cache_path)
+			local parsed = ok_read and __parse_cache_source(body) or nil
+			if parsed then
+				__absorb(parsed)
+				break
+			end
+		end
+	end
+end
+
+__zenthra.Icons = __data
+__zenthra.icons = __data
+
+__icons.pending = __pending
+__icons.alias_map = __alias_map
+__icons.__resolve = __resolve
+__icons.__resolve_entry = __resolve_entry
+__icons.__absorb = __absorb
+__icons.__register = __register
+__icons.__refresh = __refresh
+
+__icons.resolve = __resolve
+__icons.resolve_entry = __resolve_entry
+__icons.absorb = __absorb
+__icons.register = __register
+__icons.refresh = __refresh
+
+return __icons
+end
+
+__modules["core/util"] = function(): any
+local __state: __state_bundle = __require("core/state")
+local __env: __env_module = __require("core/env")
+local __icons: __icons_module = __require("core/icons")
+local __theme: __theme_module = __require("core/theme")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __util: __util_module = __core.util
+
+local __ctor = __rt.ctor
+local __stdlib = __rt.stdlib
+local __svc = __core.services
+local __layout = __rt.layout
+local __presets: __tween_presets = __rt.tween_presets
+
+local __enum = __stdlib.enum
+local __pcall = __stdlib.pcall
+local __pairs = __stdlib.pairs
+local __ipairs = __stdlib.ipairs
+local __select = __stdlib.select
+local __type = __stdlib.type
+local __typeof = __stdlib.typeof
+local __tostring = __stdlib.tostring
+local __setmetatable = __stdlib.setmetatable
+local __math_floor = __stdlib.math.floor
+local __string_gsub = __stdlib.string.gsub
+local __string_match = __stdlib.string.match
+local __table_insert = __stdlib.table.insert
+local __table_create = __stdlib.table.create
+
+local __inst = __ctor.inst
+local __u = __ctor.u
+local __font_ctor = __ctor.font
+local __tween_info = __ctor.tween_info
+local __num_seq = __ctor.number_sequence
+local __num_seq_kp = __ctor.number_sequence_keypoint
+
+local __ease: EnumItem = __rt.ease
+local __ease_in: EnumItem = __rt.ease_in
+local __ease_out: EnumItem = __rt.ease_out
+
+local __font_cache: { [any]: Font } = __core.state.font_cache
+local __connections: { RBXScriptConnection } = __core.state.connections
+local __active_tweens: { [Instance]: { [string]: Tween } } = __setmetatable({}, { __mode = "k" })
+
+local __preset_out: { [number]: TweenInfo } = {
+	[0.16] = __presets.fast,
+	[0.18] = __presets.hover,
+	[0.22] = __presets.normal,
+	[0.28] = __presets.smooth,
+	[0.34] = __presets.notify,
+}
+
+local __preset_in: { [number]: TweenInfo } = {
+	[0.18] = __presets.exit_fast,
+	[0.22] = __presets.exit_normal,
+}
+
+local function __pick(cfg: { [string]: any }?, ...: string): any
+	if __type(cfg) ~= "table" then
+		return nil
+	end
+	local count: number = __select("#", ...)
+	local tbl: { [string]: any } = cfg :: { [string]: any }
+	for index = 1, count do
+		local key: any = __select(index, ...)
+		if key ~= nil then
+			local value = tbl[key]
+			if value ~= nil then
+				return value
+			end
+		end
+	end
+	return nil
+end
+
+local function __connect(signal: RBXScriptSignal, fn: (...any) -> ()): RBXScriptConnection
+	local conn: RBXScriptConnection = signal:Connect(fn)
+	__table_insert(__connections, conn)
+	return conn
+end
+
+local function __bind_theme(inst: Instance, prop: string, key: string): Instance
+	return __theme.__bind(inst, prop, key)
+end
+
+local function __bind_theme_dynamic(inst: Instance, prop: string, resolve: () -> any): Instance
+	return __theme.__bind_dynamic(inst, prop, resolve)
+end
+
+local function __font(weight: Enum.FontWeight?): Font
+	local resolved_weight: any = weight or __layout.weight.Medium
+	local cached: Font? = __font_cache[resolved_weight]
+	if not cached then
+		cached = __font_ctor.new(__layout.font_family, resolved_weight)
+		__font_cache[resolved_weight] = cached :: Font
+	end
+	return cached :: Font
+end
+
+local function __set_instance_parent(inst: Instance, parent: Instance): ()
+	inst.Parent = parent
+end
+
+local function __create(
+	class_name: string,
+	props: { [string]: any }?,
+	children: { Instance }?
+): Instance
+	local instance: Instance = __inst(class_name)
+	local target: any = instance
+	local parent: Instance? = nil
+
+	if props ~= nil then
+		parent = props.Parent
+		for property, value in __pairs(props) do
+			if property ~= "Parent" then
+				target[property] = value
+			end
+		end
+	end
+
+	if children ~= nil then
+		for _, child in __ipairs(children) do
+			child.Parent = instance
+		end
+	end
+
+	if parent ~= nil then
+		local ok_parent = __pcall(__set_instance_parent, instance, parent)
+		if not ok_parent then
+			__env.__ensure_plugin_cap(true)
+			__pcall(__set_instance_parent, instance, parent)
+		end
+	end
+
+	return instance
+end
+
+local function __create_tween_direct(svc: any, inst: Instance, info: TweenInfo, props: { [string]: any }): Tween
+	return svc:Create(inst, info, props)
+end
+
+local function __resolve_tween_info(duration: number, style: EnumItem, direction: EnumItem): TweenInfo
+	if style == __ease then
+		if direction == __ease_out then
+			local preset = __preset_out[duration]
+			if preset ~= nil then
+				return preset
+			end
+		elseif direction == __ease_in then
+			local preset = __preset_in[duration]
+			if preset ~= nil then
+				return preset
+			end
+		end
+	end
+	return __tween_info(duration, style, direction)
+end
+
+local function __tween(
+	inst: Instance,
+	props: { [string]: any },
+	duration: number?,
+	style: Enum.EasingStyle?,
+	direction: Enum.EasingDirection?
+): Tween?
+	if not inst or __type(props) ~= "table" then
+		return nil
+	end
+
+	local inst_map = __active_tweens[inst]
+	if inst_map ~= nil then
+		for prop in __pairs(props) do
+			local prev = inst_map[prop]
+			if prev ~= nil then
+				__pcall(prev.Cancel, prev)
+				inst_map[prop] = nil
+			end
+		end
+	end
+
+	local eff_duration: number = duration or 0.22
+	local eff_style: EnumItem = (style :: any) or __ease
+	local eff_direction: EnumItem = (direction :: any) or __ease_out
+	local info: TweenInfo = __resolve_tween_info(eff_duration, eff_style, eff_direction)
+
+	local svc = __svc.tween
+	local ok, animation = __pcall(__create_tween_direct, svc, inst, info, props)
+	if not ok then
+		__env.__ensure_plugin_cap(true)
+		ok, animation = __pcall(__create_tween_direct, svc, inst, info, props)
+	end
+	if not ok or not animation then
+		return nil
+	end
+
+	local active_map: { [string]: Tween }
+	if inst_map == nil then
+		active_map = {}
+		__active_tweens[inst] = active_map
+	else
+		active_map = inst_map
+	end
+	for prop in __pairs(props) do
+		active_map[prop] = animation
+	end
+
+	local ok_play = __pcall(animation.Play, animation)
+	if not ok_play then
+		for prop in __pairs(props) do
+			if active_map[prop] == animation then
+				active_map[prop] = nil
+			end
+		end
+		return nil
+	end
+
+	return animation
+end
+
+local function __corner(radius: (number | UDim)?): UICorner
+	local corner_radius: UDim = (__typeof(radius) == "UDim") and (radius :: UDim) or __u(0, (radius :: number?) or 8)
+	return __create("UICorner", {
+		CornerRadius = corner_radius,
+	}) :: UICorner
+end
+
+local function __stroke(key: string?, thickness: number?, transparency: number?): UIStroke
+	local outline = __create("UIStroke", {
+		Thickness = thickness or 1,
+		Transparency = transparency or 0,
+		ApplyStrokeMode = __enum.ApplyStrokeMode.Border,
+	}) :: UIStroke
+	__bind_theme(outline, "Color", key or "border")
+	return outline
+end
+
+local function __gradient(
+	resolve_color: (() -> ColorSequence)?,
+	transparency: NumberSequence?,
+	rotation: number?
+): UIGradient
+	local grad = __create("UIGradient", {
+		Transparency = transparency or __num_seq.new(0),
+		Rotation = rotation or 0,
+	}) :: UIGradient
+	if resolve_color ~= nil then
+		__bind_theme_dynamic(grad, "Color", resolve_color)
+	end
+	return grad
+end
+
+local function __fade(...: any): NumberSequence
+	local count: number = __select("#", ...)
+	if count <= 0 then
+		return __num_seq.new(0)
+	end
+	if count == 1 then
+		local single: number = __select(1, ...)
+		return __num_seq.new(single)
+	end
+	local points = __table_create(count)
+	local denom: number = count - 1
+	for index = 1, count do
+		local value: number = __select(index, ...)
+		points[index] = __num_seq_kp.new((index - 1) / denom, value)
+	end
+	return __num_seq.new(points)
+end
+
+local function __padding(top: number?, bottom: number?, left: number?, right: number?): UIPadding
+	local t: number = top or 0
+	local l: number = left or 0
+	return __create("UIPadding", {
+		PaddingTop = __u(0, t),
+		PaddingBottom = __u(0, bottom or t),
+		PaddingLeft = __u(0, l),
+		PaddingRight = __u(0, right or l),
+	}) :: UIPadding
+end
+
+local function __list(gap: number?, alignment: Enum.HorizontalAlignment?): UIListLayout
+	return __create("UIListLayout", {
+		Padding = __u(0, gap or 0),
+		SortOrder = __enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = alignment or __enum.HorizontalAlignment.Left,
+	}) :: UIListLayout
+end
+
+local function __flex_row(gap: number?): UIListLayout
+	return __create("UIListLayout", {
+		Padding = __u(0, gap or 6),
+		FillDirection = __enum.FillDirection.Horizontal,
+		VerticalAlignment = __enum.VerticalAlignment.Center,
+		SortOrder = __enum.SortOrder.LayoutOrder,
+	}) :: UIListLayout
+end
+
+local function __grow(): UIFlexItem
+	return __create("UIFlexItem", {
+		FlexMode = __enum.UIFlexMode.Fill,
+	}) :: UIFlexItem
+end
+
+local function __label(props: { [string]: any }?, children: { Instance }?): TextLabel
+	local cfg: { [string]: any } = props or {}
+	local weight: Enum.FontWeight? = (cfg.Weight ~= nil) and cfg.Weight or cfg.weight
+	local color_key: string? = (cfg.ColorKey ~= nil) and cfg.ColorKey or cfg.color_key
+	cfg.Weight = nil
+	cfg.weight = nil
+	cfg.ColorKey = nil
+	cfg.color_key = nil
+
+	if cfg.BackgroundTransparency == nil then
+		cfg.BackgroundTransparency = 1
+	end
+	cfg.FontFace = __font(weight or __layout.weight.Medium)
+	cfg.TextSize = cfg.TextSize or 12
+	cfg.TextXAlignment = cfg.TextXAlignment or __enum.TextXAlignment.Left
+	cfg.AutoLocalize = false
+
+	local text = __create("TextLabel", cfg, children) :: TextLabel
+	__bind_theme(text, "TextColor3", color_key or "text")
+	return text
+end
+
+local function __image(props: { [string]: any }?, children: { Instance }?): ImageLabel
+	local cfg: { [string]: any } = props or {}
+	local color_key: string? = (cfg.ColorKey ~= nil) and cfg.ColorKey or cfg.color_key
+	cfg.ColorKey = nil
+	cfg.color_key = nil
+
+	local requested: any = cfg.Image
+	local resolved_entry = __icons.__resolve_entry and __icons.__resolve_entry(requested) or nil
+	if __type(resolved_entry) == "table" then
+		local tbl: any = resolved_entry
+		cfg.Image = (__type(tbl.id) == "string") and tbl.id or ""
+		if cfg.ImageRectOffset == nil and tbl.rect_offset ~= nil then
+			cfg.ImageRectOffset = tbl.rect_offset
+		end
+		if cfg.ImageRectSize == nil and tbl.rect_size ~= nil then
+			cfg.ImageRectSize = tbl.rect_size
+		end
+	else
+		cfg.Image = __icons.__resolve(requested)
+	end
+
+	if cfg.BackgroundTransparency == nil then
+		cfg.BackgroundTransparency = 1
+	end
+	cfg.ScaleType = cfg.ScaleType or __enum.ScaleType.Fit
+
+	local picture = __create("ImageLabel", cfg, children) :: ImageLabel
+	if
+		cfg.Image == ""
+		and __type(requested) == "string"
+		and requested ~= ""
+		and __icons.pending ~= nil
+	then
+		__icons.pending[picture] = requested
+	end
+	if color_key ~= nil then
+		__bind_theme(picture, "ImageColor3", color_key)
+	end
+	return picture
+end
+
+local function __hover(button: GuiButton, on_enter: () -> (), on_leave: () -> ()): ()
+	__connect(button.MouseEnter, on_enter)
+	__connect(button.MouseLeave, on_leave)
+end
+
+local function __press(button: GuiButton, scaler: UIScale?): ()
+	if not scaler then
+		return
+	end
+	local target_scaler: UIScale = scaler
+	__connect(button.MouseButton1Down, function()
+		__tween(target_scaler, { Scale = 0.97 }, 0.09)
+	end)
+	__connect(button.MouseButton1Up, function()
+		__tween(target_scaler, { Scale = 1 }, 0.28, __enum.EasingStyle.Back)
+	end)
+	__connect(button.MouseLeave, function()
+		__tween(target_scaler, { Scale = 1 }, 0.2)
+	end)
+end
+
+local function __round(value: number, decimals: number?): number
+	local factor: number = 10 ^ (decimals or 0)
+	return __math_floor(value * factor + 0.5) / factor
+end
+
+local function __key_name(keycode: Enum.KeyCode?): string
+	if __typeof(keycode) == "EnumItem" then
+		local raw: string = __tostring(keycode)
+		local stripped: string = __string_gsub(raw, "^Enum%.KeyCode%.", "")
+		stripped = __string_gsub(stripped, "^Enum%.UserInputType%.", "")
+		return stripped
+	end
+	return "None"
+end
+
+local function __lookup_keycode_member(member: string): EnumItem
+	return __enum.KeyCode[member]
+end
+
+local function __lookup_enum_member(enum_class: string, member: string): EnumItem
+	return __enum[enum_class][member]
+end
+
+local function __to_key_code(value: any): Enum.KeyCode?
+	if __typeof(value) == "EnumItem" then
+		return value :: Enum.KeyCode
+	end
+	if __type(value) ~= "string" then
+		return nil
+	end
+	local raw: string = value :: string
+	local enum_class, member = __string_match(raw, "^Enum%.(%w+)%.(%w+)$")
+	if enum_class and member then
+		local ok_full, item = __pcall(__lookup_enum_member, enum_class, member)
+		if ok_full and item ~= nil then
+			return item :: Enum.KeyCode
+		end
+	end
+	local ok, keycode = __pcall(__lookup_keycode_member, raw)
+	if ok and keycode ~= nil then
+		return keycode :: Enum.KeyCode
+	end
+	return nil
+end
+
+__util.__pick = __pick
+__util.__connect = __connect
+__util.__bind_theme = __bind_theme
+__util.__bind_theme_dynamic = __bind_theme_dynamic
+__util.__font = __font
+__util.__create = __create
+__util.__tween = __tween
+__util.__corner = __corner
+__util.__stroke = __stroke
+__util.__gradient = __gradient
+__util.__fade = __fade
+__util.__padding = __padding
+__util.__list = __list
+__util.__flex_row = __flex_row
+__util.__grow = __grow
+__util.__label = __label
+__util.__image = __image
+__util.__hover = __hover
+__util.__press = __press
+__util.__round = __round
+__util.__key_name = __key_name
+__util.__to_key_code = __to_key_code
+
+__util.pick = __pick
+__util.connect = __connect
+__util.bind_theme = __bind_theme
+__util.bind_theme_dynamic = __bind_theme_dynamic
+__util.font = __font
+__util.new = __create
+__util.create = __create
+__util.tween = __tween :: any
+__util.corner = __corner :: any
+__util.stroke = __stroke
+__util.gradient = __gradient :: any
+__util.fade = __fade :: any
+__util.padding = __padding
+__util.list = __list :: any
+__util.flex_row = __flex_row
+__util.grow = __grow
+__util.label = __label
+__util.image = __image
+__util.hover = __hover :: any
+__util.press = __press :: any
+__util.round = __round
+__util.key_name = __key_name :: any
+__util.to_key_code = __to_key_code :: any
+
+return __util
+end
+
+__modules["core/theme"] = function(): any
+local __state: __state_bundle = __require("core/state")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __theme: __theme_module = __core.theme
+
+local __ctor = __rt.ctor
+local __stdlib = __rt.stdlib
+local __c3 = __ctor.c3
+local __pcall = __stdlib.pcall
+local __pairs = __stdlib.pairs
+local __typeof = __stdlib.typeof
+local __type = __stdlib.type
+local __rawget = __stdlib.rawget
+local __rawset = __stdlib.rawset
+local __string_lower = __stdlib.string.lower
+local __table_insert = __stdlib.table.insert
+
+local __palette: __theme_palette = __theme.palette
+local __defaults: __theme_palette = __theme.defaults
+local __key_aliases: { [string]: string } = __theme.key_aliases
+local __bindings: { __theme_binding } = __core.state.theme_bindings
+
+local __white: Color3 = __c3(1, 1, 1)
+
+local function __resolve_key(key: string): string
+	if __type(key) ~= "string" then
+		return "text"
+	end
+	local direct = __key_aliases[key]
+	if direct ~= nil then
+		return direct
+	end
+	local lowered = __key_aliases[__string_lower(key)]
+	if lowered ~= nil then
+		return lowered
+	end
+	return key
+end
+
+local function __get(key: string): Color3
+	local canonical: string = __resolve_key(key)
+	local color = __rawget(__palette :: any, canonical)
+	if __typeof(color) == "Color3" then
+		return color :: Color3
+	end
+	local fallback = (__palette :: any)[key]
+	if __typeof(fallback) == "Color3" then
+		return fallback :: Color3
+	end
+	return __palette.text
+end
+
+local function __apply_binding_entry(entry: __theme_binding): ()
+	local target: any = entry.instance
+	if entry.resolve ~= nil then
+		target[entry.property] = entry.resolve()
+	else
+		local key = entry.key
+		target[entry.property] = key and __get(key) or __palette.text
+	end
+end
+
+local function __bind(instance: Instance, property: string, key: string): Instance
+	local canonical: string = __resolve_key(key)
+	__table_insert(__bindings, {
+		instance = instance,
+		property = property,
+		key = canonical,
+	})
+	local target: any = instance
+	target[property] = __get(canonical)
+	return instance
+end
+
+local function __bind_dynamic(instance: Instance, property: string, resolve: () -> any): Instance
+	__table_insert(__bindings, {
+		instance = instance,
+		property = property,
+		resolve = resolve,
+	})
+	local target: any = instance
+	target[property] = resolve()
+	return instance
+end
+
+local function __apply_all(): ()
+	local write_idx: number = 0
+	local total: number = #__bindings
+	for read_idx = 1, total do
+		local entry: __theme_binding = __bindings[read_idx]
+		local ok = __pcall(__apply_binding_entry, entry)
+		if ok then
+			write_idx += 1
+			if write_idx ~= read_idx then
+				__bindings[write_idx] = entry
+			end
+		end
+	end
+	for clear_idx = write_idx + 1, total do
+		__bindings[clear_idx] = nil :: any
+	end
+end
+
+local function __set(overrides: __theme_overrides?): ()
+	if __type(overrides) == "table" then
+		for key, color in __pairs(overrides :: __theme_overrides) do
+			if __typeof(color) == "Color3" then
+				local canonical: string = __resolve_key(key)
+				if __rawget(__palette :: any, canonical) ~= nil then
+					__rawset(__palette :: any, canonical, color)
+				end
+			end
+		end
+	end
+	__apply_all()
+end
+
+local function __set_accent(color: Color3): ()
+	if __typeof(color) ~= "Color3" then
+		return
+	end
+	__set({
+		accent = color,
+		accent_soft = color:Lerp(__white, 0.28),
+	})
+end
+
+local function __reset(): ()
+	__set(__defaults :: any)
+end
+
+__theme.__resolve_key = __resolve_key
+__theme.__get = __get
+__theme.__bind = __bind
+__theme.__bind_dynamic = __bind_dynamic
+__theme.__apply_all = __apply_all
+__theme.__set = __set
+__theme.__set_accent = __set_accent
+__theme.__reset = __reset
+
+__theme.resolve_key = __resolve_key
+__theme.get = __get
+__theme.bind = __bind
+__theme.bind_dynamic = __bind_dynamic
+__theme.apply_all = __apply_all
+__theme.set = __set
+__theme.set_accent = __set_accent
+__theme.reset = __reset
+
+return __theme
+end
+
+__modules["core/config"] = function(): any
+local __state: __state_bundle = __require("core/state")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+local __config: __config_module = __core.config
+
+local __exec = __rt.exec
+local __ctor = __rt.ctor
+local __stdlib = __rt.stdlib
+local __svc = __core.services
+local __enum = __stdlib.enum
+
+local __c3_rgb = __ctor.c3_rgb
+local __pcall = __stdlib.pcall
+local __pairs = __stdlib.pairs
+local __type = __stdlib.type
+local __typeof = __stdlib.typeof
+local __tostring = __stdlib.tostring
+local __math_floor = __stdlib.math.floor
+local __string_sub = __stdlib.string.sub
+local __string_match = __stdlib.string.match
+local __task_delay = __stdlib.task.delay
+
+local function __encode_value(value: any): any
+	local kind: string = __typeof(value)
+	if kind == "Color3" then
+		local col: Color3 = value :: Color3
+		return {
+			__t = "Color3",
+			r = __math_floor(col.R * 255 + 0.5),
+			g = __math_floor(col.G * 255 + 0.5),
+			b = __math_floor(col.B * 255 + 0.5),
+		}
+	elseif kind == "EnumItem" then
+		return {
+			__t = "Enum",
+			v = __tostring(value),
+		}
+	end
+	return value
+end
+
+local function __resolve_enum(enum_class: string, member: string): EnumItem
+	return __enum[enum_class][member]
+end
+
+local function __decode_value(value: any): any
+	if __type(value) == "table" then
+		local tbl: { [string]: any } = value
+		if tbl.__t == "Color3" then
+			if __type(tbl.r) == "number" and __type(tbl.g) == "number" and __type(tbl.b) == "number" then
+				return __c3_rgb(tbl.r :: number, tbl.g :: number, tbl.b :: number)
+			end
+			return nil
+		elseif tbl.__t == "Enum" then
+			if __type(tbl.v) ~= "string" then
+				return nil
+			end
+			local enum_class, member = __string_match(tbl.v :: string, "^Enum%.(%w+)%.(%w+)$")
+			if enum_class and member and __enum[enum_class] ~= nil then
+				local ok, item = __pcall(__resolve_enum, enum_class, member)
+				if ok then
+					return item
+				end
+			end
+			return nil
+		end
+	end
+	return value
+end
+
+local function __path(): string?
+	local folder: string? = __config.folder
+	local name: string? = __config.name
+	if not folder or not name then
+		return nil
+	end
+	return folder .. "/" .. name .. ".json"
+end
+
+local function __ensure_folder(folder_path: string): ()
+	if not __exec.isfolder or not __exec.makefolder then
+		return
+	end
+	if not __exec.isfolder(folder_path) then
+		__exec.makefolder(folder_path)
+	end
+end
+
+local function __setup(folder: string?, name: string?): ()
+	if not __core.env.filesystem then
+		return
+	end
+	local resolved_folder: string = folder or "Zenthra"
+	local resolved_name: string = name or "config"
+	__config.folder = resolved_folder
+	__config.name = resolved_name
+	__config.enabled = true
+
+	__pcall(__ensure_folder, resolved_folder)
+
+	local media_folder: string = resolved_folder .. "/backgrounds"
+	__zenthra.MediaFolder = media_folder
+	__zenthra.media_folder = media_folder
+	__pcall(__ensure_folder, media_folder)
+end
+
+local function __save(): ()
+	__core.state.pending_config_token = (__core.state.pending_config_token or 0) + 1
+	__config._queued = false
+	if not __config.enabled or not __core.env.filesystem then
+		return
+	end
+	local target_path: string? = __path()
+	if not target_path or not __exec.writefile then
+		return
+	end
+
+	local payload: { [string]: any } = {}
+	for flag, value in __pairs(__zenthra.Flags) do
+		if __type(flag) == "string" and __string_sub(flag, 1, 2) ~= "__" then
+			payload[flag] = __encode_value(value)
+		end
+	end
+
+	local write_fn = __exec.writefile
+	__pcall(function()
+		if __config.folder then
+			__ensure_folder(__config.folder)
+		end
+		local encoded: string = __svc.http:JSONEncode(payload)
+		if write_fn then
+			write_fn(target_path, encoded)
+		end
+	end)
+end
+
+local function __queue(): ()
+	if not __config.enabled or not __core.env.filesystem or __config._queued then
+		return
+	end
+	__config._queued = true
+	local token: number = (__core.state.pending_config_token or 0) + 1
+	__core.state.pending_config_token = token
+
+	__task_delay(0.4, function()
+		if __core.state.pending_config_token ~= token then
+			return
+		end
+		__config._queued = false
+		__save()
+	end)
+end
+
+local function __load(): { [string]: any }
+	if not __config.enabled or not __core.env.filesystem then
+		return {}
+	end
+	local target_path: string? = __path()
+	if not target_path or not __exec.isfile or not __exec.readfile then
+		return {}
+	end
+
+	local ok_exists, exists = __pcall(__exec.isfile, target_path)
+	if not ok_exists or not exists then
+		return {}
+	end
+
+	local ok_decode, decoded = __pcall(function()
+		local raw_text: string = (__exec.readfile :: (path: string) -> string)(target_path)
+		return __svc.http:JSONDecode(raw_text)
+	end)
+	if not ok_decode or __type(decoded) ~= "table" then
+		return {}
+	end
+
+	local saved: { [string]: any } = {}
+	for flag, value in __pairs(decoded :: { [string]: any }) do
+		if __type(flag) == "string" then
+			local ok_val, dec_val = __pcall(__decode_value, value)
+			if ok_val and dec_val ~= nil then
+				saved[flag] = dec_val
+			end
+		end
+	end
+	return saved
+end
+
+local function __set_flag(flag: string?, value: any): ()
+	if not flag then
+		return
+	end
+	__zenthra.Flags[flag] = value
+	__queue()
+end
+
+__config.__encode_value = __encode_value
+__config.__decode_value = __decode_value
+__config.__path = __path
+__config.__setup = __setup
+__config.__save = __save
+__config.__queue = __queue
+__config.__load = __load
+__config.__set_flag = __set_flag
+
+__config.encode_value = __encode_value
+__config.decode_value = __decode_value
+__config.path = __path
+__config.setup = __setup :: any
+__config.save = __save
+__config.queue = __queue
+__config.load = __load
+__config.set_flag = __set_flag
+
+return __config
+end
+
+__modules["core/notify"] = function(): any
+local __state: __state_bundle = __require("core/state")
+local __env: __env_module = __require("core/env")
+local __util: __util_module = __require("core/util")
+local __theme: __theme_module = __require("core/theme")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __notify: __notify_module = __core.notify
+
+local __ctor = __rt.ctor
+local __stdlib = __rt.stdlib
+local __svc = __core.services
+local __layout = __rt.layout
+local __enum = __stdlib.enum
+
+local __v2 = __ctor.v2
+local __u2 = __ctor.u2
+local __u2_off = __ctor.u2_off
+local __u2_scl = __ctor.u2_scl
+
+local __pcall = __stdlib.pcall
+local __ipairs = __stdlib.ipairs
+local __type = __stdlib.type
+local __tostring = __stdlib.tostring
+local __math_max = __stdlib.math.max
+local __math_abs = __stdlib.math.abs
+local __string_lower = __stdlib.string.lower
+local __table_insert = __stdlib.table.insert
+local __table_remove = __stdlib.table.remove
+local __task_defer = __stdlib.task.defer
+local __task_delay = __stdlib.task.delay
+
+local __notify_gui: ScreenGui? = nil
+local __notify_layer: Frame? = nil
+local __notify_scale: UIScale? = nil
+
+local function __read_gui_inset_y(): number
+	local inset = __svc.gui:GetGuiInset()
+	return inset.Y
+end
+
+local function __destroy_card(card: CanvasGroup): ()
+	card:Destroy()
+end
+
+local function __ensure_layer(): (ScreenGui, Frame, UIScale)
+	local existing_gui = __notify_gui
+	local existing_layer = __notify_layer
+	local existing_scale = __notify_scale
+
+	if
+		existing_gui ~= nil
+		and existing_layer ~= nil
+		and existing_scale ~= nil
+		and existing_layer.Parent == existing_gui
+		and existing_scale.Parent == existing_layer
+	then
+		return existing_gui, existing_layer, existing_scale
+	end
+
+	local screen = __env.__adopt(__util.__create("ScreenGui", {
+		Name = __env.__random_name(),
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		AutoLocalize = false,
+		DisplayOrder = __core.env.notify_display_order,
+		ZIndexBehavior = __enum.ZIndexBehavior.Sibling,
+	}) :: ScreenGui)
+	__env.__promote_gui(screen, __core.env.notify_display_order)
+
+	local layer = __util.__create("Frame", {
+		Name = "Layer",
+		AnchorPoint = __v2(0.5, 0.5),
+		Position = __u2_scl(0.5, 0.5),
+		Size = __u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		Parent = screen,
+	}) :: Frame
+
+	local scaler = __util.__create("UIScale", {
+		Scale = 1,
+		Parent = layer,
+	}) :: UIScale
+
+	__notify_gui = screen
+	__notify_layer = layer
+	__notify_scale = scaler
+
+	__core.env.notify_gui = screen
+	__notify.gui = screen
+	__notify.layer = layer
+	__notify.scale = scaler
+
+	return screen, layer, scaler
+end
+
+local function __profile(): __notify_profile
+	return __notify.profiles[__notify.position] or __notify.profiles["Right Bottom"]
+end
+
+local function __base_offset(profile: __notify_profile): number
+	if profile.sign > 0 then
+		local ok, inset_y = __pcall(__read_gui_inset_y)
+		return __notify.edge + ((ok and __type(inset_y) == "number") and (inset_y :: number) or 0)
+	end
+	return __notify.edge
+end
+
+local function __restack(animate: boolean?): ()
+	local profile: __notify_profile = __profile()
+	local offset: number = __base_offset(profile)
+	local anchor: Vector2 = __v2(profile.ax, profile.ay)
+
+	for _, entry in __ipairs(__notify.active) do
+		local card = entry.card
+		if not entry.dismissing and card.Parent ~= nil then
+			card.AnchorPoint = anchor
+			local goal: UDim2 = __u2(profile.xs, profile.shown, profile.ys, profile.sign * offset)
+			if animate == false then
+				card.Position = goal
+			else
+				__util.__tween(card, { Position = goal }, 0.34)
+			end
+			offset = offset + (entry.height + __notify.gap)
+		end
+	end
+end
+
+local function __set_position(name: string): boolean
+	if not __notify.profiles[name] then
+		return false
+	end
+	__notify.position = name
+	__restack(true)
+	return true
+end
+
+local function __get_position(): string
+	return __notify.position
+end
+
+local function __push(options: any, text: string?): __notify_entry
+	__env.__ensure_plugin_cap(false)
+	local screen, layer, scaler = __ensure_layer()
+	if screen.Parent == nil then
+		__env.__promote_gui(screen, __core.env.notify_display_order)
+	end
+
+	local opts: { [string]: any }
+	if __type(options) == "string" then
+		opts = { Title = options, Text = text }
+	elseif __type(options) == "table" then
+		opts = options
+	else
+		opts = {}
+	end
+
+	local raw_kind = __util.__pick(opts, "Type", "type", "Kind", "kind")
+	local kind_key: string = __string_lower(__tostring(raw_kind or "info"))
+	local kind: __notify_kind = __notify.kinds[kind_key] or __notify.kinds.info
+
+	local raw_duration = __util.__pick(opts, "Duration", "duration")
+	local duration: number = (__type(raw_duration) == "number") and (raw_duration :: number) or 4
+	local profile: __notify_profile = __profile()
+
+	local title_val = __util.__pick(opts, "Title", "title", "Header", "header")
+	local title: string = (title_val ~= nil) and __tostring(title_val) or "Notification"
+
+	local raw_body = __util.__pick(
+		opts,
+		"Text",
+		"text",
+		"Content",
+		"content",
+		"Description",
+		"description",
+		"Message",
+		"message"
+	)
+	local body_text: string? = nil
+	if raw_body ~= nil then
+		local str_body: string = __tostring(raw_body)
+		if str_body ~= "" then
+			body_text = str_body
+		end
+	end
+
+	local icon_name = __util.__pick(opts, "Icon", "icon")
+	local rich_text: boolean = __util.__pick(opts, "RichText", "rich_text") == true
+
+	local card = __util.__create("CanvasGroup", {
+		Name = "Notification",
+		AnchorPoint = __v2(profile.ax, profile.ay),
+		Size = __u2_off(__notify.width, 0),
+		AutomaticSize = __enum.AutomaticSize.Y,
+		GroupTransparency = 1,
+		BackgroundTransparency = 0.02,
+		BorderSizePixel = 0,
+		Parent = layer,
+	}, {
+		__util.__corner(10),
+		__util.__stroke("border", 1, 0.3),
+		__util.__padding(12, 12, 12, 12),
+	}) :: CanvasGroup
+	__theme.__bind(card, "BackgroundColor3", "surface")
+
+	local badge = __util.__create("Frame", {
+		Size = __u2_off(26, 26),
+		BackgroundTransparency = 0.86,
+		BorderSizePixel = 0,
+		Parent = card,
+	}, {
+		__util.__corner(8),
+	}) :: Frame
+	__theme.__bind(badge, "BackgroundColor3", kind.key)
+
+	__util.__image({
+		Image = icon_name or kind.glyph,
+		Size = __u2_off(14, 14),
+		Position = __u2_scl(0.5, 0.5),
+		AnchorPoint = __v2(0.5, 0.5),
+		ColorKey = kind.key,
+		Parent = badge,
+	})
+
+	local body = __util.__create("Frame", {
+		Position = __u2_off(36, 0),
+		Size = __u2(1, -36, 0, 0),
+		AutomaticSize = __enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = card,
+	}, {
+		__util.__list(3),
+	}) :: Frame
+
+	__util.__label({
+		Text = title,
+		TextSize = 13,
+		Weight = __layout.weight.Bold,
+		Size = __u2(1, 0, 0, 15),
+		Parent = body,
+	})
+
+	if body_text ~= nil then
+		__util.__label({
+			Text = body_text,
+			TextSize = 12,
+			ColorKey = "sub_text",
+			TextWrapped = true,
+			RichText = rich_text,
+			AutomaticSize = __enum.AutomaticSize.Y,
+			Size = __u2(1, 0, 0, 0),
+			Parent = body,
+		})
+	end
+
+	local track_area = __util.__create("Frame", {
+		Size = __u2(1, 0, 0, 11),
+		BackgroundTransparency = 1,
+		LayoutOrder = 9,
+		Parent = body,
+	}) :: Frame
+
+	local track = __util.__create("Frame", {
+		AnchorPoint = __v2(0, 1),
+		Position = __u2(0, 0, 1, 0),
+		Size = __u2(1, 0, 0, 3),
+		BackgroundTransparency = 0.86,
+		BorderSizePixel = 0,
+		Parent = track_area,
+	}, {
+		__util.__corner(2),
+	}) :: Frame
+	__theme.__bind(track, "BackgroundColor3", "muted")
+
+	local fill = __util.__create("Frame", {
+		Size = __u2(1, 0, 1, 0),
+		BorderSizePixel = 0,
+		Parent = track,
+	}, {
+		__util.__corner(2),
+	}) :: Frame
+	__theme.__bind(fill, "BackgroundColor3", kind.key)
+
+	local entry: any = {
+		card = card,
+		height = 64,
+		dismissing = false,
+		Card = card,
+		Height = 64,
+		Dismissing = false,
+	}
+	__table_insert(__notify.active, 1, entry)
+
+	local function __measured_height(): number
+		return card.AbsoluteSize.Y / __math_max(scaler.Scale, 0.01)
+	end
+
+	local resize_conn: RBXScriptConnection = card:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+		local height: number = __measured_height()
+		if height > 1 and __math_abs(height - entry.height) > 0.5 then
+			entry.height = height
+			entry.Height = height
+			if not entry.dismissing then
+				__restack(true)
+			end
+		end
+	end)
+	entry.resize = resize_conn
+	entry.Resize = resize_conn
+
+	card.Position = __u2(profile.xs, profile.hidden, profile.ys, profile.sign * __base_offset(profile))
+	__task_defer(function()
+		if card.Parent == nil then
+			return
+		end
+		local measured: number = __math_max(__measured_height(), 1)
+		entry.height = measured
+		entry.Height = measured
+		__restack(true)
+		__util.__tween(card, { GroupTransparency = 0 }, 0.3)
+		__util.__tween(fill, { Size = __u2(0, 0, 1, 0) }, duration, __enum.EasingStyle.Linear)
+	end)
+
+	local function __dismiss(): ()
+		if entry.dismissing or card.Parent == nil then
+			return
+		end
+		entry.dismissing = true
+		entry.Dismissing = true
+		if entry.resize ~= nil then
+			entry.resize:Disconnect()
+			entry.resize = nil
+			entry.Resize = nil
+		end
+
+		for index, active in __ipairs(__notify.active) do
+			if active == entry then
+				__table_remove(__notify.active, index)
+				break
+			end
+		end
+		__restack(true)
+
+		local exit: __notify_profile = __profile()
+		__util.__tween(card, {
+			Position = __u2(exit.xs, exit.hidden, card.Position.Y.Scale, card.Position.Y.Offset),
+		}, 0.28, __layout.ease :: any, __layout.ease_in :: any)
+		__util.__tween(card, { GroupTransparency = 1 }, 0.24, __enum.EasingStyle.Quad, __layout.ease_in :: any)
+		__task_delay(0.3, function()
+			__pcall(__destroy_card, card)
+		end)
+	end
+
+	entry.dismiss = __dismiss
+	entry.Dismiss = __dismiss
+	__task_delay(duration, __dismiss)
+	return entry :: __notify_entry
+end
+
+__pcall(__ensure_layer)
+
+__notify.__ensure_layer = __ensure_layer
+__notify.__profile = __profile
+__notify.__base_offset = __base_offset
+__notify.__restack = __restack
+__notify.__set_position = __set_position
+__notify.__get_position = __get_position
+__notify.__push = __push
+
+__notify.profile = __profile
+__notify.base_offset = __base_offset
+__notify.restack = __restack
+__notify.set_position = __set_position
+__notify.get_position = __get_position
+__notify.push = __push :: any
+
+return __notify
+end
+
+__modules["core/binds"] = function(): any
+local __state: __state_bundle = __require("core/state")
+local __util: __util_module = __require("core/util")
+local __theme: __theme_module = __require("core/theme")
+local __config: __config_module = __require("core/config")
+local __icons: __icons_module = __require("core/icons")
+local __notify: __notify_module = __require("core/notify")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+local __binds: __binds_module = __core.binds
+
+local __ctor = __rt.ctor
+local __stdlib = __rt.stdlib
+local __svc = __core.services
+local __layout = __rt.layout
+local __enum = __stdlib.enum
+
+local __v2 = __ctor.v2
+local __u2 = __ctor.u2
+local __u2_off = __ctor.u2_off
+
+local __pcall = __stdlib.pcall
+local __type = __stdlib.type
+local __tostring = __stdlib.tostring
+local __table_insert = __stdlib.table.insert
+local __table_remove = __stdlib.table.remove
+local __task_defer = __stdlib.task.defer
+local __task_spawn = __stdlib.task.spawn
+
+local __listeners: { () -> () } = __binds.listeners
+
+local function __changed(): ()
+	for index = 1, #__listeners do
+		local listener = __listeners[index]
+		if listener ~= nil then
+			__pcall(listener)
+		end
+	end
+end
+
+local function __on_changed(listener: () -> ()): () -> ()
+	__table_insert(__listeners, listener)
+	local active: boolean = true
+	return function()
+		if not active then
+			return
+		end
+		active = false
+		for index = #__listeners, 1, -1 do
+			if __listeners[index] == listener then
+				__table_remove(__listeners, index)
+				break
+			end
+		end
+	end
+end
+
+local function __attach_keybind(settings: { [string]: any }): __keybind_handle?
+	local flag: string? = __util.__pick(settings, "Flag", "flag")
+	if __core.env.mobile or not flag then
+		return nil
+	end
+
+	local parent: Instance? = __util.__pick(settings, "Parent", "parent")
+	local host: GuiObject? = __util.__pick(settings, "Host", "host")
+	local anchor_opt: Vector2? = __util.__pick(settings, "AnchorPoint", "anchor_point")
+	local position_opt: UDim2? = __util.__pick(settings, "Position", "position")
+	local layout_order_opt: number? = __util.__pick(settings, "LayoutOrder", "layout_order")
+	local label: string = __util.__pick(settings, "Label", "label") or "Bind"
+	local max_width: number = __util.__pick(settings, "MaxWidth", "max_width") or 58
+	local on_press: (() -> ())? = __util.__pick(settings, "OnPress", "on_press")
+
+	local store: string = (flag :: string) .. "__key"
+	local key: EnumItem? = __util.__to_key_code(__core.state.saved[store])
+
+	local chip = __util.__create("TextButton", {
+		Name = "Keybind",
+		Text = "",
+		AutoButtonColor = false,
+		AnchorPoint = (layout_order_opt ~= nil) and __v2(0, 0) or (anchor_opt or __v2(1, 0.5)),
+		Position = position_opt or __u2(),
+		LayoutOrder = layout_order_opt or 0,
+		Size = __u2_off(0, __layout.chip_h),
+		AutomaticSize = __enum.AutomaticSize.X,
+		BackgroundTransparency = 0.4,
+		BorderSizePixel = 0,
+		Parent = parent,
+	}, {
+		__util.__corner(5),
+		__util.__padding(0, 0, 6, 6),
+		__util.__create("UISizeConstraint", {
+			MaxSize = __v2(max_width, __layout.chip_h),
+		}),
+	}) :: TextButton
+	chip.ClipsDescendants = true
+	__theme.__bind(chip, "BackgroundColor3", "surface_alt")
+
+	local chip_stroke = __util.__create("UIStroke", {
+		Thickness = 1,
+		Transparency = 0.25,
+		ApplyStrokeMode = __enum.ApplyStrokeMode.Border,
+		Parent = chip,
+	}) :: UIStroke
+
+	local text: TextLabel = __util.__label({
+		Text = "-",
+		TextSize = 10,
+		Weight = __layout.weight.SemiBold,
+		ColorKey = "muted",
+		TextXAlignment = __enum.TextXAlignment.Center,
+		AutomaticSize = __enum.AutomaticSize.X,
+		Size = __u2_off(0, __layout.chip_h),
+		Parent = chip,
+	})
+
+	local entry: __bind_entry = {
+		flag = flag :: string,
+		label = label,
+		key = key,
+		Flag = flag :: string,
+		Label = label,
+		Key = key,
+	}
+	__table_insert(__zenthra.Binds, entry)
+
+	local listening: boolean = false
+
+	__theme.__bind_dynamic(text, "TextColor3", function(): Color3
+		return (listening or key ~= nil) and __theme.__get("text") or __theme.__get("muted")
+	end)
+	__theme.__bind_dynamic(chip_stroke, "Color", function(): Color3
+		return listening and __theme.__get("accent") or __theme.__get("border")
+	end)
+
+	local function __render(): ()
+		text.Text = listening and "?" or (key ~= nil and __util.__key_name(key :: any) or "-")
+		text.TextColor3 = (listening or key ~= nil) and __theme.__get("text") or __theme.__get("muted")
+		__util.__tween(chip_stroke, {
+			Color = listening and __theme.__get("accent") or __theme.__get("border"),
+			Transparency = listening and 0.3 or 0.25,
+		}, 0.18)
+		entry.key = key
+		entry.Key = key
+		__changed()
+	end
+	__render()
+
+	local function __begin_choose(): ()
+		if __binds.binding then
+			return
+		end
+		__binds.binding = true
+		listening = true
+		__render()
+
+		local choose: RBXScriptConnection
+		choose = __util.__connect(__svc.user_input.InputBegan, function(input: InputObject)
+			if input.UserInputType ~= __enum.UserInputType.Keyboard then
+				return
+			end
+			if input.KeyCode == __enum.KeyCode.Unknown then
+				return
+			end
+			choose:Disconnect()
+			listening = false
+			local clear: boolean = input.KeyCode == __enum.KeyCode.Backspace or input.KeyCode == __enum.KeyCode.Escape
+			key = (not clear) and input.KeyCode or nil
+			__config.__set_flag(store, key)
+			__render()
+			__task_defer(function()
+				__binds.binding = false
+			end)
+		end)
+	end
+
+	__util.__connect(chip.InputBegan, function(input: InputObject)
+		if
+			input.UserInputType == __enum.UserInputType.MouseButton1
+			or input.UserInputType == __enum.UserInputType.MouseButton2
+		then
+			__begin_choose()
+		end
+	end)
+
+	if host ~= nil then
+		__util.__connect(host.InputBegan, function(input: InputObject)
+			if input.UserInputType == __enum.UserInputType.MouseButton2 then
+				__begin_choose()
+			end
+		end)
+	end
+
+	__util.__connect(
+		__svc.user_input.InputBegan,
+		function(input: InputObject, processed: boolean)
+			if processed or __binds.binding or key == nil then
+				return
+			end
+			if input.KeyCode == key and on_press ~= nil then
+				__task_spawn(on_press)
+			end
+		end
+	)
+
+	__util.__hover(chip, function()
+		__util.__tween(chip, { BackgroundTransparency = 0.1 }, 0.16)
+	end, function()
+		__util.__tween(chip, { BackgroundTransparency = 0.4 }, 0.2)
+	end)
+
+	local function __get_key(): EnumItem?
+		return key
+	end
+
+	return {
+		chip = chip,
+		get = __get_key,
+		Chip = chip,
+		Get = __get_key,
+	}
+end
+
+local function __attach_bell(settings: { [string]: any }): any
+	local flag: string = __util.__pick(settings, "Flag", "flag") or ""
+	local parent: Instance? = __util.__pick(settings, "Parent", "parent")
+	local anchor_opt: Vector2? = __util.__pick(settings, "AnchorPoint", "anchor_point")
+	local position_opt: UDim2? = __util.__pick(settings, "Position", "position")
+	local layout_order_opt: number? = __util.__pick(settings, "LayoutOrder", "layout_order")
+	local size: number = __util.__pick(settings, "Size", "size") or 13
+
+	local store: string = flag .. "__notify"
+	local on: boolean = __core.state.saved[store] == true
+
+	local bell = __util.__create("ImageButton", {
+		Name = "Bell",
+		Image = __icons.__resolve("bell"),
+		ScaleType = __enum.ScaleType.Fit,
+		AnchorPoint = (layout_order_opt ~= nil) and __v2(0, 0) or (anchor_opt or __v2(1, 0.5)),
+		Position = position_opt or __u2(),
+		LayoutOrder = layout_order_opt or 0,
+		Size = __u2_off(size, size),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Parent = parent,
+	}) :: ImageButton
+
+	if bell.Image == "" and __icons.pending ~= nil then
+		__icons.pending[bell] = "bell"
+	end
+
+	__theme.__bind_dynamic(bell, "ImageColor3", function(): Color3
+		return on and __theme.__get("accent") or __theme.__get("sub_text")
+	end)
+	bell.ImageTransparency = on and 0.05 or 0.5
+
+	__util.__connect(bell.MouseButton1Click, function()
+		on = not on
+		if flag ~= "" then
+			__config.__set_flag(store, on)
+		end
+		__util.__tween(bell, {
+			ImageColor3 = on and __theme.__get("accent") or __theme.__get("sub_text"),
+			ImageTransparency = on and 0.05 or 0.5,
+		}, 0.26)
+	end)
+
+	local function __is_on(): boolean
+		return on
+	end
+
+	local function __announce(title: string, state_value: any): ()
+		if not on then
+			return
+		end
+		local is_bool: boolean = __type(state_value) == "boolean"
+		__notify.__push({
+			Title = title,
+			Text = is_bool and (state_value and "Enabled" or "Disabled") or __tostring(state_value),
+			Type = (is_bool and state_value) and "success" or "info",
+			Duration = 2.5,
+		})
+	end
+
+	return {
+		bell = bell,
+		is_on = __is_on,
+		is_enabled = __is_on,
+		announce = __announce,
+		Bell = bell,
+		IsOn = __is_on,
+		IsEnabled = __is_on,
+		Announce = __announce,
+	}
+end
+
+__binds.__changed = __changed
+__binds.__on_changed = __on_changed
+__binds.__attach_keybind = __attach_keybind
+__binds.__attach_bell = __attach_bell
+
+__binds.changed = __changed
+__binds.on_changed = __on_changed :: any
+__binds.attach_keybind = __attach_keybind :: any
+__binds.attach_bell = __attach_bell :: any
+
+return __binds
+end
+
+__modules["components/option_root"] = function(): any
+local __state: __state_bundle = __require("core/state")
+__require("core/util")
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __u2 = __rt.ctor.u2
+
+local function __option_root(__parent: Instance, __height: number?, __order: number?): Frame
+	local __util = __core.util
+	local __row_height: number = __height or __core.layout.row
+	local __frame: Frame = __util.__create("Frame", {
+		Name = "Option",
+		Size = __u2(1, 0, 0, __row_height),
+		BackgroundTransparency = 1,
+		LayoutOrder = __order or 0,
+		Parent = __parent,
+	})
+	return __frame
+end
+
+__core.components.__option_root = __option_root
+__core.components.option_root = __option_root
+
+return __option_root
+end
+
+__modules["components/toggle"] = function(): any
+local __state: __state_bundle = __require("core/state")
+__require("core/util")
+__require("core/theme")
+__require("core/config")
+__require("core/binds")
+__require("components/option_root")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local __ctor = __rt.ctor
+local __u2 = __ctor.u2
+local __u2_off = __ctor.u2_off
+local __u2_scl = __ctor.u2_scl
+local __u = __ctor.u
+local __v2 = __ctor.v2
+
+local __stdlib = __rt.stdlib
+local __task_spawn = __stdlib.task.spawn
+local __type = __stdlib.type
+local __enum_truncate_end = __stdlib.enum.TextTruncate.AtEnd
+
+local function __pill_corner(): UICorner
+	return __core.util.__create("UICorner", {
+		CornerRadius = __u(1, 0),
+	})
+end
+
+local function __toggle(__parent: Instance, __config: __toggle_config?, __order: number?): __controller
+	local __util = __core.util
+	local __theme = __core.theme
+	local __cfg_mod = __core.config
+	local __binds = __core.binds
+	local __cfg: { [string]: any } = (__config :: any) or {}
+
+	local __title_text: string = __util.__pick(__cfg, "Title", "title", "Name", "name") or "Toggle"
+	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
+	local __default_raw: any = __util.__pick(__cfg, "Default", "default")
+	local __keybind_opt: any = __util.__pick(__cfg, "Keybind", "keybind")
+	local __notify_opt: any = __util.__pick(__cfg, "Notify", "notify")
+	local __callback: ((value: boolean) -> ())? = __util.__pick(__cfg, "Callback", "callback")
+
+	local __has_flag: boolean = __type(__flag) == "string" and __flag ~= ""
+	local __state_val: boolean = __default_raw == true
+	if __has_flag and __core.state.saved[__flag :: string] ~= nil then
+		__state_val = __core.state.saved[__flag :: string] == true
+	end
+
+	local __root: Frame = __core.components.__option_root(__parent, __core.layout.row, __order)
+
+	local __button: TextButton = __util.__create("TextButton", {
+		Text = "",
+		AutoButtonColor = false,
+		BackgroundTransparency = 1,
+		Size = __u2_scl(1, 1),
+		Parent = __root,
+	}, {
+		__util.__flex_row(7),
+	})
+
+	local __title: TextLabel = __util.__label({
+		Text = __title_text,
+		TextSize = 12,
+		ColorKey = "sub_text",
+		TextTruncate = __enum_truncate_end,
+		Size = __u2(0, 0, 1, 0),
+		LayoutOrder = 1,
+		Parent = __button,
+	}, {
+		__util.__grow(),
+	})
+
+	local __controller: __controller = {
+		Type = "Toggle",
+		type = "Toggle",
+		Value = __state_val,
+		value = __state_val,
+		Root = __root,
+		root = __root,
+	}
+
+	if __keybind_opt ~= false and __has_flag then
+		__binds.__attach_keybind({
+			parent = __button,
+			host = __button,
+			layout_order = 2,
+			flag = __flag,
+			label = __title_text,
+			max_width = 54,
+			on_press = function(): ()
+				local __set_fn = __controller.Set
+				if __set_fn ~= nil then
+					__set_fn(__controller, not (__controller.Value == true))
+				end
+			end,
+		})
+	end
+
+	local __bell: any = nil
+	if __notify_opt == true and __has_flag then
+		__bell = __binds.__attach_bell({
+			parent = __button,
+			layout_order = 3,
+			flag = __flag,
+		})
+	end
+
+	local __switch: Frame = __util.__create("Frame", {
+		Size = __u2_off(30, 16),
+		BackgroundTransparency = 0.5,
+		BorderSizePixel = 0,
+		LayoutOrder = 4,
+		Parent = __button,
+	}, {
+		__pill_corner(),
+		__util.__stroke("border", 1, 0.2),
+	})
+	if __theme.__bind_dynamic ~= nil then
+		__theme.__bind_dynamic(__switch, "BackgroundColor3", function(): Color3
+			return if __controller.Value == true then __theme.__get("accent") else __theme.__get("surface_alt")
+		end)
+	else
+		__util.__bind_theme(__switch, "BackgroundColor3", "surface_alt")
+	end
+
+	local __knob: Frame = __util.__create("Frame", {
+		AnchorPoint = __v2(0, 0.5),
+		Position = __u2(0, 3, 0.5, 0),
+		Size = __u2_off(10, 10),
+		BorderSizePixel = 0,
+		Parent = __switch,
+	}, {
+		__pill_corner(),
+	})
+	if __theme.__bind_dynamic ~= nil then
+		__theme.__bind_dynamic(__knob, "BackgroundColor3", function(): Color3
+			return if __controller.Value == true then __theme.__get("background") else __theme.__get("muted")
+		end)
+	else
+		__util.__bind_theme(__knob, "BackgroundColor3", "muted")
+	end
+
+	local function __set_value(
+		__self: __controller,
+		__raw_value: any,
+		__skip_callback: boolean?,
+		__instant: boolean?
+	): ()
+		local __val: boolean = __raw_value == true
+		__self.Value = __val
+		__self.value = __val
+		if __has_flag then
+			__cfg_mod.__set_flag(__flag, __val)
+		end
+
+		local __switch_color: Color3 = if __val then __theme.__get("accent") else __theme.__get("surface_alt")
+		local __switch_transp: number = if __val then 0.06 else 0.5
+		local __knob_pos: UDim2 = if __val then __u2(1, -13, 0.5, 0) else __u2(0, 3, 0.5, 0)
+		local __knob_color: Color3 = if __val then __theme.__get("background") else __theme.__get("muted")
+		local __title_color: Color3 = if __val then __theme.__get("text") else __theme.__get("sub_text")
+
+		if __instant == true then
+			__switch.BackgroundColor3 = __switch_color
+			__switch.BackgroundTransparency = __switch_transp
+			__knob.Position = __knob_pos
+			__knob.BackgroundColor3 = __knob_color
+			__title.TextColor3 = __title_color
+		else
+			__util.__tween(__switch, {
+				BackgroundColor3 = __switch_color,
+				BackgroundTransparency = __switch_transp,
+			}, 0.24)
+			__util.__tween(__knob, {
+				Position = __knob_pos,
+				BackgroundColor3 = __knob_color,
+			}, 0.3)
+			__util.__tween(__title, {
+				TextColor3 = __title_color,
+			}, 0.24)
+		end
+
+		if not __skip_callback then
+			if __callback ~= nil then
+				__task_spawn(__callback, __val)
+			end
+			if __bell ~= nil then
+				local __announce = __bell.announce or __bell.Announce
+				if __announce ~= nil then
+					__announce(__title_text, __val)
+				end
+			end
+		end
+	end
+
+	local function __get_value(__self: __controller): boolean
+		return __self.Value == true
+	end
+
+	__controller.Set = __set_value
+	__controller.set = __set_value
+	__controller.Get = __get_value
+	__controller.get = __get_value
+
+	__util.__connect(__button.MouseButton1Click, function(): ()
+		__set_value(__controller, not (__controller.Value == true))
+	end)
+
+	__util.__hover(__button, function(): ()
+		if not (__controller.Value == true) then
+			__util.__tween(__title, { TextColor3 = __theme.__get("text") }, 0.16)
+		end
+	end, function(): ()
+		if not (__controller.Value == true) then
+			__util.__tween(__title, { TextColor3 = __theme.__get("sub_text") }, 0.2)
+		end
+	end)
+
+	if __has_flag then
+		__zenthra.Options[__flag :: string] = __controller
+	end
+
+	__set_value(__controller, __state_val, true)
+	if __state_val and __callback ~= nil then
+		__task_spawn(__callback, __state_val)
+	end
+
+	return __controller
+end
+
+__core.components.__toggle = __toggle
+__core.components.toggle = __toggle
+
+return __toggle
+end
+
+__modules["components/slider"] = function(): any
+local __state: __state_bundle = __require("core/state")
+__require("core/util")
+__require("core/theme")
+__require("core/config")
+__require("components/option_root")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local __ctor = __rt.ctor
+local __u2 = __ctor.u2
+local __u2_off = __ctor.u2_off
+local __u2_scl = __ctor.u2_scl
+local __u = __ctor.u
+local __v2 = __ctor.v2
+local __color_seq = __ctor.color_sequence
+local __color_kp = __ctor.color_sequence_keypoint
+
+local __stdlib = __rt.stdlib
+local __math_clamp = __stdlib.math.clamp
+local __task_spawn = __stdlib.task.spawn
+local __type = __stdlib.type
+local __tostring = __stdlib.tostring
+local __tonumber = __stdlib.tonumber
+local __enum_align_right = __stdlib.enum.TextXAlignment.Right
+local __enum_input_mb1 = __stdlib.enum.UserInputType.MouseButton1
+local __enum_input_move = __stdlib.enum.UserInputType.MouseMovement
+local __enum_input_touch = __stdlib.enum.UserInputType.Touch
+
+local function __pill_corner(): UICorner
+	return __core.util.__create("UICorner", {
+		CornerRadius = __u(1, 0),
+	})
+end
+
+local function __slider(__parent: Instance, __config: __slider_config?, __order: number?): __controller
+	local __util = __core.util
+	local __theme = __core.theme
+	local __cfg_mod = __core.config
+	local __cfg: { [string]: any } = (__config :: any) or {}
+
+	local __title_text: string = __util.__pick(__cfg, "Title", "title", "Name", "name") or "Slider"
+	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
+	local __min_val: number = __util.__pick(__cfg, "Min", "min") or 0
+	local __max_val: number = __util.__pick(__cfg, "Max", "max") or 100
+	local __decimals: number = __util.__pick(__cfg, "Decimals", "decimals") or 0
+	local __suffix: string = __util.__pick(__cfg, "Suffix", "suffix") or ""
+	local __default_raw: any = __util.__pick(__cfg, "Default", "default")
+	local __callback: ((value: number) -> ())? = __util.__pick(__cfg, "Callback", "callback")
+
+	local __has_flag: boolean = __type(__flag) == "string" and __flag ~= ""
+	local __value: number = if __type(__default_raw) == "number" then (__default_raw :: number) else __min_val
+	if __has_flag and __type(__core.state.saved[__flag :: string]) == "number" then
+		__value = __core.state.saved[__flag :: string] :: number
+	end
+	__value = __math_clamp(__util.__round(__value, __decimals), __min_val, __max_val)
+
+	local __root: Frame = __core.components.__option_root(__parent, __core.env.mobile and 38 or 32, __order)
+
+	local __title: TextLabel = __util.__label({
+		Text = __title_text,
+		TextSize = 12,
+		ColorKey = "sub_text",
+		Size = __u2(1, -60, 0, 14),
+		Parent = __root,
+	})
+
+	local __readout: TextLabel = __util.__label({
+		Text = __tostring(__value) .. __suffix,
+		TextSize = 11,
+		ColorKey = "text",
+		TextXAlignment = __enum_align_right,
+		AnchorPoint = __v2(1, 0),
+		Position = __u2(1, 0, 0, 0),
+		Size = __u2_off(60, 14),
+		Parent = __root,
+	})
+
+	local __track: Frame = __util.__create("Frame", {
+		AnchorPoint = __v2(0, 1),
+		Position = __u2(0, 0, 1, -2),
+		Size = __u2(1, 0, 0, 5),
+		BackgroundTransparency = 0.35,
+		BorderSizePixel = 0,
+		Parent = __root,
+	}, {
+		__pill_corner(),
+		__util.__stroke("border_soft", 1, 0.3),
+	})
+	__util.__bind_theme(__track, "BackgroundColor3", "surface_alt")
+
+	local __fill: Frame = __util.__create("Frame", {
+		Size = __u2_scl(0, 1),
+		BorderSizePixel = 0,
+		Parent = __track,
+	}, {
+		__pill_corner(),
+		__util.__gradient(function(): ColorSequence
+			return __color_seq.new({
+				__color_kp.new(0, __theme.__get("accent_dim")),
+				__color_kp.new(0.55, __theme.__get("accent_soft")),
+				__color_kp.new(1, __theme.__get("accent")),
+			})
+		end),
+	})
+	__util.__bind_theme(__fill, "BackgroundColor3", "accent")
+
+	local __knob: Frame = __util.__create("Frame", {
+		AnchorPoint = __v2(0.5, 0.5),
+		Position = __u2(1, 0, 0.5, 0),
+		Size = __u2_off(9, 9),
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		Parent = __fill,
+	}, {
+		__pill_corner(),
+	})
+	__util.__bind_theme(__knob, "BackgroundColor3", "accent_soft")
+
+	local __hit: TextButton = __util.__create("TextButton", {
+		Text = "",
+		AutoButtonColor = false,
+		BackgroundTransparency = 1,
+		AnchorPoint = __v2(0, 1),
+		Position = __u2(0, 0, 1, 0),
+		Size = __u2(1, 0, 0, __core.env.mobile and 26 or 16),
+		Parent = __root,
+	})
+
+	local __controller: __controller = {
+		Type = "Slider",
+		type = "Slider",
+		Value = __value,
+		value = __value,
+		Root = __root,
+		root = __root,
+	}
+
+	local function __set_value(
+		__self: __controller,
+		__new_raw: any,
+		__skip_callback: boolean?,
+		__instant: boolean?
+	): ()
+		local __parsed: number = __tonumber(__new_raw) or __min_val
+		local __clamped: number = __math_clamp(__util.__round(__parsed, __decimals), __min_val, __max_val)
+		__self.Value = __clamped
+		__self.value = __clamped
+		if __has_flag then
+			__cfg_mod.__set_flag(__flag, __clamped)
+		end
+
+		local __alpha: number = if __max_val > __min_val then (__clamped - __min_val) / (__max_val - __min_val) else 0
+		__readout.Text = __tostring(__clamped) .. __suffix
+		if __instant == true then
+			__fill.Size = __u2_scl(__alpha, 1)
+		else
+			__util.__tween(__fill, { Size = __u2_scl(__alpha, 1) }, 0.16)
+		end
+
+		if not __skip_callback and __callback ~= nil then
+			__task_spawn(__callback, __clamped)
+		end
+	end
+
+	local function __get_value(__self: __controller): number
+		return __self.Value :: number
+	end
+
+	__controller.Set = __set_value
+	__controller.set = __set_value
+	__controller.Get = __get_value
+	__controller.get = __get_value
+
+	local __dragging: boolean = false
+
+	local function __apply_pos(__pos: Vector3): ()
+		local __width: number = __track.AbsoluteSize.X
+		if __width < 1 then
+			return
+		end
+		local __alpha: number = __math_clamp((__pos.X - __track.AbsolutePosition.X) / __width, 0, 1)
+		__set_value(__controller, __min_val + (__max_val - __min_val) * __alpha, false, true)
+	end
+
+	__util.__connect(__hit.InputBegan, function(__input: InputObject): ()
+		local __kind = __input.UserInputType
+		if __kind ~= __enum_input_mb1 and __kind ~= __enum_input_touch then
+			return
+		end
+		__dragging = true
+		__core.window.block_drag = true
+		__util.__tween(__knob, { Size = __u2_off(12, 12) }, 0.18)
+		__apply_pos(__input.Position)
+	end)
+
+	__util.__connect(__core.services.user_input.InputChanged, function(__input: InputObject): ()
+		if not __dragging then
+			return
+		end
+		local __kind = __input.UserInputType
+		if __kind == __enum_input_move or __kind == __enum_input_touch then
+			__apply_pos(__input.Position)
+		end
+	end)
+
+	__util.__connect(__core.services.user_input.InputEnded, function(__input: InputObject): ()
+		if not __dragging then
+			return
+		end
+		local __kind = __input.UserInputType
+		if __kind ~= __enum_input_mb1 and __kind ~= __enum_input_touch then
+			return
+		end
+		__dragging = false
+		__core.window.block_drag = false
+		__util.__tween(__knob, { Size = __u2_off(9, 9) }, 0.24)
+		__cfg_mod.__queue()
+	end)
+
+	__util.__hover(__hit, function(): ()
+		__util.__tween(__title, { TextColor3 = __theme.__get("text") }, 0.16)
+	end, function(): ()
+		if not __dragging then
+			__util.__tween(__title, { TextColor3 = __theme.__get("sub_text") }, 0.2)
+		end
+	end)
+
+	if __has_flag then
+		__zenthra.Options[__flag :: string] = __controller
+	end
+
+	__set_value(__controller, __value, true, true)
+	if __callback ~= nil then
+		__task_spawn(__callback, __value)
+	end
+
+	return __controller
+end
+
+__core.components.__slider = __slider
+__core.components.slider = __slider
+
+return __slider
+end
+
+__modules["components/dropdown"] = function(): any
+local __state: __state_bundle = __require("core/state")
+__require("core/env")
+__require("core/util")
+__require("core/theme")
+__require("core/config")
+__require("core/binds")
+
+
+type __dropdown_row = {
+	frame: TextButton,
+	text: TextLabel,
+	tick: ImageLabel,
+}
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local __ctor = __rt.ctor
+local __u2 = __ctor.u2
+local __u2_off = __ctor.u2_off
+local __u2_scl = __ctor.u2_scl
+local __v2 = __ctor.v2
+
+local __stdlib = __rt.stdlib
+local __math_min = __stdlib.math.min
+local __table_insert = __stdlib.table.insert
+local __table_concat = __stdlib.table.concat
+local __table_clone = __stdlib.table.clone
+local __task_spawn = __stdlib.task.spawn
+local __pairs = __stdlib.pairs
+local __ipairs = __stdlib.ipairs
+local __type = __stdlib.type
+local __tostring = __stdlib.tostring
+local __pcall = __stdlib.pcall
+
+local __enum = __stdlib.enum
+local __enum_auto_y = __enum.AutomaticSize.Y
+local __enum_truncate_end = __enum.TextTruncate.AtEnd
+local __enum_scroll_y = __enum.ScrollingDirection.Y
+local __enum_input_mb1 = __enum.UserInputType.MouseButton1
+local __enum_input_touch = __enum.UserInputType.Touch
+
+local function __normalize_multi(__raw: any): { [string]: boolean }
+	local __set: { [string]: boolean } = {}
+	if __type(__raw) == "table" then
+		local __tbl: { [any]: any } = __raw
+		if #__tbl > 0 then
+			for _, __item in __ipairs(__tbl) do
+				__set[__item] = true
+			end
+		else
+			for __item, __on in __pairs(__tbl) do
+				if __on then
+					__set[__item] = true
+				end
+			end
+		end
+	end
+	return __set
+end
+
+local function __ensure_cap(): ()
+	local __fn = __core.env.__ensure_plugin_cap
+	if __fn ~= nil then
+		__fn(false)
+	end
+end
+
+local function __dropdown(__parent: Instance, __config: __dropdown_config?, __order: number?): __controller
+	local __util = __core.util
+	local __theme = __core.theme
+	local __cfg_mod = __core.config
+	local __binds = __core.binds
+	local __cfg: { [string]: any } = (__config :: any) or {}
+
+	local __title_text: string = __util.__pick(__cfg, "Title", "title", "Name", "name") or "Dropdown"
+	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
+	local __multi: boolean = __util.__pick(__cfg, "Multi", "multi") == true
+	local __options: { string } = __util.__pick(__cfg, "Options", "options", "Values", "values") or {}
+	local __max_visible: number = __util.__pick(__cfg, "MaxVisible", "max_visible") or 6
+	local __default_raw: any = __util.__pick(__cfg, "Default", "default")
+	local __keybind_opt: any = __util.__pick(__cfg, "Keybind", "keybind")
+	local __notify_opt: any = __util.__pick(__cfg, "Notify", "notify")
+	local __callback: ((value: any) -> ())? = __util.__pick(__cfg, "Callback", "callback")
+	local __on_resize: (() -> ())? = __util.__pick(__cfg, "OnResize", "on_resize")
+
+	local __has_flag: boolean = __type(__flag) == "string" and __flag ~= ""
+	local __selection: any = if __multi then __normalize_multi(__default_raw) else __default_raw
+	if __has_flag and __core.state.saved[__flag :: string] ~= nil then
+		local __saved_val: any = __core.state.saved[__flag :: string]
+		__selection = if __multi then __normalize_multi(__saved_val) else __saved_val
+	end
+
+	local __root: Frame = __util.__create("Frame", {
+		Name = "Option",
+		Size = __u2(1, 0, 0, 0),
+		AutomaticSize = __enum_auto_y,
+		BackgroundTransparency = 1,
+		LayoutOrder = __order or 0,
+		Parent = __parent,
+	}, {
+		__util.__list(5),
+	})
+
+	local __title_row: Frame = __util.__create("Frame", {
+		Size = __u2(1, 0, 0, 14),
+		BackgroundTransparency = 1,
+		Parent = __root,
+	}, {
+		__util.__flex_row(6),
+	})
+
+	__util.__label({
+		Text = __title_text,
+		TextSize = 12,
+		ColorKey = "sub_text",
+		TextTruncate = __enum_truncate_end,
+		Size = __u2(0, 0, 1, 0),
+		LayoutOrder = 1,
+		Parent = __title_row,
+	}, {
+		__util.__grow(),
+	})
+
+	local __bell: any = nil
+	if __notify_opt == true and __has_flag then
+		__bell = __binds.__attach_bell({
+			parent = __title_row,
+			layout_order = 2,
+			flag = __flag,
+		})
+	end
+
+	local __box: TextButton = __util.__create("TextButton", {
+		Text = "",
+		AutoButtonColor = false,
+		Size = __u2(1, 0, 0, __core.layout.field_h),
+		BackgroundTransparency = 0.35,
+		BorderSizePixel = 0,
+		Parent = __root,
+	}, {
+		__util.__corner(7),
+		__util.__stroke("border", 1, 0.25),
+		__util.__padding(0, 0, 10, 10),
+	})
+	__util.__bind_theme(__box, "BackgroundColor3", "surface_alt")
+	local __box_stroke: UIStroke? = __box:FindFirstChildOfClass("UIStroke")
+
+	local __display: TextLabel = __util.__label({
+		Text = "None",
+		TextSize = 12,
+		ColorKey = "text",
+		TextTruncate = __enum_truncate_end,
+		Size = __u2(1, -18, 1, 0),
+		Parent = __box,
+	})
+
+	local __arrow: ImageLabel = __util.__image({
+		Image = "chevronDown",
+		Size = __u2_off(12, 12),
+		AnchorPoint = __v2(1, 0.5),
+		Position = __u2(1, 0, 0.5, 0),
+		ColorKey = "muted",
+		Parent = __box,
+	})
+
+	local __drawer: Frame = __util.__create("Frame", {
+		Size = __u2(1, 0, 0, 0),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		Parent = __root,
+	})
+
+	local __scroller: ScrollingFrame = __util.__create("ScrollingFrame", {
+		Size = __u2_scl(1, 1),
+		BackgroundTransparency = 0.35,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 2,
+		ScrollBarImageTransparency = 0.4,
+		AutomaticCanvasSize = __enum_auto_y,
+		CanvasSize = __u2(),
+		ScrollingDirection = __enum_scroll_y,
+		Parent = __drawer,
+	}, {
+		__util.__corner(7),
+		__util.__stroke("border", 1, 0.25),
+		__util.__padding(4, 4, 4, 4),
+		__util.__list(2),
+	})
+	__util.__bind_theme(__scroller, "BackgroundColor3", "surface_alt")
+	__util.__bind_theme(__scroller, "ScrollBarImageColor3", "muted")
+
+	local __rows: { [any]: __dropdown_row } = {}
+	local __open: boolean = false
+	local __scroll_dragging: boolean = false
+
+	local __controller: __controller = {
+		Type = "Dropdown",
+		type = "Dropdown",
+		Value = __selection,
+		value = __selection,
+		Options = __options,
+		options = __options,
+		Root = __root,
+		root = __root,
+	}
+
+	local function __is_picked(__item: any): boolean
+		if __multi then
+			local __map: any = __controller.Value
+			return __type(__map) == "table" and __map[__item] == true
+		end
+		return __controller.Value == __item
+	end
+
+	local function __refresh_display(): ()
+		__ensure_cap()
+		local __opts: { string } = __controller.Options or {}
+		if __multi then
+			local __picked: { string } = {}
+			local __map: any = __controller.Value
+			for _, __item in __ipairs(__opts) do
+				if __type(__map) == "table" and __map[__item] then
+					__table_insert(__picked, __tostring(__item))
+				end
+			end
+			__display.Text = if #__picked > 0 then __table_concat(__picked, ", ") else "None"
+			__display.TextColor3 = if #__picked > 0 then __theme.__get("text") else __theme.__get("muted")
+		else
+			__display.Text = if __controller.Value ~= nil then __tostring(__controller.Value) else "None"
+			__display.TextColor3 = if __controller.Value ~= nil then __theme.__get("text") else __theme.__get("muted")
+		end
+
+		local __text_col: Color3 = __theme.__get("text")
+		local __sub_col: Color3 = __theme.__get("sub_text")
+		for __item, __row in __pairs(__rows) do
+			local __picked: boolean = __is_picked(__item)
+			__util.__tween(__row.text, { TextColor3 = if __picked then __text_col else __sub_col }, 0.16)
+			__util.__tween(__row.frame, { BackgroundTransparency = if __picked then 0.86 else 1 }, 0.16)
+			__util.__tween(__row.tick, { ImageTransparency = if __picked then 0 else 1 }, 0.16)
+		end
+	end
+
+	local function __drawer_height(): number
+		local __opts: { string } = __controller.Options or {}
+		local __count: number = __math_min(#__opts, __max_visible)
+		if __count == 0 then
+			return 30
+		end
+		return __count * __core.layout.option_h + (__count - 1) * 2 + 8
+	end
+
+	local function __set_open(__next_open: boolean): ()
+		__ensure_cap()
+		__open = __next_open == true
+		__util.__tween(__drawer, { Size = __u2(1, 0, 0, if __open then __drawer_height() else 0) }, 0.28)
+		__util.__tween(__arrow, { Rotation = if __open then 180 else 0 }, 0.28)
+		if __box_stroke ~= nil then
+			__util.__tween(__box_stroke, {
+				Color = if __open then __theme.__get("accent") else __theme.__get("border"),
+				Transparency = if __open then 0.4 else 0.25,
+			}, 0.22)
+		end
+		if __on_resize ~= nil then
+			__pcall(__on_resize)
+		end
+	end
+
+	local __set_value: (__self: __controller, __value: any, __skip_callback: boolean?) -> ()
+
+	local function __choose(__item: any): ()
+		if __multi then
+			local __current = __controller.Value
+			local __next_set: { [string]: boolean } = if __type(__current) == "table"
+				then __table_clone(__current)
+				else {}
+			if __next_set[__item] then
+				__next_set[__item] = nil
+			else
+				__next_set[__item] = true
+			end
+			__set_value(__controller, __next_set)
+		else
+			__set_value(__controller, __item)
+			__set_open(false)
+		end
+	end
+
+	__set_value = function(__self: __controller, __value: any, __skip_callback: boolean?): ()
+		__ensure_cap()
+		local __resolved: any = if __multi then __normalize_multi(__value) else __value
+		__self.Value = __resolved
+		__self.value = __resolved
+		if __has_flag then
+			__cfg_mod.__set_flag(__flag, __resolved)
+		end
+		__refresh_display()
+		if not __skip_callback then
+			if __callback ~= nil then
+				__task_spawn(__callback, __resolved)
+			end
+			if __bell ~= nil then
+				local __announce = __bell.announce or __bell.Announce
+				if __announce ~= nil then
+					__announce(__title_text, __display.Text)
+				end
+			end
+		end
+	end
+
+	local function __get_value(__self: __controller): any
+		return __self.Value
+	end
+
+	local function __set_options(__self: __controller, __new_options: { string }): ()
+		__ensure_cap()
+		local __opts: { string } = __new_options or {}
+		__self.Options = __opts
+		__self.options = __opts
+
+		for _, __row in __pairs(__rows) do
+			if __row ~= nil and __row.frame ~= nil then
+				__pcall(function(): ()
+					__row.frame:Destroy()
+				end)
+			end
+		end
+		__rows = {}
+
+		for __index, __item in __ipairs(__opts) do
+			local __row_btn: TextButton = __util.__create("TextButton", {
+				Text = "",
+				AutoButtonColor = false,
+				Size = __u2(1, 0, 0, __core.layout.option_h),
+				BackgroundTransparency = 1,
+				BorderSizePixel = 0,
+				LayoutOrder = __index,
+				Parent = __scroller,
+			}, {
+				__util.__corner(5),
+				__util.__padding(0, 0, 8, 8),
+				__util.__flex_row(6),
+			})
+			__util.__bind_theme(__row_btn, "BackgroundColor3", "accent")
+
+			local __text: TextLabel = __util.__label({
+				Text = __tostring(__item),
+				TextSize = 11.5,
+				ColorKey = "sub_text",
+				TextTruncate = __enum_truncate_end,
+				Size = __u2(0, 0, 1, 0),
+				LayoutOrder = 1,
+				Parent = __row_btn,
+			}, {
+				__util.__grow(),
+			})
+
+			if __keybind_opt == true and __has_flag then
+				__binds.__attach_keybind({
+					parent = __row_btn,
+					host = __row_btn,
+					layout_order = 2,
+					flag = (__flag :: string) .. "__" .. __tostring(__item),
+					label = __title_text .. ": " .. __tostring(__item),
+					max_width = 50,
+					on_press = function(): ()
+						__choose(__item)
+					end,
+				})
+			end
+
+			local __check_icon: ImageLabel = __util.__image({
+				Image = "check",
+				Size = __u2_off(11, 11),
+				ImageTransparency = 1,
+				ColorKey = "accent",
+				LayoutOrder = 3,
+				Parent = __row_btn,
+			})
+
+			__rows[__item] = {
+				frame = __row_btn,
+				text = __text,
+				tick = __check_icon,
+			}
+
+			__util.__connect(__row_btn.MouseButton1Click, function(): ()
+				__choose(__item)
+			end)
+
+			__util.__hover(__row_btn, function(): ()
+				if not __is_picked(__item) then
+					__util.__tween(__row_btn, { BackgroundTransparency = 0.93 }, 0.14)
+				end
+			end, function(): ()
+				if not __is_picked(__item) then
+					__util.__tween(__row_btn, { BackgroundTransparency = 1 }, 0.18)
+				end
+			end)
+		end
+
+		if __multi then
+			local __filtered: { [string]: boolean } = {}
+			if __type(__self.Value) == "table" then
+				for __item, __on in __pairs(__self.Value) do
+					if __on and __rows[__item] ~= nil then
+						__filtered[__item] = true
+					end
+				end
+			end
+			__self.Value = __filtered
+			__self.value = __filtered
+		elseif __self.Value ~= nil and __rows[__self.Value] == nil then
+			__self.Value = nil
+			__self.value = nil
+		end
+
+		__refresh_display()
+		if __open then
+			__set_open(true)
+		end
+	end
+
+	__controller.Set = __set_value
+	__controller.set = __set_value
+	__controller.Get = __get_value
+	__controller.get = __get_value
+	__controller.SetOptions = __set_options
+	__controller.set_options = __set_options
+
+	__util.__connect(__scroller.InputBegan, function(__input: InputObject): ()
+		local __kind = __input.UserInputType
+		if __kind ~= __enum_input_mb1 and __kind ~= __enum_input_touch then
+			return
+		end
+		__scroll_dragging = true
+		__core.window.block_drag = true
+	end)
+
+	__util.__connect(__core.services.user_input.InputEnded, function(__input: InputObject): ()
+		if not __scroll_dragging then
+			return
+		end
+		local __kind = __input.UserInputType
+		if __kind ~= __enum_input_mb1 and __kind ~= __enum_input_touch then
+			return
+		end
+		__scroll_dragging = false
+		__core.window.block_drag = false
+	end)
+
+	__util.__connect(__box.MouseButton1Click, function(): ()
+		__set_open(not __open)
+	end)
+
+	__util.__hover(__box, function(): ()
+		if not __open and __box_stroke ~= nil then
+			__util.__tween(__box_stroke, { Transparency = 0.05 }, 0.16)
+		end
+	end, function(): ()
+		if not __open and __box_stroke ~= nil then
+			__util.__tween(__box_stroke, { Transparency = 0.25 }, 0.2)
+		end
+	end)
+
+	if __has_flag then
+		__zenthra.Options[__flag :: string] = __controller
+	end
+
+	__set_options(__controller, __options)
+	__set_value(__controller, __controller.Value, true)
+	if __callback ~= nil then
+		__task_spawn(__callback, __controller.Value)
+	end
+
+	return __controller
+end
+
+__core.components.__dropdown = __dropdown
+__core.components.dropdown = __dropdown
+
+return __dropdown
+end
+
+__modules["components/keybind"] = function(): any
+local __state: __state_bundle = __require("core/state")
+__require("core/util")
+__require("core/theme")
+__require("core/config")
+__require("core/binds")
+__require("components/option_root")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local __ctor = __rt.ctor
+local __u2 = __ctor.u2
+local __u2_off = __ctor.u2_off
+local __u2_scl = __ctor.u2_scl
+local __v2 = __ctor.v2
+
+local __stdlib = __rt.stdlib
+local __table_insert = __stdlib.table.insert
+local __task_spawn = __stdlib.task.spawn
+local __type = __stdlib.type
+
+local __enum = __stdlib.enum
+local __enum_align_center = __enum.TextXAlignment.Center
+local __enum_input_keyboard = __enum.UserInputType.Keyboard
+local __enum_key_escape = __enum.KeyCode.Escape
+local __enum_key_backspace = __enum.KeyCode.Backspace
+local __enum_key_unknown = __enum.KeyCode.Unknown
+
+local function __keybind(__parent: Instance, __config: __keybind_config?, __order: number?): __controller
+	local __util = __core.util
+	local __theme = __core.theme
+	local __cfg_mod = __core.config
+	local __binds = __core.binds
+	local __cfg: { [string]: any } = (__config :: any) or {}
+
+	local __title_text: string = __util.__pick(__cfg, "Title", "title", "Name", "name") or "Keybind"
+	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
+	local __default_raw: any = __util.__pick(__cfg, "Default", "default", "Key", "key")
+	local __callback: (() -> ())? = __util.__pick(__cfg, "Callback", "callback")
+	local __changed_cb: ((keycode: EnumItem?) -> ())? = __util.__pick(__cfg, "Changed", "changed")
+
+	local __has_flag: boolean = __type(__flag) == "string" and __flag ~= ""
+	local __raw_key: any = __default_raw
+	if __has_flag and __core.state.saved[__flag :: string] ~= nil then
+		__raw_key = __core.state.saved[__flag :: string]
+	end
+	local __current: EnumItem? = __util.__to_key_code(__raw_key)
+
+	local __root: Frame = __core.components.__option_root(__parent, __core.layout.row, __order)
+
+	__util.__label({
+		Text = __title_text,
+		TextSize = 12,
+		ColorKey = "sub_text",
+		Size = __u2(1, -70, 1, 0),
+		Parent = __root,
+	})
+
+	local __chip: TextButton = __util.__create("TextButton", {
+		Text = "",
+		AutoButtonColor = false,
+		AnchorPoint = __v2(1, 0.5),
+		Position = __u2(1, 0, 0.5, 0),
+		Size = __u2_off(64, 20),
+		BackgroundTransparency = 0.4,
+		BorderSizePixel = 0,
+		Parent = __root,
+	}, {
+		__util.__corner(6),
+		__util.__stroke("border", 1, 0.25),
+	})
+	__util.__bind_theme(__chip, "BackgroundColor3", "surface_alt")
+
+	local __chip_text: TextLabel = __util.__label({
+		Text = __util.__key_name(__current),
+		TextSize = 11,
+		ColorKey = if __current ~= nil then "text" else "muted",
+		TextXAlignment = __enum_align_center,
+		Size = __u2_scl(1, 1),
+		Parent = __chip,
+	})
+
+	local __listening: boolean = false
+	local __controller: __controller = {
+		Type = "Keybind",
+		type = "Keybind",
+		Value = __current,
+		value = __current,
+		Root = __root,
+		root = __root,
+	}
+
+	local __entry: __bind_entry = {
+		flag = __flag or "",
+		label = __title_text,
+		key = __current,
+		Flag = __flag,
+		Label = __title_text,
+		Key = __current,
+	}
+	__table_insert(__zenthra.Binds, __entry)
+
+	local function __set_value(__self: __controller, __raw_keycode: any, __skip_callback: boolean?): ()
+		local __keycode: EnumItem? = if __raw_keycode == nil then nil else __util.__to_key_code(__raw_keycode)
+		__self.Value = __keycode
+		__self.value = __keycode
+		__chip_text.Text = __util.__key_name(__keycode)
+		__chip_text.TextColor3 = if __keycode ~= nil then __theme.__get("text") else __theme.__get("muted")
+		if __has_flag then
+			__cfg_mod.__set_flag(__flag, __keycode)
+		end
+		__entry.key = __keycode
+		__entry.Key = __keycode
+		__binds.__changed()
+		if not __skip_callback and __changed_cb ~= nil then
+			__task_spawn(__changed_cb, __keycode)
+		end
+	end
+
+	local function __get_value(__self: __controller): EnumItem?
+		return __self.Value :: EnumItem?
+	end
+
+	__controller.Set = __set_value
+	__controller.set = __set_value
+	__controller.Get = __get_value
+	__controller.get = __get_value
+
+	__util.__connect(__chip.MouseButton1Click, function(): ()
+		if __listening or __core.binds.binding then
+			return
+		end
+		__listening = true
+		__core.binds.binding = true
+		__chip_text.Text = "..."
+		__chip_text.TextColor3 = __theme.__get("accent")
+	end)
+
+	__util.__connect(__core.services.user_input.InputBegan, function(__input: InputObject, __processed: boolean): ()
+		if __listening then
+			if __input.UserInputType == __enum_input_keyboard then
+				local __kc = __input.KeyCode
+				if __kc == __enum_key_unknown then
+					return
+				end
+				__listening = false
+				__core.binds.binding = false
+				if __kc == __enum_key_escape or __kc == __enum_key_backspace then
+					__set_value(__controller, nil)
+				else
+					__set_value(__controller, __kc)
+				end
+			end
+			return
+		end
+		if __processed or __core.binds.binding or __controller.Value == nil then
+			return
+		end
+		if __input.KeyCode == __controller.Value and __callback ~= nil then
+			__task_spawn(__callback)
+		end
+	end)
+
+	__util.__hover(__chip, function(): ()
+		if not __listening then
+			__util.__tween(__chip, { BackgroundTransparency = 0.15 }, 0.16)
+		end
+	end, function(): ()
+		__util.__tween(__chip, { BackgroundTransparency = 0.4 }, 0.2)
+	end)
+
+	if __has_flag then
+		__zenthra.Options[__flag :: string] = __controller
+	end
+
+	__set_value(__controller, __current, true)
+
+	return __controller
+end
+
+__core.components.__keybind = __keybind
+__core.components.keybind = __keybind
+
+return __keybind
+end
+
+__modules["components/input"] = function(): any
+local __state: __state_bundle = __require("core/state")
+__require("core/util")
+__require("core/theme")
+__require("core/config")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local __u2 = __rt.ctor.u2
+local __stdlib = __rt.stdlib
+local __task_spawn = __stdlib.task.spawn
+local __type = __stdlib.type
+local __tostring = __stdlib.tostring
+local __enum_auto_y = __stdlib.enum.AutomaticSize.Y
+local __enum_truncate_end = __stdlib.enum.TextTruncate.AtEnd
+local __enum_align_left = __stdlib.enum.TextXAlignment.Left
+
+local function __input(__parent: Instance, __config: __input_config?, __order: number?): __controller
+	local __util = __core.util
+	local __theme = __core.theme
+	local __cfg_mod = __core.config
+	local __cfg: { [string]: any } = (__config :: any) or {}
+
+	local __title_text: string? = __util.__pick(__cfg, "Title", "title", "Name", "name")
+	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
+	local __default_raw: any = __util.__pick(__cfg, "Default", "default")
+	local __placeholder: string = __util.__pick(__cfg, "Placeholder", "placeholder") or ""
+	local __clear_on_enter: boolean = __util.__pick(__cfg, "ClearOnEnter", "clear_on_enter") == true
+	local __callback: ((text: string) -> ())? = __util.__pick(__cfg, "Callback", "callback")
+
+	local __has_flag: boolean = __type(__flag) == "string" and __flag ~= ""
+	local __value: string = if __default_raw ~= nil then __tostring(__default_raw) else ""
+	if __has_flag and __type(__core.state.saved[__flag :: string]) == "string" then
+		__value = __core.state.saved[__flag :: string] :: string
+	end
+
+	local __root: Frame = __util.__create("Frame", {
+		Name = "Option",
+		Size = __u2(1, 0, 0, 0),
+		AutomaticSize = __enum_auto_y,
+		BackgroundTransparency = 1,
+		LayoutOrder = __order or 0,
+		Parent = __parent,
+	}, {
+		__util.__list(5),
+	})
+
+	if __title_text ~= nil and __title_text ~= "" then
+		__util.__label({
+			Text = __title_text,
+			TextSize = 12,
+			ColorKey = "sub_text",
+			Size = __u2(1, 0, 0, 14),
+			Parent = __root,
+		})
+	end
+
+	local __field: Frame = __util.__create("Frame", {
+		Size = __u2(1, 0, 0, __core.layout.field_h - 2),
+		BackgroundTransparency = 0.35,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		Parent = __root,
+	}, {
+		__util.__corner(7),
+		__util.__stroke("border", 1, 0.25),
+		__util.__padding(0, 0, 10, 10),
+	})
+	__util.__bind_theme(__field, "BackgroundColor3", "surface_alt")
+	local __field_stroke: UIStroke? = __field:FindFirstChildOfClass("UIStroke")
+
+	local __box: TextBox = __util.__create("TextBox", {
+		Text = __value,
+		PlaceholderText = __placeholder,
+		ClearTextOnFocus = false,
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		TextWrapped = false,
+		TextTruncate = __enum_truncate_end,
+		FontFace = __util.__font(__core.layout.weight.Medium),
+		TextSize = 12,
+		TextXAlignment = __enum_align_left,
+		Size = __u2(1, 0, 1, 0),
+		Parent = __field,
+	})
+	__util.__bind_theme(__box, "TextColor3", "text")
+	__util.__bind_theme(__box, "PlaceholderColor3", "muted")
+
+	local __controller: __controller = {
+		Type = "Input",
+		type = "Input",
+		Value = __value,
+		value = __value,
+		Root = __root,
+		root = __root,
+	}
+
+	local function __set_value(__self: __controller, __text: any, __skip_callback: boolean?): ()
+		local __next_text: string = __tostring(__text or "")
+		__self.Value = __next_text
+		__self.value = __next_text
+		__box.Text = __next_text
+		if __has_flag then
+			__cfg_mod.__set_flag(__flag, __next_text)
+		end
+		if not __skip_callback and __callback ~= nil then
+			__task_spawn(__callback, __next_text)
+		end
+	end
+
+	local function __get_value(__self: __controller): string
+		return __self.Value :: string
+	end
+
+	__controller.Set = __set_value
+	__controller.set = __set_value
+	__controller.Get = __get_value
+	__controller.get = __get_value
+
+	__util.__connect(__box.Focused, function(): ()
+		if __field_stroke ~= nil then
+			__util.__tween(__field_stroke, {
+				Color = __theme.__get("accent"),
+				Transparency = 0.35,
+			}, 0.18)
+		end
+	end)
+
+	__util.__connect(__box.FocusLost, function(__enter: boolean): ()
+		if __field_stroke ~= nil then
+			__util.__tween(__field_stroke, {
+				Color = __theme.__get("border"),
+				Transparency = 0.25,
+			}, 0.2)
+		end
+		if __clear_on_enter and __enter then
+			local __submitted: string = __box.Text
+			__set_value(__controller, "", true)
+			if __callback ~= nil then
+				__task_spawn(__callback, __submitted)
+			end
+		else
+			__set_value(__controller, __box.Text)
+		end
+	end)
+
+	if __has_flag then
+		__zenthra.Options[__flag :: string] = __controller
+	end
+
+	__set_value(__controller, __value, true)
+
+	return __controller
+end
+
+__core.components.__input = __input
+__core.components.input = __input
+
+return __input
+end
+
+__modules["components/button"] = function(): any
+local __state: __state_bundle = __require("core/state")
+__require("core/util")
+__require("core/theme")
+__require("components/option_root")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local __u2_scl = __rt.ctor.u2_scl
+local __stdlib = __rt.stdlib
+local __task_spawn = __stdlib.task.spawn
+local __type = __stdlib.type
+local __tostring = __stdlib.tostring
+local __enum_align_center = __stdlib.enum.TextXAlignment.Center
+
+local function __button(__parent: Instance, __config: __button_config?, __order: number?): __controller
+	local __util = __core.util
+	local __theme = __core.theme
+	local __cfg: { [string]: any } = (__config :: any) or {}
+
+	local __title_text: string = __util.__pick(__cfg, "Title", "title", "Name", "name") or "Button"
+	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
+	local __callback: (() -> ())? = __util.__pick(__cfg, "Callback", "callback")
+
+	local __root: Frame = __core.components.__option_root(__parent, __core.layout.field_h, __order)
+
+	local __btn: TextButton = __util.__create("TextButton", {
+		Text = "",
+		AutoButtonColor = false,
+		Size = __u2_scl(1, 1),
+		BackgroundTransparency = 0.35,
+		BorderSizePixel = 0,
+		Parent = __root,
+	}, {
+		__util.__corner(7),
+		__util.__stroke("border", 1, 0.25),
+		__util.__create("UIScale", { Scale = 1 }),
+	})
+	__util.__bind_theme(__btn, "BackgroundColor3", "surface_alt")
+
+	local __text: TextLabel = __util.__label({
+		Text = __title_text,
+		TextSize = 12,
+		Weight = __core.layout.weight.SemiBold,
+		ColorKey = "sub_text",
+		TextXAlignment = __enum_align_center,
+		Size = __u2_scl(1, 1),
+		Parent = __btn,
+	})
+
+	__util.__hover(__btn, function(): ()
+		__util.__tween(__btn, { BackgroundTransparency = 0.1 }, 0.16)
+		__util.__tween(__text, { TextColor3 = __theme.__get("text") }, 0.16)
+	end, function(): ()
+		__util.__tween(__btn, { BackgroundTransparency = 0.35 }, 0.2)
+		__util.__tween(__text, { TextColor3 = __theme.__get("sub_text") }, 0.2)
+	end)
+
+	__util.__press(__btn, __btn:FindFirstChildOfClass("UIScale"))
+
+	__util.__connect(__btn.MouseButton1Click, function(): ()
+		if __callback ~= nil then
+			__task_spawn(__callback)
+		end
+	end)
+
+	local __controller: __controller = {
+		Type = "Button",
+		type = "Button",
+		Value = __title_text,
+		value = __title_text,
+		Root = __root,
+		root = __root,
+	}
+
+	local function __set_title(__self: __controller, __new_title: string): ()
+		local __resolved: string = __tostring(__new_title or "")
+		__text.Text = __resolved
+		__self.Value = __resolved
+		__self.value = __resolved
+	end
+
+	local function __set_value(__self: __controller, __new_title: any): ()
+		__set_title(__self, __tostring(__new_title or ""))
+	end
+
+	local function __get_value(__self: __controller): string
+		return __text.Text
+	end
+
+	__controller.SetTitle = __set_title
+	__controller.set_title = __set_title
+	__controller.Set = __set_value
+	__controller.set = __set_value
+	__controller.Get = __get_value
+	__controller.get = __get_value
+
+	if __type(__flag) == "string" and __flag ~= "" then
+		__zenthra.Options[__flag :: string] = __controller
+	end
+
+	return __controller
+end
+
+__core.components.__button = __button
+__core.components.button = __button
+
+return __button
+end
+
+__modules["components/colorpicker"] = function(): any
+local __state: __state_bundle = __require("core/state")
+__require("core/util")
+__require("core/theme")
+__require("core/config")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local __ctor = __rt.ctor
+local __u2 = __ctor.u2
+local __u2_off = __ctor.u2_off
+local __u2_scl = __ctor.u2_scl
+local __u = __ctor.u
+local __v2 = __ctor.v2
+local __c3 = __ctor.c3
+local __c3_rgb = __ctor.c3_rgb
+local __c3_hsv = __ctor.c3_hsv
+local __color_seq = __ctor.color_sequence
+local __color_kp = __ctor.color_sequence_keypoint
+local __num_seq = __ctor.number_sequence
+
+local __stdlib = __rt.stdlib
+local __math_clamp = __stdlib.math.clamp
+local __math_floor = __stdlib.math.floor
+local __math_max = __stdlib.math.max
+local __string_format = __stdlib.string.format
+local __string_gsub = __stdlib.string.gsub
+local __string_sub = __stdlib.string.sub
+local __table_remove = __stdlib.table.remove
+local __task_spawn = __stdlib.task.spawn
+local __type = __stdlib.type
+local __typeof = __stdlib.typeof
+local __tonumber = __stdlib.tonumber
+local __pcall = __stdlib.pcall
+
+local __enum = __stdlib.enum
+local __enum_auto_y = __enum.AutomaticSize.Y
+local __enum_align_center = __enum.TextXAlignment.Center
+local __enum_input_mb1 = __enum.UserInputType.MouseButton1
+local __enum_input_move = __enum.UserInputType.MouseMovement
+local __enum_input_touch = __enum.UserInputType.Touch
+
+local __panel_height: number = 167
+
+local function __pill_corner(): UICorner
+	return __core.util.__create("UICorner", {
+		CornerRadius = __u(1, 0),
+	})
+end
+
+local function __format_hex(__color: Color3): string
+	return __string_format(
+		"#%02X%02X%02X",
+		__math_floor(__color.R * 255 + 0.5),
+		__math_floor(__color.G * 255 + 0.5),
+		__math_floor(__color.B * 255 + 0.5)
+	)
+end
+
+local function __colorpicker(__parent: Instance, __config: __colorpicker_config?, __order: number?): __controller
+	local __util = __core.util
+	local __theme = __core.theme
+	local __cfg_mod = __core.config
+	local __cfg: { [string]: any } = (__config :: any) or {}
+
+	local __title_text: string = __util.__pick(__cfg, "Title", "title", "Name", "name") or "Color"
+	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
+	local __default_raw: any = __util.__pick(__cfg, "Default", "default", "Color", "color")
+	local __rainbow_default: boolean = __util.__pick(__cfg, "Rainbow", "rainbow") == true
+	local __rainbow_speed: number = __util.__pick(__cfg, "RainbowSpeed", "rainbow_speed") or 0.15
+	local __callback: ((color: Color3) -> ())? = __util.__pick(__cfg, "Callback", "callback")
+	local __on_resize: (() -> ())? = __util.__pick(__cfg, "OnResize", "on_resize")
+
+	local __has_flag: boolean = __type(__flag) == "string" and __flag ~= ""
+	local __value: Color3 = if __typeof(__default_raw) == "Color3"
+		then (__default_raw :: Color3)
+		else __c3_rgb(255, 255, 255)
+	if __has_flag and __typeof(__core.state.saved[__flag :: string]) == "Color3" then
+		__value = __core.state.saved[__flag :: string] :: Color3
+	end
+
+	local __hue: number, __saturation: number, __brightness: number = __value:ToHSV()
+
+	local __root: Frame = __util.__create("Frame", {
+		Name = "Option",
+		Size = __u2(1, 0, 0, 0),
+		AutomaticSize = __enum_auto_y,
+		BackgroundTransparency = 1,
+		LayoutOrder = __order or 0,
+		Parent = __parent,
+	}, {
+		__util.__list(6),
+	})
+
+	local __head: TextButton = __util.__create("TextButton", {
+		Text = "",
+		AutoButtonColor = false,
+		Size = __u2(1, 0, 0, __core.layout.row),
+		BackgroundTransparency = 1,
+		Parent = __root,
+	})
+
+	local __title: TextLabel = __util.__label({
+		Text = __title_text,
+		TextSize = 12,
+		ColorKey = "sub_text",
+		Size = __u2(1, -50, 1, 0),
+		Parent = __head,
+	})
+
+	local __swatch: Frame = __util.__create("Frame", {
+		AnchorPoint = __v2(1, 0.5),
+		Position = __u2(1, 0, 0.5, 0),
+		Size = __u2_off(34, 18),
+		BackgroundColor3 = __value,
+		BorderSizePixel = 0,
+		Parent = __head,
+	}, {
+		__util.__corner(6),
+		__util.__stroke("border", 1, 0.15),
+	})
+
+	local __drawer: Frame = __util.__create("Frame", {
+		Size = __u2(1, 0, 0, 0),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		Parent = __root,
+	})
+
+	local __panel: Frame = __util.__create("Frame", {
+		Size = __u2(1, 0, 0, __panel_height),
+		BackgroundTransparency = 0.35,
+		BorderSizePixel = 0,
+		Parent = __drawer,
+	}, {
+		__util.__corner(8),
+		__util.__stroke("border", 1, 0.25),
+		__util.__padding(8, 8, 8, 8),
+		__util.__list(7),
+	})
+	__util.__bind_theme(__panel, "BackgroundColor3", "surface_alt")
+
+	local __field: Frame = __util.__create("Frame", {
+		Size = __u2(1, 0, 0, 78),
+		BackgroundColor3 = __c3_hsv(__hue, 1, 1),
+		BorderSizePixel = 0,
+		Parent = __panel,
+	}, {
+		__util.__corner(6),
+		__util.__create("Frame", {
+			Size = __u2_scl(1, 1),
+			BackgroundColor3 = __c3(1, 1, 1),
+			BorderSizePixel = 0,
+		}, {
+			__util.__corner(6),
+			__util.__create("UIGradient", {
+				Color = __color_seq.new(__c3(1, 1, 1)),
+				Transparency = __num_seq.new(0, 1),
+			}),
+		}),
+		__util.__create("Frame", {
+			Size = __u2_scl(1, 1),
+			BackgroundColor3 = __c3(0, 0, 0),
+			BorderSizePixel = 0,
+			ZIndex = 2,
+		}, {
+			__util.__corner(6),
+			__util.__create("UIGradient", {
+				Rotation = 90,
+				Transparency = __num_seq.new(1, 0),
+			}),
+		}),
+	})
+
+	local __cursor: Frame = __util.__create("Frame", {
+		AnchorPoint = __v2(0.5, 0.5),
+		Size = __u2_off(9, 9),
+		BackgroundTransparency = 1,
+		ZIndex = 4,
+		Parent = __field,
+	}, {
+		__pill_corner(),
+		__util.__create("UIStroke", {
+			Color = __c3(1, 1, 1),
+			Thickness = 2,
+		}),
+	})
+
+	local __hue_bar: Frame = __util.__create("Frame", {
+		Size = __u2(1, 0, 0, 10),
+		BorderSizePixel = 0,
+		Parent = __panel,
+	}, {
+		__pill_corner(),
+		__util.__create("UIGradient", {
+			Color = __color_seq.new({
+				__color_kp.new(0.00, __c3_rgb(255, 0, 0)),
+				__color_kp.new(0.17, __c3_rgb(255, 255, 0)),
+				__color_kp.new(0.33, __c3_rgb(0, 255, 0)),
+				__color_kp.new(0.50, __c3_rgb(0, 255, 255)),
+				__color_kp.new(0.67, __c3_rgb(0, 0, 255)),
+				__color_kp.new(0.83, __c3_rgb(255, 0, 255)),
+				__color_kp.new(1.00, __c3_rgb(255, 0, 0)),
+			}),
+		}),
+	})
+
+	local __hue_knob: Frame = __util.__create("Frame", {
+		AnchorPoint = __v2(0.5, 0.5),
+		Position = __u2(__hue, 0, 0.5, 0),
+		Size = __u2_off(6, 14),
+		BackgroundColor3 = __c3(1, 1, 1),
+		BorderSizePixel = 0,
+		ZIndex = 2,
+		Parent = __hue_bar,
+	}, {
+		__util.__corner(3),
+	})
+
+	local __hex_box: TextBox = __util.__create("TextBox", {
+		Text = "#FFFFFF",
+		ClearTextOnFocus = false,
+		BackgroundTransparency = 0.5,
+		FontFace = __util.__font(__core.layout.weight.Medium),
+		TextSize = 11,
+		TextXAlignment = __enum_align_center,
+		Size = __u2(1, 0, 0, 22),
+		BorderSizePixel = 0,
+		Parent = __panel,
+	}, {
+		__util.__corner(6),
+		__util.__stroke("border_soft", 1, 0.3),
+	})
+	__util.__bind_theme(__hex_box, "BackgroundColor3", "surface")
+	__util.__bind_theme(__hex_box, "TextColor3", "sub_text")
+
+	local __rainbow_row: TextButton = __util.__create("TextButton", {
+		Text = "",
+		AutoButtonColor = false,
+		Size = __u2(1, 0, 0, 20),
+		BackgroundTransparency = 1,
+		Parent = __panel,
+	})
+
+	local __rainbow_label: TextLabel = __util.__label({
+		Text = "Rainbow",
+		TextSize = 11,
+		ColorKey = "sub_text",
+		Size = __u2(1, -34, 1, 0),
+		Parent = __rainbow_row,
+	})
+
+	local __open: boolean = false
+	local __rainbow: boolean = false
+	local __rainbow_conn: RBXScriptConnection? = nil
+	local __rainbow_acc: number = 0
+
+	local __rainbow_switch: Frame = __util.__create("Frame", {
+		AnchorPoint = __v2(1, 0.5),
+		Position = __u2(1, 0, 0.5, 0),
+		Size = __u2_off(28, 15),
+		BackgroundTransparency = 0.5,
+		BorderSizePixel = 0,
+		Parent = __rainbow_row,
+	}, {
+		__pill_corner(),
+		__util.__stroke("border", 1, 0.2),
+	})
+	if __theme.__bind_dynamic ~= nil then
+		__theme.__bind_dynamic(__rainbow_switch, "BackgroundColor3", function(): Color3
+			return if __rainbow then __theme.__get("accent") else __theme.__get("surface")
+		end)
+	else
+		__util.__bind_theme(__rainbow_switch, "BackgroundColor3", "surface")
+	end
+
+	local __rainbow_knob: Frame = __util.__create("Frame", {
+		AnchorPoint = __v2(0, 0.5),
+		Position = __u2(0, 3, 0.5, 0),
+		Size = __u2_off(9, 9),
+		BorderSizePixel = 0,
+		Parent = __rainbow_switch,
+	}, {
+		__pill_corner(),
+	})
+	if __theme.__bind_dynamic ~= nil then
+		__theme.__bind_dynamic(__rainbow_knob, "BackgroundColor3", function(): Color3
+			return if __rainbow then __theme.__get("background") else __theme.__get("muted")
+		end)
+	else
+		__util.__bind_theme(__rainbow_knob, "BackgroundColor3", "muted")
+	end
+
+	local __controller: __controller = {
+		Type = "Colorpicker",
+		type = "Colorpicker",
+		Value = __value,
+		value = __value,
+		Root = __root,
+		root = __root,
+	}
+	local __ctrl_any: any = __controller
+	__ctrl_any.Rainbow = false
+	__ctrl_any.rainbow = false
+
+	local function __refresh(__skip_callback: boolean?, __skip_save: boolean?): ()
+		local __color: Color3 = __c3_hsv(__hue, __saturation, __brightness)
+		__controller.Value = __color
+		__controller.value = __color
+		__swatch.BackgroundColor3 = __color
+		__field.BackgroundColor3 = __c3_hsv(__hue, 1, 1)
+		__cursor.Position = __u2_scl(__saturation, 1 - __brightness)
+		__hue_knob.Position = __u2(__hue, 0, 0.5, 0)
+		__hex_box.Text = __format_hex(__color)
+
+		if __has_flag then
+			__zenthra.Flags[__flag :: string] = __color
+			if not __skip_save then
+				__cfg_mod.__queue()
+			end
+		end
+		if not __skip_callback and __callback ~= nil then
+			__task_spawn(__callback, __color)
+		end
+	end
+
+	local function __set_rainbow(__self: __controller, __next_state: boolean): ()
+		local __on: boolean = __next_state == true
+		if __on == __rainbow then
+			return
+		end
+		__rainbow = __on
+		local __self_any: any = __self
+		__self_any.Rainbow = __on
+		__self_any.rainbow = __on
+
+		if __has_flag then
+			__cfg_mod.__set_flag((__flag :: string) .. "__rainbow", __on)
+		end
+
+		__util.__tween(__rainbow_switch, {
+			BackgroundColor3 = if __on then __theme.__get("accent") else __theme.__get("surface"),
+			BackgroundTransparency = if __on then 0.06 else 0.5,
+		}, 0.24)
+		__util.__tween(__rainbow_knob, {
+			Position = if __on then __u2(1, -12, 0.5, 0) else __u2(0, 3, 0.5, 0),
+			BackgroundColor3 = if __on then __theme.__get("background") else __theme.__get("muted"),
+		}, 0.3)
+		__util.__tween(__rainbow_label, {
+			TextColor3 = if __on then __theme.__get("text") else __theme.__get("sub_text"),
+		}, 0.24)
+
+		if __rainbow_conn ~= nil then
+			local __dead_conn: RBXScriptConnection = __rainbow_conn
+			__rainbow_conn = nil
+			__pcall(__dead_conn.Disconnect, __dead_conn)
+			local __conns = __core.state.connections
+			for __idx = #__conns, 1, -1 do
+				if __conns[__idx] == __dead_conn then
+					__table_remove(__conns, __idx)
+					break
+				end
+			end
+		end
+
+		if __on then
+			__saturation = 1
+			__brightness = 1
+			__rainbow_acc = 0
+			__rainbow_conn = __util.__connect(__core.services.run.RenderStepped, function(__delta: number): ()
+				__rainbow_acc = __rainbow_acc + __delta
+				if __rainbow_acc < 0.066 then
+					return
+				end
+				local __step: number = __rainbow_acc
+				__rainbow_acc = 0
+				__hue = (__hue + __step * __rainbow_speed) % 1
+				local __color: Color3 = __c3_hsv(__hue, __saturation, __brightness)
+				__controller.Value = __color
+				__controller.value = __color
+				__swatch.BackgroundColor3 = __color
+				__field.BackgroundColor3 = __c3_hsv(__hue, 1, 1)
+				__cursor.Position = __u2_scl(__saturation, 1 - __brightness)
+				__hue_knob.Position = __u2(__hue, 0, 0.5, 0)
+				__hex_box.Text = __format_hex(__color)
+				if __has_flag then
+					__zenthra.Flags[__flag :: string] = __color
+				end
+				if __callback ~= nil then
+					__pcall(__callback, __color)
+				end
+			end)
+		else
+			__cfg_mod.__queue()
+		end
+	end
+
+	local function __set_value(__self: __controller, __color: any, __skip_callback: boolean?): ()
+		if __typeof(__color) ~= "Color3" then
+			return
+		end
+		__set_rainbow(__self, false)
+		__hue, __saturation, __brightness = (__color :: Color3):ToHSV()
+		__refresh(__skip_callback)
+	end
+
+	local function __get_value(__self: __controller): Color3
+		return __self.Value :: Color3
+	end
+
+	__controller.Set = __set_value
+	__controller.set = __set_value
+	__controller.Get = __get_value
+	__controller.get = __get_value
+	__controller.SetRainbow = __set_rainbow
+	__controller.set_rainbow = __set_rainbow
+
+	__util.__connect(__rainbow_row.MouseButton1Click, function(): ()
+		__set_rainbow(__controller, not __rainbow)
+	end)
+
+	local function __set_open(__next_open: boolean): ()
+		__open = __next_open == true
+		__util.__tween(__drawer, { Size = __u2(1, 0, 0, if __open then __panel_height else 0) }, 0.3)
+		if __on_resize ~= nil then
+			__pcall(__on_resize)
+		end
+	end
+
+	__util.__connect(__head.MouseButton1Click, function(): ()
+		__set_open(not __open)
+	end)
+
+	__util.__hover(__head, function(): ()
+		__util.__tween(__title, { TextColor3 = __theme.__get("text") }, 0.16)
+	end, function(): ()
+		__util.__tween(__title, { TextColor3 = __theme.__get("sub_text") }, 0.2)
+	end)
+
+	local function __bind_drag(__surface: GuiObject, __on_move: (position: Vector3) -> ()): ()
+		local __active: boolean = false
+		__util.__connect(__surface.InputBegan, function(__input: InputObject): ()
+			local __kind = __input.UserInputType
+			if __kind ~= __enum_input_mb1 and __kind ~= __enum_input_touch then
+				return
+			end
+			__active = true
+			__core.window.block_drag = true
+			__on_move(__input.Position)
+		end)
+		__util.__connect(__core.services.user_input.InputChanged, function(__input: InputObject): ()
+			if not __active then
+				return
+			end
+			local __kind = __input.UserInputType
+			if __kind == __enum_input_move or __kind == __enum_input_touch then
+				__on_move(__input.Position)
+			end
+		end)
+		__util.__connect(__core.services.user_input.InputEnded, function(__input: InputObject): ()
+			if not __active then
+				return
+			end
+			local __kind = __input.UserInputType
+			if __kind ~= __enum_input_mb1 and __kind ~= __enum_input_touch then
+				return
+			end
+			__active = false
+			__core.window.block_drag = false
+			__cfg_mod.__queue()
+		end)
+	end
+
+	__bind_drag(__field, function(__pos: Vector3): ()
+		__set_rainbow(__controller, false)
+		local __size: Vector2 = __field.AbsoluteSize
+		local __origin: Vector2 = __field.AbsolutePosition
+		__saturation = __math_clamp((__pos.X - __origin.X) / __math_max(__size.X, 1), 0, 1)
+		__brightness = 1 - __math_clamp((__pos.Y - __origin.Y) / __math_max(__size.Y, 1), 0, 1)
+		__refresh()
+	end)
+
+	__bind_drag(__hue_bar, function(__pos: Vector3): ()
+		__set_rainbow(__controller, false)
+		local __width: number = __math_max(__hue_bar.AbsoluteSize.X, 1)
+		__hue = __math_clamp((__pos.X - __hue_bar.AbsolutePosition.X) / __width, 0, 1)
+		__refresh()
+	end)
+
+	__util.__connect(__hex_box.FocusLost, function(): ()
+		local __trimmed: string = __string_gsub(__string_gsub(__hex_box.Text, "^%s+", ""), "%s+$", "")
+		local __hex: string = __string_gsub(__trimmed, "#", "")
+		if #__hex == 6 and __tonumber(__hex, 16) ~= nil then
+			local __r: number = __tonumber(__string_sub(__hex, 1, 2), 16) or 255
+			local __g: number = __tonumber(__string_sub(__hex, 3, 4), 16) or 255
+			local __b: number = __tonumber(__string_sub(__hex, 5, 6), 16) or 255
+			__set_value(__controller, __c3_rgb(__r, __g, __b))
+		else
+			__refresh(true)
+		end
+	end)
+
+	if __has_flag then
+		__zenthra.Options[__flag :: string] = __controller
+	end
+
+	__refresh(true)
+	local __initial_rainbow: boolean = __rainbow_default
+	if __has_flag then
+		local __saved_rb: any = __core.state.saved[(__flag :: string) .. "__rainbow"]
+		if __saved_rb ~= nil then
+			__initial_rainbow = (__saved_rb == true)
+		end
+	end
+	if __initial_rainbow then
+		__set_rainbow(__controller, true)
+	elseif __has_flag then
+		__zenthra.Flags[(__flag :: string) .. "__rainbow"] = false
+	end
+	if __callback ~= nil then
+		__task_spawn(__callback, __controller.Value :: Color3)
+	end
+
+	return __controller
+end
+
+__core.components.__colorpicker = __colorpicker
+__core.components.colorpicker = __colorpicker
+
+return __colorpicker
+end
+
+__modules["components/display"] = function(): any
+local __state: __state_bundle = __require("core/state")
+__require("core/util")
+__require("components/option_root")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local __ctor = __rt.ctor
+local __u2 = __ctor.u2
+local __v2 = __ctor.v2
+
+local __stdlib = __rt.stdlib
+local __type = __stdlib.type
+local __tostring = __stdlib.tostring
+local __pcall = __stdlib.pcall
+local __enum_auto_y = __stdlib.enum.AutomaticSize.Y
+
+local function __paragraph(__parent: Instance, __config: __paragraph_config?, __order: number?): __controller
+	local __util = __core.util
+	local __cfg: { [string]: any } = (__config :: any) or {}
+
+	local __title_text: string? = __util.__pick(__cfg, "Title", "title", "Name", "name")
+	local __body_raw: any = __util.__pick(__cfg, "Text", "text", "Content", "content", "Description", "description")
+	local __body_text: string = if __body_raw ~= nil then __tostring(__body_raw) else ""
+	local __rich_text: boolean = __util.__pick(__cfg, "RichText", "rich_text") == true
+	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
+	local __on_resize: (() -> ())? = __util.__pick(__cfg, "OnResize", "on_resize")
+
+	local __root: Frame = __util.__create("Frame", {
+		Name = "Option",
+		Size = __u2(1, 0, 0, 0),
+		AutomaticSize = __enum_auto_y,
+		BackgroundTransparency = 1,
+		LayoutOrder = __order or 0,
+		Parent = __parent,
+	}, {
+		__util.__list(3),
+	})
+
+	local __title_label: TextLabel? = nil
+	if __title_text ~= nil and __title_text ~= "" then
+		__title_label = __util.__label({
+			Text = __title_text,
+			TextSize = 12,
+			Weight = __core.layout.weight.SemiBold,
+			Size = __u2(1, 0, 0, 14),
+			Parent = __root,
+		})
+	end
+
+	local __body_label: TextLabel = __util.__label({
+		Text = __body_text,
+		TextSize = 11.5,
+		ColorKey = "sub_text",
+		TextWrapped = true,
+		RichText = __rich_text,
+		AutomaticSize = __enum_auto_y,
+		Size = __u2(1, 0, 0, 0),
+		Parent = __root,
+	})
+
+	local __controller: __controller = {
+		Type = "Paragraph",
+		type = "Paragraph",
+		Value = __body_text,
+		value = __body_text,
+		Root = __root,
+		root = __root,
+	}
+
+	local function __set_text(__self: __controller, __text: any): ()
+		local __next_text: string = __tostring(__text or "")
+		__body_label.Text = __next_text
+		__self.Value = __next_text
+		__self.value = __next_text
+		if __on_resize ~= nil then
+			__pcall(__on_resize)
+		end
+	end
+
+	local function __get_text(__self: __controller): string
+		return __body_label.Text
+	end
+
+	local function __set_title(__self: __controller, __text: string): ()
+		if __title_label ~= nil then
+			__title_label.Text = __tostring(__text or "")
+		end
+	end
+
+	__controller.Set = __set_text
+	__controller.set = __set_text
+	__controller.Get = __get_text
+	__controller.get = __get_text
+	__controller.SetTitle = __set_title
+	__controller.set_title = __set_title
+
+	if __type(__flag) == "string" and __flag ~= "" then
+		__zenthra.Options[__flag :: string] = __controller
+	end
+
+	return __controller
+end
+
+local function __divider(__parent: Instance, __config: __divider_config?, __order: number?): __controller
+	local __util = __core.util
+	local __cfg: { [string]: any } = (__config :: any) or {}
+	local __height: number = __util.__pick(__cfg, "Height", "height") or 9
+
+	local __root: Frame = __core.components.__option_root(__parent, __height, __order)
+	local __line: Frame = __util.__create("Frame", {
+		AnchorPoint = __v2(0, 0.5),
+		Position = __u2(0, 0, 0.5, 0),
+		Size = __u2(1, 0, 0, 1),
+		BackgroundTransparency = 0.4,
+		BorderSizePixel = 0,
+		Parent = __root,
+	})
+	__util.__bind_theme(__line, "BackgroundColor3", "border")
+
+	local __controller: __controller = {
+		Type = "Divider",
+		type = "Divider",
+		Root = __root,
+		root = __root,
+	}
+
+	return __controller
+end
+
+__core.components.__paragraph = __paragraph
+__core.components.paragraph = __paragraph
+__core.components.__divider = __divider
+__core.components.divider = __divider
+
+return {
+	__paragraph = __paragraph,
+	__divider = __divider,
+}
+end
+
+__modules["layout/module_card"] = function(): any
+local __state: __state_bundle = __require("core/state")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+local __layout: __layout_metrics = __core.layout
+
+local __ctor = __rt.ctor
+local __stdlib = __rt.stdlib
+local __v2 = __ctor.v2
+local __u2 = __ctor.u2
+local __u2_off = __ctor.u2_off
+local __u2_scl = __ctor.u2_scl
+local __u = __ctor.u
+local __enum = __stdlib.enum
+local __ipairs = __stdlib.ipairs
+local __math_clamp = __stdlib.math.clamp
+local __math_max = __stdlib.math.max
+local __setmetatable = __stdlib.setmetatable
+local __string_gsub = __stdlib.string.gsub
+local __string_lower = __stdlib.string.lower
+local __table_insert = __stdlib.table.insert
+local __table_isfrozen = __stdlib.table.isfrozen
+local __task_spawn = __stdlib.task.spawn
+local __tonumber = __stdlib.tonumber
+local __tostring = __stdlib.tostring
+local __type = __stdlib.type
+local __typeof = __stdlib.typeof
+
+local __module_base_transparency: number = 0.15
+
+local function __theme_get(key: string): Color3
+	local __theme: any = __core.theme
+	if __theme.__get ~= nil then
+		return __theme.__get(key)
+	end
+	return __theme.palette[key]
+end
+
+local function __bind_theme(inst: Instance, prop: string, key: string): ()
+	local __util: any = __core.util
+	if __util.__bind_theme ~= nil then
+		__util.__bind_theme(inst, prop, key)
+		return
+	end
+	local __theme: any = __core.theme
+	if __theme.__bind ~= nil then
+		__theme.__bind(inst, prop, key)
+	elseif __theme.bind ~= nil then
+		__theme.bind(inst, prop, key)
+	end
+end
+
+local function __bind_theme_dynamic(
+	inst: Instance,
+	prop: string,
+	resolve: () -> Color3,
+	fallback_key: string
+): ()
+	local __theme: any = __core.theme
+	local __dyn: any = __theme.__bind_dynamic or __theme.bind_dynamic
+	if __dyn == nil then
+		local __util: any = __core.util
+		__dyn = __util.__bind_theme_dynamic or __util.bind_theme_dynamic
+	end
+	if __type(__dyn) == "function" then
+		__dyn(inst, prop, resolve)
+		return
+	end
+	__bind_theme(inst, prop, fallback_key)
+end
+
+local function __pick_field(cfg: { [string]: any }?, ...: string): any
+	local __util: any = __core.util
+	if __util.__pick ~= nil then
+		return __util.__pick(cfg, ...)
+	end
+	if __type(cfg) ~= "table" then
+		return nil
+	end
+	local __keys: { string } = { ... }
+	for _, __k in __ipairs(__keys) do
+		local __v: any = (cfg :: { [string]: any })[__k]
+		if __v ~= nil then
+			return __v
+		end
+	end
+	return nil
+end
+
+local function __ensure_cap(): ()
+	local __env: any = __core.env
+	local __fn: any = __env.__ensure_plugin_cap or __env.ensure_plugin_cap
+	if __type(__fn) == "function" then
+		__fn(false)
+	end
+end
+
+local function __set_flag(flag: string?, value: any): ()
+	local __cfg_mod: any = __core.config
+	local __fn: any = __cfg_mod.__set_flag or __cfg_mod.set_flag
+	if __type(__fn) == "function" then
+		__fn(flag, value)
+	end
+end
+
+local function __pill_corner(): UICorner
+	local __util: any = __core.util
+	return __util.__create("UICorner", {
+		CornerRadius = __u(1, 0),
+	}) :: UICorner
+end
+
+local function __make_component_method(primary_key: string, fallback_key: string): (self: __module_api, config: any?) -> __controller
+	return function(self: __module_api, config: any?): __controller
+		__ensure_cap()
+		local __cfg: { [string]: any } = if __type(config) == "table" then (config :: { [string]: any }) else {}
+		if __cfg.Title == nil then
+			local __compat_title: any = __pick_field(__cfg, "title", "Name", "name")
+			if __compat_title ~= nil and (__table_isfrozen == nil or not __table_isfrozen(__cfg)) then
+				__cfg.Title = __compat_title
+			end
+		end
+
+		local __self_any: any = self
+		local __next_order: number = (__self_any.Order or 0) + 1
+		__self_any.Order = __next_order
+		__self_any.order = __next_order
+
+		local __components: any = __core.components
+		local __builder: any = __components[primary_key] or __components[fallback_key]
+		local __control: __controller = __builder(__self_any.Content, __cfg, __next_order)
+
+		local __ctrl_flag: any = __pick_field(__cfg, "Flag", "flag")
+		if __type(__ctrl_flag) == "string" and __ctrl_flag ~= "" then
+			__zenthra.Options[__ctrl_flag] = __control
+		end
+
+		local __options_list: { __controller } = __self_any.Options
+		if __type(__options_list) == "table" then
+			__table_insert(__options_list, __control)
+		end
+
+		local __ctrl_title: any = __pick_field(__cfg, "Title", "title", "Name", "name")
+		local __title_str: string = if __ctrl_title ~= nil then __tostring(__ctrl_title) else ""
+		local __next_kw: string = (__self_any.Keyword or "") .. " " .. __string_lower(__title_str)
+		__self_any.Keyword = __next_kw
+		__self_any.keyword = __next_kw
+
+		if not __self_any.Expanded then
+			__self_any:SetExpanded(true, false)
+		end
+		return __control
+	end
+end
+
+local __module_proto: { [string]: any } = {}
+__module_proto.__index = __module_proto
+
+local __component_bindings: { { string } } = {
+	{ "Toggle", "toggle", "__toggle" },
+	{ "Slider", "slider", "__slider" },
+	{ "Dropdown", "dropdown", "__dropdown" },
+	{ "Keybind", "keybind", "__keybind" },
+	{ "Input", "input", "__input" },
+	{ "Button", "button", "__button" },
+	{ "Colorpicker", "colorpicker", "__colorpicker" },
+	{ "Paragraph", "paragraph", "__paragraph" },
+	{ "Divider", "divider", "__divider" },
+}
+
+for _, __spec in __ipairs(__component_bindings) do
+	local __pascal: string = __spec[1]
+	local __snake: string = __spec[2]
+	local __comp_key: string = __spec[3]
+	local __method = __make_component_method(__comp_key, __snake)
+	__module_proto[__pascal] = __method
+	__module_proto[__snake] = __method
+end
+
+local function __label_method(self: __module_api, text: any): __controller
+	local __text_val: any = if __type(text) == "table"
+		then __pick_field(text :: { [string]: any }, "Text", "text", "Content", "content")
+		else text
+	local __rich: any = if __type(text) == "table"
+		then __pick_field(text :: { [string]: any }, "RichText", "rich_text")
+		else nil
+	return self:Paragraph({
+		Text = if __text_val ~= nil then __tostring(__text_val) else "",
+		RichText = __rich == true,
+	})
+end
+
+__module_proto.Label = __label_method
+__module_proto.label = __label_method
+
+local function __resolve_column(tab: any, cfg: { [string]: any }): (string, Frame)
+	local __left_col: Frame = tab.Left or tab.left
+	local __right_col: Frame = tab.Right or tab.right
+	local __col_opt: any = __pick_field(cfg, "Column", "column")
+
+	if __typeof(__col_opt) == "Instance" then
+		local __inst_col: Frame = __col_opt :: Frame
+		local __side_label: string = if __inst_col == __right_col then "right" else "left"
+		return __side_label, __inst_col
+	end
+
+	local __side_raw: any = nil
+	if __type(__col_opt) == "number" then
+		__side_raw = if __col_opt == 2 then "right" else "left"
+	elseif __type(__col_opt) == "string" then
+		__side_raw = __col_opt
+	else
+		__side_raw = __pick_field(cfg, "Side", "side") or "Left"
+	end
+
+	local __side: string = __string_lower(__tostring(__side_raw))
+	if __side == "right" then
+		return "right", __right_col
+	elseif __side == "auto" then
+		local __page_mod: any = __core.page
+		local __picker: any = __page_mod.__next_column or __page_mod.next_column
+		if __type(__picker) == "function" then
+			local __picked: Frame = __picker(__left_col, __right_col)
+			return if __picked == __right_col then "right" else "left", __picked
+		end
+	end
+	return "left", __left_col
+end
+
+local function __create_module(tab: __tab_api, config: __module_config?): __module_api
+	local __util: any = __core.util
+	local __binds: any = __core.binds
+	local __cfg: { [string]: any } = (config or {}) :: { [string]: any }
+	local __tab_any: any = tab
+	local __win: any = __tab_any.Window or __tab_any.window
+
+	local __self: any = __setmetatable({}, __module_proto)
+
+	local __title_raw: any = __pick_field(__cfg, "Title", "title", "Name", "name")
+	local __title_str: string = if __title_raw ~= nil then __tostring(__title_raw) else "Module"
+	local __desc_raw: any = __pick_field(__cfg, "Description", "description")
+	local __desc_str: string = if __desc_raw ~= nil then __tostring(__desc_raw) else ""
+	local __has_description: boolean = __desc_str ~= ""
+
+	local __flag_raw: any = __pick_field(__cfg, "Flag", "flag")
+	local __flag: string? = if __type(__flag_raw) == "string" and __flag_raw ~= "" then (__flag_raw :: string) else nil
+
+	local __toggleable_opt: any = __pick_field(__cfg, "Toggleable", "toggleable")
+	local __toggleable: boolean = (__toggleable_opt ~= false) and (__flag ~= nil)
+
+	local __always_open_opt: any = __pick_field(__cfg, "AlwaysOpen", "always_open")
+	local __always_open: boolean = (__always_open_opt == true) or (not __toggleable)
+
+	local __expanded_opt: any = __pick_field(__cfg, "Expanded", "expanded")
+	local __initial_expanded: boolean = __always_open or (__expanded_opt == true)
+
+	local __keybind_opt: any = __pick_field(__cfg, "Keybind", "keybind")
+	local __key_opt: any = __pick_field(__cfg, "Key", "key")
+	if __key_opt == nil and (__typeof(__keybind_opt) == "EnumItem" or __type(__keybind_opt) == "string") then
+		__key_opt = __keybind_opt
+	end
+	local __has_control_row: boolean = __toggleable
+		and (__keybind_opt ~= false)
+		and (__flag ~= nil)
+		and (not __core.env.mobile)
+
+	local __bell_opt: any = __pick_field(__cfg, "Notify", "notify", "Bell", "bell")
+	local __has_bell: boolean = __toggleable and (__bell_opt == true) and (__flag ~= nil)
+
+	local __rich_text: boolean = __pick_field(__cfg, "RichText", "rich_text") == true
+	local __callback: ((state: boolean) -> ())? = __pick_field(__cfg, "Callback", "callback")
+
+	local __header_top: number = __layout.header_top
+	local __control_h: number = __layout.control_h
+	local __header_height: number = if __has_control_row then (__header_top + __control_h) else __header_top
+	local __control_y: number = if __has_control_row then (__header_top + __control_h / 2) else (__header_top / 2)
+
+	local __text_inset: number = 26
+	if __toggleable and not __has_control_row then
+		__text_inset = 34 + (__has_bell and 23 or 0) + 25
+	end
+
+	local __side: string, __column: Frame = __resolve_column(__tab_any, __cfg)
+	local __order_opt: any = __pick_field(__cfg, "Order", "order")
+	local __card_layout_order: number = if __type(__order_opt) == "number"
+		then (__order_opt :: number)
+		else #__column:GetChildren()
+
+	local __stripped_title: string = __string_gsub(__title_str, "<[^>]+>", "")
+	local __keyword: string = __string_lower(__stripped_title .. " " .. __desc_str)
+	local __options_list: { __controller } = {}
+
+	__self.Tab = tab
+	__self.tab = tab
+	__self.Config = __cfg
+	__self.config = __cfg
+	__self.Title = __title_str
+	__self.title = __title_str
+	__self.Flag = __flag
+	__self.flag = __flag
+	__self.Side = __side
+	__self.side = __side
+	__self.Column = __column
+	__self.column = __column
+	__self.Toggleable = __toggleable
+	__self.toggleable = __toggleable
+	__self.AlwaysOpen = __always_open
+	__self.always_open = __always_open
+	__self.Enabled = false
+	__self.enabled = false
+	__self.Expanded = __initial_expanded
+	__self.expanded = __initial_expanded
+	__self.Order = 0
+	__self.order = 0
+	__self.LayoutOrder = __card_layout_order
+	__self.layout_order = __card_layout_order
+	__self.Keyword = __keyword
+	__self.keyword = __keyword
+	__self.Options = __options_list
+	__self.options = __options_list
+
+	local __mod_trans_raw: any = (__zenthra.Flags and __zenthra.Flags.gui_module_transparency)
+		or (__win and (__win.ModuleTransparency or __win.module_transparency))
+		or 0
+	local __mod_trans: number = __math_clamp(__tonumber(__mod_trans_raw) or 0, 0, 1)
+	local __card_transparency: number = __module_base_transparency + (1 - __module_base_transparency) * __mod_trans
+
+	local __stroke: UIStroke = __util.__create("UIStroke", {
+		Thickness = 1,
+		Transparency = 0.3,
+		ApplyStrokeMode = __enum.ApplyStrokeMode.Border,
+	}) :: UIStroke
+
+	local __card: Frame = __util.__create("Frame", {
+		Name = "Module",
+		Size = __u2(1, 0, 0, 0),
+		AutomaticSize = __enum.AutomaticSize.Y,
+		BackgroundTransparency = __card_transparency,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		LayoutOrder = __card_layout_order,
+		Parent = __column,
+	}, {
+		__util.__corner(10),
+		__stroke,
+		__util.__list(0),
+	}) :: Frame
+	__bind_theme(__card, "BackgroundColor3", "surface")
+	__bind_theme_dynamic(__stroke, "Color", function(): Color3
+		return if __self.Enabled == true then __theme_get("accent") else __theme_get("border")
+	end, "border")
+
+	__self.Frame = __card
+	__self.frame = __card
+	__self.Card = __card
+	__self.card = __card
+	__self.Stroke = __stroke
+	__self.stroke = __stroke
+
+	local __header: TextButton = __util.__create("TextButton", {
+		Name = "Header",
+		Text = "",
+		AutoButtonColor = false,
+		Size = __u2(1, 0, 0, __header_height),
+		BackgroundTransparency = 1,
+		Parent = __card,
+	}) :: TextButton
+	__self.Header = __header
+	__self.header = __header
+
+	local __title_props: { [string]: any } = {
+		Text = __title_str,
+		TextSize = 13,
+		TextXAlignment = __enum.TextXAlignment.Left,
+		BackgroundTransparency = 1,
+		AutoLocalize = false,
+		RichText = __rich_text,
+		TextTruncate = __enum.TextTruncate.AtEnd,
+		Position = __u2(0, 13, 0, __has_description and 10 or 0),
+		Size = __u2(1, -__text_inset, 0, __has_description and 15 or __header_top),
+		Parent = __header,
+	}
+	if __util.__font ~= nil then
+		__title_props.FontFace = __util.__font(__layout.weight.SemiBold)
+	end
+	local __title_label: TextLabel = __util.__create("TextLabel", __title_props) :: TextLabel
+	__bind_theme_dynamic(__title_label, "TextColor3", function(): Color3
+		return if (__self.Enabled == true or not __toggleable) then __theme_get("text") else __theme_get("sub_text")
+	end, "text")
+
+	if __has_description then
+		__util.__label({
+			Text = __desc_str,
+			TextSize = 11,
+			ColorKey = "muted",
+			TextTruncate = __enum.TextTruncate.AtEnd,
+			Position = __u2(0, 13, 0, 26),
+			Size = __u2(1, -__text_inset, 0, 13),
+			Parent = __header,
+		})
+	end
+
+	local __body: Frame = __util.__create("Frame", {
+		Name = "Body",
+		Size = __u2(1, 0, 0, 0),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		LayoutOrder = 2,
+		Parent = __card,
+	}) :: Frame
+	__self.Body = __body
+	__self.body = __body
+
+	local __content: Frame = __util.__create("Frame", {
+		Size = __u2(1, 0, 0, 0),
+		AutomaticSize = __enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = __body,
+	}, {
+		__util.__padding(10, 13, 13, 13),
+		__util.__list(9),
+	}) :: Frame
+	__self.Content = __content
+	__self.content = __content
+
+	local __list_layout: UIListLayout = __content:FindFirstChildOfClass("UIListLayout") :: UIListLayout
+
+	local __divider: Frame = __util.__create("Frame", {
+		Size = __u2(1, -26, 0, 1),
+		Position = __u2(0, 13, 0, 0),
+		BackgroundTransparency = 0.5,
+		BorderSizePixel = 0,
+		Parent = __body,
+	}) :: Frame
+	__bind_theme(__divider, "BackgroundColor3", "border")
+
+	local function __content_height(): number
+		local __scale_inst: any = __win and (__win.Scale or __win.scale) or nil
+		local __scale: number = (__scale_inst ~= nil and __scale_inst.Scale) or 1
+		local __root_scale: any = __win and (__win.RootScale or __win.root_scale) or nil
+		if __root_scale ~= nil then
+			__scale = __scale * __root_scale.Scale
+		end
+		local __inv_scale: number = __math_max(__scale, 0.01)
+		local __raw_h: number = (__list_layout ~= nil and __list_layout.AbsoluteContentSize.Y or 0) / __inv_scale
+		if __raw_h <= 0 then
+			local __fallback_h: number = 0
+			local __child_count: number = 0
+			for _, __child in __ipairs(__content:GetChildren()) do
+				if __child:IsA("GuiObject") and (__child :: GuiObject).Visible then
+					__child_count += 1
+					local __gui_child: GuiObject = __child :: GuiObject
+					__fallback_h += __math_max(
+						__gui_child.Size.Y.Offset,
+						__gui_child.AbsoluteSize.Y / __inv_scale,
+						__layout.row
+					)
+				end
+			end
+			if __child_count > 0 then
+				__raw_h = __fallback_h + __math_max(0, __child_count - 1) * 9
+			end
+		end
+		return __raw_h + 23
+	end
+
+	local function __resize(self: __module_api, animate: boolean?): ()
+		local __s: any = self
+		if __s.AlwaysOpen == true or __s.always_open == true then
+			__s.Expanded = true
+			__s.expanded = true
+		end
+		if not __s.Expanded then
+			return
+		end
+		__body.Visible = true
+		local __height: number = __content_height()
+		if animate == false then
+			__body.Size = __u2(1, 0, 0, __height)
+		else
+			__util.__tween(__body, { Size = __u2(1, 0, 0, __height) }, 0.3)
+		end
+	end
+
+	__self.Resize = __resize
+	__self.resize = __resize
+
+	__util.__connect(__list_layout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
+		__resize(__self, true)
+	end)
+
+	local function __set_expanded_core(self: __module_api, state: boolean, animate: boolean?): ()
+		local __s: any = self
+		local __target_state: boolean = state == true
+		if __s.AlwaysOpen == true or __s.always_open == true then
+			__target_state = true
+		end
+		if #__content:GetChildren() <= 2 then
+			__target_state = false
+		end
+		__s.Expanded = __target_state
+		__s.expanded = __target_state
+
+		local __height: number = if __target_state then __content_height() else 0
+		if animate == false then
+			__body.Size = __u2(1, 0, 0, __height)
+		else
+			__util.__tween(__body, { Size = __u2(1, 0, 0, __height) }, 0.34)
+		end
+	end
+
+	local function __set_expanded(self: __module_api, state: boolean, animate: boolean?): ()
+		local __s: any = self
+		if __s.AlwaysOpen == true or __s.always_open == true then
+			__set_expanded_core(self, true, animate)
+			return
+		end
+		__set_expanded_core(self, state, animate)
+	end
+
+	__self.SetExpanded = __set_expanded
+	__self.set_expanded = __set_expanded
+
+	local __switch: Frame? = nil
+	local __knob: Frame? = nil
+	local __bell: any = nil
+
+	if __toggleable then
+		if __has_control_row then
+			local __header_divider: Frame = __util.__create("Frame", {
+				Position = __u2(0, 13, 0, __header_top),
+				Size = __u2(1, -26, 0, 1),
+				BackgroundTransparency = 0.6,
+				BorderSizePixel = 0,
+				Parent = __header,
+			}) :: Frame
+			__bind_theme(__header_divider, "BackgroundColor3", "border")
+		end
+
+		local __controls: Frame = __util.__create("Frame", {
+			AnchorPoint = __v2(1, 0.5),
+			Position = __u2(1, -13, 0, __control_y),
+			Size = __u2_off(0, 20),
+			AutomaticSize = __enum.AutomaticSize.X,
+			BackgroundTransparency = 1,
+			Parent = __header,
+		}, { __util.__flex_row(9) }) :: Frame
+
+		if __has_bell and __flag ~= nil then
+			local __attach_bell: any = __binds.__attach_bell or __binds.attach_bell
+			if __type(__attach_bell) == "function" then
+				__bell = __attach_bell({
+					Parent = __controls,
+					LayoutOrder = 1,
+					Flag = __flag,
+					Size = 14,
+				})
+			end
+		end
+
+		local __switch_inst: Frame = __util.__create("Frame", {
+			Size = __u2_off(34, 18),
+			BackgroundTransparency = 0.45,
+			BorderSizePixel = 0,
+			LayoutOrder = 2,
+			Parent = __controls,
+		}, {
+			__pill_corner(),
+			__util.__stroke("border", 1, 0.2),
+		}) :: Frame
+		__bind_theme_dynamic(__switch_inst, "BackgroundColor3", function(): Color3
+			return if __self.Enabled == true then __theme_get("accent") else __theme_get("surface_alt")
+		end, "surface_alt")
+		__switch = __switch_inst
+
+		local __knob_inst: Frame = __util.__create("Frame", {
+			AnchorPoint = __v2(0, 0.5),
+			Position = __u2(0, 3, 0.5, 0),
+			Size = __u2_off(12, 12),
+			BorderSizePixel = 0,
+			Parent = __switch_inst,
+		}, { __pill_corner() }) :: Frame
+		__bind_theme_dynamic(__knob_inst, "BackgroundColor3", function(): Color3
+			return if __self.Enabled == true then __theme_get("background") else __theme_get("muted")
+		end, "muted")
+		__knob = __knob_inst
+
+		local __switch_hit: TextButton = __util.__create("TextButton", {
+			Text = "",
+			AutoButtonColor = false,
+			BackgroundTransparency = 1,
+			AnchorPoint = __v2(0.5, 0.5),
+			Position = __u2_scl(0.5, 0.5),
+			Size = __u2(1, __core.env.mobile and 24 or 12, 1, __core.env.mobile and 18 or 8),
+			Parent = __switch_inst,
+		}) :: TextButton
+
+		__util.__connect(__switch_hit.MouseButton1Click, function()
+			__self:SetEnabled(not __self.Enabled)
+		end)
+	end
+
+	local function __set_enabled(
+		self: __module_api,
+		state: boolean,
+		skip_callback: boolean?,
+		instant: boolean?
+	): ()
+		local __next_state: boolean = state == true
+		local __s: any = self
+		__s.Enabled = __next_state
+		__s.enabled = __next_state
+		__set_flag(__flag, __next_state)
+
+		if __switch ~= nil and __knob ~= nil then
+			__util.__tween(__switch, {
+				BackgroundColor3 = __next_state and __theme_get("accent") or __theme_get("surface_alt"),
+				BackgroundTransparency = __next_state and 0.05 or 0.45,
+			}, 0.26)
+			__util.__tween(__knob, {
+				Position = __next_state and __u2(1, -15, 0.5, 0) or __u2(0, 3, 0.5, 0),
+				BackgroundColor3 = __next_state and __theme_get("background") or __theme_get("muted"),
+			}, 0.32)
+		end
+
+		if __stroke ~= nil then
+			__util.__tween(__stroke, {
+				Color = __next_state and __theme_get("accent") or __theme_get("border"),
+				Transparency = __next_state and 0.55 or 0.3,
+			}, 0.3)
+		end
+
+		__util.__tween(__title_label, {
+			TextColor3 = (__next_state or not __toggleable) and __theme_get("text") or __theme_get("sub_text"),
+		}, 0.26)
+
+		if __toggleable then
+			__set_expanded(self, true, not instant)
+		end
+
+		if not skip_callback then
+			if __callback ~= nil then
+				__task_spawn(__callback, __next_state)
+			end
+			if __bell ~= nil then
+				local __announce_fn: any = __bell.announce or __bell.Announce
+				if __type(__announce_fn) == "function" then
+					__announce_fn(__title_str, __next_state)
+				else
+					local __is_on_fn: any = __bell.is_enabled or __bell.IsEnabled or __bell.is_on or __bell.IsOn
+					if __type(__is_on_fn) == "function" and __is_on_fn() == true then
+						local __notify: any = __core.notify
+						local __push_fn: any = __notify.__push or __notify.push
+						if __type(__push_fn) == "function" then
+							__push_fn({
+								Title = __title_str,
+								Text = __next_state and "Enabled" or "Disabled",
+								Type = __next_state and "success" or "info",
+								Duration = 2.5,
+							})
+						end
+					end
+				end
+			end
+		end
+	end
+
+	local function __get_enabled(self: __module_api): boolean
+		return (self :: any).Enabled == true
+	end
+
+	__self.SetEnabled = __set_enabled
+	__self.set_enabled = __set_enabled
+	__self.Get = __get_enabled
+	__self.get = __get_enabled
+
+	if __has_control_row and __flag ~= nil then
+		if __key_opt ~= nil then
+			local __key_store: string = __flag .. "__key"
+			if __core.state.saved[__key_store] == nil then
+				local __to_kc: any = __util.__to_key_code or __util.to_key_code
+				local __resolved_key: any = if __type(__to_kc) == "function" then __to_kc(__key_opt) else __key_opt
+				if __resolved_key ~= nil then
+					__core.state.saved[__key_store] = __resolved_key
+				end
+			end
+		end
+
+		local __attach_kb: any = __binds.__attach_keybind or __binds.attach_keybind
+		if __type(__attach_kb) == "function" then
+			__attach_kb({
+				Parent = __header,
+				Host = __header,
+				AnchorPoint = __v2(0, 0.5),
+				Position = __u2(0, 13, 0, __control_y),
+				Flag = __flag,
+				Label = __title_str,
+				MaxWidth = 84,
+				OnPress = function()
+					__set_enabled(__self, not __self.Enabled)
+				end,
+			})
+		end
+	end
+
+	__util.__connect(__header.MouseButton1Click, function()
+		if not __toggleable then
+			return
+		end
+		__set_enabled(__self, not __self.Enabled)
+	end)
+
+	__util.__hover(__header, function()
+		if not __self.Enabled and __stroke ~= nil then
+			__util.__tween(__stroke, { Color = __theme_get("muted"), Transparency = 0.55 }, 0.18)
+		end
+		__util.__tween(__title_label, { TextColor3 = __theme_get("text") }, 0.18)
+	end, function()
+		if not __self.Enabled then
+			if __stroke ~= nil then
+				__util.__tween(__stroke, { Color = __theme_get("border"), Transparency = 0.3 }, 0.22)
+			end
+			if __toggleable then
+				__util.__tween(__title_label, { TextColor3 = __theme_get("sub_text") }, 0.22)
+			end
+		end
+	end)
+
+	local __initial_state: boolean = __pick_field(__cfg, "Default", "default") == true
+	if __flag ~= nil and __core.state.saved[__flag] ~= nil then
+		__initial_state = __core.state.saved[__flag] == true
+	end
+	__set_enabled(__self, __initial_state, true, true)
+	if __expanded_opt == true and not __self.Expanded then
+		__set_expanded(__self, true, false)
+	end
+	if __self.Enabled and __callback ~= nil then
+		__task_spawn(__callback, true)
+	end
+
+	local __tab_modules: { __module_api }? = __tab_any.Modules or __tab_any.modules
+	if __type(__tab_modules) == "table" then
+		__table_insert(__tab_modules :: { __module_api }, __self)
+	end
+
+	return __self :: __module_api
+end
+
+local __mod_factory: __module_factory = __core.module
+local __mod_any: any = __mod_factory
+__mod_any.__create = __create_module
+__mod_any.create = __create_module
+__mod_any.Create = __create_module
+
+return __mod_factory
+end
+
+__modules["layout/page"] = function(): any
+local __state: __state_bundle = __require("core/state")
+
+
+type __page_handle = {
+	root: CanvasGroup,
+	Root: CanvasGroup,
+	page: CanvasGroup,
+	Page: CanvasGroup,
+	scroller: ScrollingFrame,
+	Scroller: ScrollingFrame,
+	columns: { Frame },
+	Columns: { Frame },
+	left: Frame,
+	Left: Frame,
+	right: Frame,
+	Right: Frame,
+	next_column: (self: __page_handle?) -> Frame,
+	NextColumn: (self: __page_handle?) -> Frame,
+	add: (self_or_child: any, child_or_side: any?, side: string?) -> Frame,
+	Add: (self_or_child: any, child_or_side: any?, side: string?) -> Frame,
+}
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+
+local __ctor = __rt.ctor
+local __stdlib = __rt.stdlib
+local __u2 = __ctor.u2
+local __u2_scl = __ctor.u2_scl
+local __u = __ctor.u
+local __enum = __stdlib.enum
+local __ipairs = __stdlib.ipairs
+local __string_lower = __stdlib.string.lower
+local __type = __stdlib.type
+local __typeof = __stdlib.typeof
+
+local function __bind_theme(inst: Instance, prop: string, key: string): ()
+	local __util: any = __core.util
+	if __util.__bind_theme ~= nil then
+		__util.__bind_theme(inst, prop, key)
+		return
+	end
+	local __theme: any = __core.theme
+	if __theme.__bind ~= nil then
+		__theme.__bind(inst, prop, key)
+	elseif __theme.bind ~= nil then
+		__theme.bind(inst, prop, key)
+	end
+end
+
+local function __column_weight(column: Frame): number
+	local __abs_y: number = column.AbsoluteSize.Y
+	if __abs_y > 0 then
+		return __abs_y
+	end
+	local __count: number = 0
+	for _, __child in __ipairs(column:GetChildren()) do
+		if __child:IsA("GuiObject") and (__child :: GuiObject).Visible then
+			__count += 1
+		end
+	end
+	return __count
+end
+
+local function __next_column(left: Frame, right: Frame): Frame
+	if __column_weight(right) < __column_weight(left) then
+		return right
+	end
+	return left
+end
+
+local function __add_to_columns(left: Frame, right: Frame, child: GuiObject, side: string?): Frame
+	local __target: Frame
+	if __type(side) == "string" then
+		local __norm: string = __string_lower(side :: string)
+		if __norm == "right" then
+			__target = right
+		elseif __norm == "left" then
+			__target = left
+		else
+			__target = __next_column(left, right)
+		end
+	else
+		__target = __next_column(left, right)
+	end
+	if __typeof(child) == "Instance" then
+		child.Parent = __target
+	end
+	return __target
+end
+
+local function __create_page(parent: Instance): (CanvasGroup, ScrollingFrame, Frame, Frame)
+	local __util: any = __core.util
+
+	local __page: CanvasGroup = __util.__create("CanvasGroup", {
+		Name = "Page",
+		Size = __u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		GroupTransparency = 1,
+		Visible = false,
+		Parent = parent,
+	}) :: CanvasGroup
+
+	local __scroller: ScrollingFrame = __util.__create("ScrollingFrame", {
+		Size = __u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 3,
+		ScrollBarImageTransparency = 0.45,
+		AutomaticCanvasSize = __enum.AutomaticSize.Y,
+		CanvasSize = __u2(),
+		ScrollingDirection = __enum.ScrollingDirection.Y,
+		TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
+		BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
+		Parent = __page,
+	}) :: ScrollingFrame
+	__bind_theme(__scroller, "ScrollBarImageColor3", "muted")
+
+	local __columns: Frame = __util.__create("Frame", {
+		Size = __u2(1, 0, 0, 0),
+		AutomaticSize = __enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		Parent = __scroller,
+	}, {
+		__util.__padding(14, 16, 15, 10),
+		__util.__create("UIListLayout", {
+			Padding = __u(0, 12),
+			FillDirection = __enum.FillDirection.Horizontal,
+			SortOrder = __enum.SortOrder.LayoutOrder,
+		}),
+	}) :: Frame
+
+	local function __make_column(order: number): Frame
+		return __util.__create("Frame", {
+			Name = "Column",
+			Size = __u2(0.5, -6, 0, 0),
+			AutomaticSize = __enum.AutomaticSize.Y,
+			BackgroundTransparency = 1,
+			LayoutOrder = order,
+			Parent = __columns,
+		}, { __util.__list(10) }) :: Frame
+	end
+
+	local __left: Frame = __make_column(1)
+	local __right: Frame = __make_column(2)
+	return __page, __scroller, __left, __right
+end
+
+local function __create_handle(parent: Instance): __page_handle
+	local __page, __scroller, __left, __right = __create_page(parent)
+	local __columns_list: { Frame } = { __left, __right }
+	local __handle: __page_handle
+
+	local function __pick_next(_self: __page_handle?): Frame
+		return __next_column(__left, __right)
+	end
+
+	local function __add_child(self_or_child: any, child_or_side: any?, side: string?): Frame
+		if self_or_child == __handle then
+			return __add_to_columns(__left, __right, child_or_side :: GuiObject, side)
+		end
+		return __add_to_columns(__left, __right, self_or_child :: GuiObject, child_or_side :: string?)
+	end
+
+	__handle = {
+		root = __page,
+		Root = __page,
+		page = __page,
+		Page = __page,
+		scroller = __scroller,
+		Scroller = __scroller,
+		columns = __columns_list,
+		Columns = __columns_list,
+		left = __left,
+		Left = __left,
+		right = __right,
+		Right = __right,
+		next_column = __pick_next,
+		NextColumn = __pick_next,
+		add = __add_child,
+		Add = __add_child,
+	}
+
+	return __handle
+end
+
+local __page_mod: __page_factory = __core.page
+__page_mod.__create = __create_page
+__page_mod.create = __create_page
+__page_mod.Create = __create_page
+__page_mod.__create_handle = __create_handle
+__page_mod.create_handle = __create_handle
+__page_mod.CreateHandle = __create_handle
+__page_mod.__next_column = __next_column
+__page_mod.next_column = __next_column
+__page_mod.NextColumn = __next_column
+__page_mod.__add = __add_to_columns
+__page_mod.add = __add_to_columns
+__page_mod.Add = __add_to_columns
+
+return __page_mod
+end
+
+__modules["layout/tab"] = function(): any
+local __state: __state_bundle = __require("core/state")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __layout: __layout_metrics = __core.layout
+
+local __ctor = __rt.ctor
+local __stdlib = __rt.stdlib
+local __u2 = __ctor.u2
+local __u2_off = __ctor.u2_off
+local __u2_scl = __ctor.u2_scl
+local __enum = __stdlib.enum
+local __ipairs = __stdlib.ipairs
+local __pcall = __stdlib.pcall
+local __table_insert = __stdlib.table.insert
+local __table_sort = __stdlib.table.sort
+local __task_delay = __stdlib.task.delay
+local __task_defer = __stdlib.task.defer
+local __tostring = __stdlib.tostring
+local __type = __stdlib.type
+
+local function __theme_get(key: string): Color3
+	local __theme: any = __core.theme
+	if __theme.__get ~= nil then
+		return __theme.__get(key)
+	end
+	return __theme.palette[key]
+end
+
+local function __bind_theme_dynamic(
+	inst: Instance,
+	prop: string,
+	resolve: () -> Color3,
+	fallback_key: string
+): ()
+	local __theme: any = __core.theme
+	local __dyn: any = __theme.__bind_dynamic or __theme.bind_dynamic
+	if __dyn == nil then
+		local __util: any = __core.util
+		__dyn = __util.__bind_theme_dynamic or __util.bind_theme_dynamic
+	end
+	if __type(__dyn) == "function" then
+		__dyn(inst, prop, resolve)
+		return
+	end
+	local __util: any = __core.util
+	if __util.__bind_theme ~= nil then
+		__util.__bind_theme(inst, prop, fallback_key)
+	elseif __theme.__bind ~= nil then
+		__theme.__bind(inst, prop, fallback_key)
+	elseif __theme.bind ~= nil then
+		__theme.bind(inst, prop, fallback_key)
+	end
+end
+
+local function __pick_field(cfg: { [string]: any }?, ...: string): any
+	local __util: any = __core.util
+	if __util.__pick ~= nil then
+		return __util.__pick(cfg, ...)
+	end
+	if __type(cfg) ~= "table" then
+		return nil
+	end
+	local __keys: { string } = { ... }
+	for _, __k in __ipairs(__keys) do
+		local __v: any = (cfg :: { [string]: any })[__k]
+		if __v ~= nil then
+			return __v
+		end
+	end
+	return nil
+end
+
+local function __indicator_position(window: __window_api, tab: __tab_api): UDim2
+	local __win: any = window
+	local __tabs: { __tab_api }? = __win.Tabs or __win.tabs
+	local __pad: number = __layout.tab_pad
+	if __type(__tabs) ~= "table" then
+		return __u2_off(__pad, __pad)
+	end
+
+	local __sorted: { __tab_api } = {}
+	for _, __entry in __ipairs(__tabs :: { __tab_api }) do
+		__table_insert(__sorted, __entry)
+	end
+	__table_sort(__sorted, function(a: __tab_api, b: __tab_api): boolean
+		local __btn_a: any = (a :: any).Button or (a :: any).button
+		local __btn_b: any = (b :: any).Button or (b :: any).button
+		local __ord_a: number = (__btn_a ~= nil and __btn_a.LayoutOrder) or 0
+		local __ord_b: number = (__btn_b ~= nil and __btn_b.LayoutOrder) or 0
+		return __ord_a < __ord_b
+	end)
+
+	local __offset_y: number = __pad
+	local __step: number = __layout.tab_h + __layout.tab_gap
+	for _, __entry in __ipairs(__sorted) do
+		if __entry == tab then
+			return __u2_off(__pad, __offset_y)
+		end
+		__offset_y += __step
+	end
+
+	return __u2_off(__pad, __pad)
+end
+
+local function __slide_indicator(window: __window_api, tab: __tab_api, animate: boolean?): ()
+	local __win: any = window
+	local __indicator: Frame? = __win.Indicator or __win.indicator
+	if __indicator == nil or tab == nil then
+		return
+	end
+
+	local __util: any = __core.util
+	local __target: UDim2 = __indicator_position(window, tab)
+	__indicator.Visible = true
+	__indicator.Size = __u2(1, -(__layout.tab_pad * 2), 0, __layout.tab_h)
+
+	local __prev_tween: Tween? = __win.TabIndicatorTween or __win.tab_indicator_tween
+	if __prev_tween ~= nil then
+		__pcall(__prev_tween.Cancel, __prev_tween)
+		__win.TabIndicatorTween = nil
+		__win.tab_indicator_tween = nil
+	end
+
+	if not animate then
+		__indicator.Position = __target
+		return
+	end
+
+	local __tween: Tween? = __util.__tween(
+		__indicator,
+		{ Position = __target },
+		__layout.tab_indicator_slide
+	)
+	__win.TabIndicatorTween = __tween
+	__win.tab_indicator_tween = __tween
+end
+
+local function __create_tab(window: __window_api, config: __tab_config?): __tab_api
+	local __util: any = __core.util
+	local __page_factory: any = __core.page
+	local __win: any = window
+	local __cfg: { [string]: any } = (config or {}) :: { [string]: any }
+
+	local __tabs: { __tab_api } = __win.Tabs or __win.tabs
+	if __type(__tabs) ~= "table" then
+		__tabs = {}
+		__win.Tabs = __tabs
+		__win.tabs = __tabs
+	end
+
+	local __title_raw: any = __pick_field(__cfg, "Title", "title", "Name", "name")
+	local __title: string = if __title_raw ~= nil then __tostring(__title_raw) else "Tab"
+	local __icon: any = __pick_field(__cfg, "Icon", "icon")
+	local __internal: boolean = __pick_field(__cfg, "Internal", "internal") == true
+	local __index: number = #__tabs + 1
+	local __modules: { __module_api } = {}
+
+	local __tab_holder: Instance = __win.TabHolder or __win.tab_holder
+	local __content_host: Instance = __win.Content or __win.content
+
+	local __button: TextButton = __util.__create("TextButton", {
+		Name = "Tab",
+		Text = "",
+		AutoButtonColor = false,
+		Size = __u2(1, 0, 0, __layout.tab_h),
+		BackgroundTransparency = 1,
+		ZIndex = 2,
+		LayoutOrder = __internal and 9999 or __index,
+		Parent = __tab_holder,
+	}) :: TextButton
+
+	local __row: Frame = __util.__create("Frame", {
+		Size = __u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		Parent = __button,
+	}, {
+		__util.__flex_row(9),
+		__util.__padding(0, 0, 12, 12),
+	}) :: Frame
+
+	local __glyph: ImageLabel? = nil
+	if __icon ~= nil and __icon ~= "" then
+		__glyph = __util.__image({
+			Image = __icon,
+			Size = __u2_off(15, 15),
+			ImageTransparency = 0.35,
+			LayoutOrder = 1,
+			Parent = __row,
+		}) :: ImageLabel
+	end
+
+	local __text_props: { [string]: any } = {
+		Text = __title,
+		TextSize = 12.5,
+		TextXAlignment = __enum.TextXAlignment.Left,
+		BackgroundTransparency = 1,
+		AutoLocalize = false,
+		AutomaticSize = __enum.AutomaticSize.X,
+		Size = __u2(0, 0, 1, 0),
+		LayoutOrder = 2,
+		Parent = __row,
+	}
+	if __util.__font ~= nil then
+		__text_props.FontFace = __util.__font(__layout.weight.Medium)
+	end
+	local __text: TextLabel = __util.__create("TextLabel", __text_props) :: TextLabel
+
+	local __page_ctor: any = __page_factory.__create or __page_factory.create
+	local __page: CanvasGroup, __scroller: ScrollingFrame, __left: Frame, __right: Frame =
+		__page_ctor(__content_host)
+
+	local __self: any = {
+		Window = window,
+		window = window,
+		Title = __title,
+		title = __title,
+		Modules = __modules,
+		modules = __modules,
+		Index = __index,
+		index = __index,
+		Internal = __internal,
+		internal = __internal,
+		Button = __button,
+		button = __button,
+		Glyph = __glyph,
+		glyph = __glyph,
+		Text = __text,
+		text = __text,
+		Page = __page,
+		page = __page,
+		Scroller = __scroller,
+		scroller = __scroller,
+		Left = __left,
+		left = __left,
+		Right = __right,
+		right = __right,
+	}
+
+	if __glyph ~= nil then
+		__bind_theme_dynamic(__glyph, "ImageColor3", function(): Color3
+			local __active: any = __win.ActiveTab or __win.active_tab
+			return if __active == __self then __theme_get("accent") else __theme_get("sub_text")
+		end, "sub_text")
+	end
+
+	__bind_theme_dynamic(__text, "TextColor3", function(): Color3
+		local __active: any = __win.ActiveTab or __win.active_tab
+		return if __active == __self then __theme_get("text") else __theme_get("sub_text")
+	end, "sub_text")
+
+	local function __sync_indicator(self: __tab_api, animate: boolean?): ()
+		local __active: any = __win.ActiveTab or __win.active_tab
+		if __active ~= self then
+			return
+		end
+		__slide_indicator(window, self, animate == true)
+	end
+
+	local function __select_tab(self: __tab_api, instant: boolean?): ()
+		local __search_box: TextBox? = __win.SearchBox or __win.search_box
+		if __search_box ~= nil and __search_box.Text ~= "" then
+			__search_box.Text = ""
+		end
+
+		local __previous: any = __win.ActiveTab or __win.active_tab
+		if __previous == self then
+			return
+		end
+		__win.ActiveTab = self
+		__win.active_tab = self
+
+		local __animate: boolean = instant ~= true
+
+		if __previous ~= nil then
+			local __prev_page: CanvasGroup? = __previous.Page or __previous.page
+			local __prev_text: TextLabel? = __previous.Text or __previous.text
+			local __prev_glyph: ImageLabel? = __previous.Glyph or __previous.glyph
+			local __fade_dur: number = __animate and 0.16 or 0
+			local __tint_dur: number = __animate and 0.2 or 0
+
+			if __prev_page ~= nil then
+				__util.__tween(__prev_page, { GroupTransparency = 1 }, __fade_dur)
+				__task_delay(__fade_dur, function()
+					local __now_active: any = __win.ActiveTab or __win.active_tab
+					if __now_active ~= __previous then
+						__prev_page.Visible = false
+					end
+				end)
+			end
+			if __prev_text ~= nil then
+				__util.__tween(__prev_text, { TextColor3 = __theme_get("sub_text") }, __tint_dur)
+			end
+			if __prev_glyph ~= nil then
+				__util.__tween(__prev_glyph, {
+					ImageColor3 = __theme_get("sub_text"),
+					ImageTransparency = 0.35,
+				}, __tint_dur)
+			end
+		end
+
+		__page.Visible = true
+		if __animate then
+			__page.GroupTransparency = 1
+			__page.Position = __u2_off(0, 8)
+			__util.__tween(__page, { GroupTransparency = 0, Position = __u2_off(0, 0) }, 0.3)
+			__util.__tween(__text, { TextColor3 = __theme_get("text") }, 0.22)
+			if __glyph ~= nil then
+				__util.__tween(__glyph, {
+					ImageColor3 = __theme_get("accent"),
+					ImageTransparency = 0,
+				}, 0.22)
+			end
+		else
+			__page.GroupTransparency = 0
+			__page.Position = __u2_off(0, 0)
+			__text.TextColor3 = __theme_get("text")
+			if __glyph ~= nil then
+				__glyph.ImageColor3 = __theme_get("accent")
+				__glyph.ImageTransparency = 0
+			end
+		end
+
+		__sync_indicator(self, __animate and __previous ~= nil)
+		for _, __mod in __ipairs(__modules) do
+			local __mod_any: any = __mod
+			if __mod_any.AlwaysOpen == true
+				or __mod_any.always_open == true
+				or __mod_any.Expanded == true
+				or __mod_any.expanded == true
+			then
+				local __set_exp: any = __mod_any.SetExpanded or __mod_any.set_expanded
+				if __type(__set_exp) == "function" then
+					__set_exp(__mod, true, false)
+				end
+			end
+		end
+	end
+
+	local function __create_module(self: __tab_api, mod_config: __module_config?): __module_api
+		local __mod_factory: any = __core.module
+		local __ctor_fn: any = __mod_factory.__create or __mod_factory.create
+		return __ctor_fn(self, mod_config or {})
+	end
+
+	__self.Select = __select_tab
+	__self.select = __select_tab
+	__self.SyncIndicator = __sync_indicator
+	__self.sync_indicator = __sync_indicator
+	__self.Module = __create_module
+	__self.module = __create_module
+	__self.CreateModule = __create_module
+	__self.create_module = __create_module
+
+	__util.__connect(__button.MouseButton1Click, function()
+		__select_tab(__self)
+	end)
+
+	__util.__hover(__button, function()
+		if (__win.ActiveTab or __win.active_tab) ~= __self then
+			__util.__tween(__text, { TextColor3 = __theme_get("text") }, 0.16)
+			if __glyph ~= nil then
+				__util.__tween(__glyph, { ImageTransparency = 0.1 }, 0.16)
+			end
+		end
+	end, function()
+		if (__win.ActiveTab or __win.active_tab) ~= __self then
+			__util.__tween(__text, { TextColor3 = __theme_get("sub_text") }, 0.2)
+			if __glyph ~= nil then
+				__util.__tween(__glyph, { ImageTransparency = 0.35 }, 0.2)
+			end
+		end
+	end)
+
+	__table_insert(__tabs, __self)
+
+	local __current_active: any = __win.ActiveTab or __win.active_tab
+	if not __internal
+		and (__current_active == nil or __current_active.Internal == true or __current_active.internal == true)
+	then
+		__select_tab(__self, true)
+	end
+
+	__task_defer(function()
+		if (__win.ActiveTab or __win.active_tab) == __self then
+			__sync_indicator(__self, false)
+		end
+	end)
+
+	return __self :: __tab_api
+end
+
+local __tab_mod: __tab_factory = __core.tab
+local __tab_any: any = __tab_mod
+__tab_any.__indicator_position = __indicator_position
+__tab_any.indicator_position = __indicator_position
+__tab_any.IndicatorPosition = __indicator_position
+__tab_any.__slide_indicator = __slide_indicator
+__tab_any.slide_indicator = __slide_indicator
+__tab_any.SlideIndicator = __slide_indicator
+__tab_any.__create = __create_tab
+__tab_any.create = __create_tab
+__tab_any.Create = __create_tab
+
+return __tab_mod
+end
+
+__modules["media/media_manager"] = function(): any
+local __state: __state_bundle = __require("core/state")
+
+
+type __frame_entry = { any }
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local __exec = __rt.exec
+local __ctor = __rt.ctor
+local __stdlib = __rt.stdlib
+local __http: any = __core.services.http
+
+local __v2 = __ctor.v2
+local __u2_off = __ctor.u2_off
+local __inst = __ctor.inst
+local __clock = __ctor.clock
+local __v2_zero: Vector2 = __v2(0, 0)
+
+local __enum = __stdlib.enum
+local __ipairs = __stdlib.ipairs
+local __pairs = __stdlib.pairs
+local __pcall = __stdlib.pcall
+local __rawget = __stdlib.rawget
+local __select = __stdlib.select
+local __setmetatable = __stdlib.setmetatable
+local __tonumber = __stdlib.tonumber
+local __tostring = __stdlib.tostring
+local __type = __stdlib.type
+local __typeof = __stdlib.typeof
+
+local __math_clamp = __stdlib.math.clamp
+local __math_floor = __stdlib.math.floor
+local __math_max = __stdlib.math.max
+local __math_random = __stdlib.math.random
+local __os_time = __stdlib.os.time
+local __string_byte = __stdlib.string.byte
+local __string_char = __stdlib.string.char
+local __string_find = __stdlib.string.find
+local __string_format = __stdlib.string.format
+local __string_gsub = __stdlib.string.gsub
+local __string_lower = __stdlib.string.lower
+local __string_match = __stdlib.string.match
+local __string_sub = __stdlib.string.sub
+local __table_concat = __stdlib.table.concat
+local __table_create = __stdlib.table.create
+local __table_insert = __stdlib.table.insert
+local __task_spawn = __stdlib.task.spawn
+local __task_wait = __stdlib.task.wait
+
+local __default_media_folder: string = "Zenthra/backgrounds"
+local __default_sheet_api: string = "http://prem-eu4.bot-hosting.net:21456"
+local __base64_alphabet: string = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local __base64_lookup: { [number]: number }? = nil
+
+local __native_still: { [string]: boolean } = {
+	png = true,
+	jpg = true,
+	jpeg = true,
+	webp = true,
+	bmp = true,
+}
+
+local __purge_exts: { string } = {
+	"png",
+	"jpg",
+	"jpeg",
+	"webp",
+	"bmp",
+	"gif",
+	"mp4",
+	"webm",
+	"mov",
+	"avif",
+}
+
+local __page_delete_exts: { string } = { "png", "jpg", "jpeg" }
+
+local __media: __media_module = __core.media
+local __media_any: any = __media
+local __preloads: { [Instance]: Instance } = __setmetatable({}, { __mode = "k" })
+
+local __seq_counter: number = 0
+local __is_active: boolean = false
+local __opacity_value: number = 0.5
+
+__media_any.Seq = __seq_counter
+__media_any.seq = __seq_counter
+__media_any.Active = __is_active
+__media_any.active = __is_active
+__media_any.Opacity = __opacity_value
+__media_any.opacity = __opacity_value
+__media_any.Preloads = __preloads
+__media_any.preloads = __preloads
+
+local function __bump_seq(): number
+	__seq_counter = (__tonumber(__media_any.Seq) or __seq_counter) + 1
+	__media_any.Seq = __seq_counter
+	__media_any.seq = __seq_counter
+	return __seq_counter
+end
+
+local function __set_active(state: boolean): ()
+	__is_active = state
+	__media_any.Active = state
+	__media_any.active = state
+end
+
+local function __set_stored_opacity(value: number): number
+	local __clamped: number = __math_clamp(value, 0, 1)
+	__opacity_value = __clamped
+	__media_any.Opacity = __clamped
+	__media_any.opacity = __clamped
+	return __clamped
+end
+
+local function __random_preload_name(): string
+	local __env: any = __core.env
+	local __fn: any = __env.__random_name or __env.random_name
+	if __type(__fn) == "function" then
+		local __ok: boolean, __res: any = __pcall(__fn)
+		if __ok and __type(__res) == "string" and __res ~= "" then
+			return __res :: string
+		end
+	end
+	return "Layer_" .. __tostring(__math_random(100000, 999999))
+end
+
+local function __media_folder(): string
+	local __pascal: any = __zenthra.MediaFolder
+	local __snake: any = __zenthra.media_folder
+	if __type(__pascal) == "string" and __pascal ~= "" and __pascal ~= __default_media_folder then
+		return __pascal :: string
+	end
+	if __type(__snake) == "string" and __snake ~= "" and __snake ~= __default_media_folder then
+		return __snake :: string
+	end
+	if __type(__pascal) == "string" and __pascal ~= "" then
+		return __pascal :: string
+	end
+	if __type(__snake) == "string" and __snake ~= "" then
+		return __snake :: string
+	end
+	return __default_media_folder
+end
+
+local function __has_filesystem(): boolean
+	return __core.env.filesystem == true and __exec.listfiles ~= nil
+end
+
+local function __safe_isfile(path: string): boolean
+	local __fn = __exec.isfile
+	if __fn == nil then
+		return false
+	end
+	local __ok: boolean, __exists: any = __pcall(__fn, path)
+	return __ok and __exists == true
+end
+
+local function __safe_isfolder(path: string): boolean
+	local __fn = __exec.isfolder
+	if __fn == nil then
+		return false
+	end
+	local __ok: boolean, __exists: any = __pcall(__fn, path)
+	return __ok and __exists == true
+end
+
+local function __safe_makefolder(path: string): ()
+	local __fn = __exec.makefolder
+	if __fn ~= nil then
+		__pcall(__fn, path)
+	end
+end
+
+local function __safe_delfile(path: string): ()
+	local __fn = __exec.delfile
+	if __fn ~= nil then
+		__pcall(__fn, path)
+	end
+end
+
+local function __ensure_folder(): boolean
+	if not __core.env.filesystem then
+		return false
+	end
+	local __folder: string = __media_folder()
+	local __root: string? = __string_match(__folder, "^([^/\\]+)")
+	__pcall(function()
+		if __root ~= nil and not __safe_isfolder(__root) then
+			__safe_makefolder(__root)
+		end
+		if not __safe_isfolder(__folder) then
+			__safe_makefolder(__folder)
+		end
+	end)
+	return __safe_isfolder(__folder)
+end
+
+local function __url_encode(text: string): string
+	if __type(text) ~= "string" then
+		return ""
+	end
+	local __encoded: string = __string_gsub(text, "[^%w%-_%.~]", function(ch: string): string
+		return __string_format("%%%02X", __string_byte(ch) or 0)
+	end)
+	return __encoded
+end
+
+local function __request_fn(): ((options: { [string]: any }) -> { [string]: any })?
+	if __exec.request ~= nil then
+		return __exec.request
+	end
+	if __exec.http_request ~= nil then
+		return __exec.http_request
+	end
+	local __syn_tbl: { [string]: any }? = __exec.syn
+	if __syn_tbl ~= nil and __typeof(__syn_tbl.request) == "function" then
+		return __syn_tbl.request
+	end
+	return nil
+end
+
+local function __custom_asset(path: string): string?
+	local __getter = __exec.getcustomasset or __exec.getsynasset
+	if __getter == nil then
+		return nil
+	end
+	local __ok: boolean, __asset: any = __pcall(__getter, path)
+	if __ok and __type(__asset) == "string" and __asset ~= "" then
+		return __asset :: string
+	end
+	return nil
+end
+
+local function __base64_decode(raw_text: string): string?
+	if __type(raw_text) ~= "string" then
+		return nil
+	end
+	local __crypt_tbl: { [string]: any }? = __exec.crypt
+	if __crypt_tbl ~= nil then
+		if __typeof(__crypt_tbl.base64decode) == "function" then
+			local __ok: boolean, __res: any = __pcall(__crypt_tbl.base64decode, raw_text)
+			if __ok and __type(__res) == "string" then
+				return __res :: string
+			end
+		end
+		local __b64_sub: any = __crypt_tbl.base64
+		if __type(__b64_sub) == "table" and __typeof(__b64_sub.decode) == "function" then
+			local __ok: boolean, __res: any = __pcall(__b64_sub.decode, raw_text)
+			if __ok and __type(__res) == "string" then
+				return __res :: string
+			end
+		end
+	end
+
+	local __lookup: { [number]: number }
+	if __base64_lookup == nil then
+		__lookup = {}
+		for __index = 1, #__base64_alphabet do
+			local __code: number = __string_byte(__base64_alphabet, __index) or 0
+			__lookup[__code] = __index - 1
+		end
+		__base64_lookup = __lookup
+	else
+		__lookup = __base64_lookup
+	end
+
+	local __clean: string = __string_gsub(raw_text, "[^%w%+/=]", "")
+	local __out: { string } = {}
+	local __count: number = 0
+	local __index: number = 1
+	local __len: number = #__clean
+	while __index <= __len do
+		local __b1: number? = __string_byte(__clean, __index)
+		local __b2: number? = __string_byte(__clean, __index + 1)
+		local __c1: number? = if __b1 ~= nil then __lookup[__b1] else nil
+		local __c2: number? = if __b2 ~= nil then __lookup[__b2] else nil
+		if __c1 == nil or __c2 == nil then
+			break
+		end
+		local __b3: number? = __string_byte(__clean, __index + 2)
+		local __b4: number? = __string_byte(__clean, __index + 3)
+		local __c3: number? = if __b3 ~= nil then __lookup[__b3] else nil
+		local __c4: number? = if __b4 ~= nil then __lookup[__b4] else nil
+
+		__count += 1
+		__out[__count] = __string_char(__c1 * 4 + __math_floor(__c2 / 16))
+		if __c3 ~= nil then
+			__count += 1
+			__out[__count] = __string_char((__c2 % 16) * 16 + __math_floor(__c3 / 4))
+			if __c4 ~= nil then
+				__count += 1
+				__out[__count] = __string_char((__c3 % 4) * 64 + __c4)
+			end
+		end
+		__index += 4
+	end
+	return __table_concat(__out)
+end
+
+local function __base64_encode(raw_text: string): string?
+	if __type(raw_text) ~= "string" then
+		return nil
+	end
+	local __crypt_tbl: { [string]: any }? = __exec.crypt
+	if __crypt_tbl ~= nil then
+		if __typeof(__crypt_tbl.base64encode) == "function" then
+			local __ok: boolean, __res: any = __pcall(__crypt_tbl.base64encode, raw_text)
+			if __ok and __type(__res) == "string" then
+				return __res :: string
+			end
+		end
+		local __b64_sub: any = __crypt_tbl.base64
+		if __type(__b64_sub) == "table" and __typeof(__b64_sub.encode) == "function" then
+			local __ok: boolean, __res: any = __pcall(__b64_sub.encode, raw_text)
+			if __ok and __type(__res) == "string" then
+				return __res :: string
+			end
+		end
+	end
+
+	local __out: { string } = {}
+	local __len: number = #raw_text
+	local __cursor: number = 0
+	for __index = 1, __len, 3 do
+		local __b1: number, __b2: number?, __b3: number? = __string_byte(raw_text, __index, __index + 2)
+		local __n: number = __b1 * 65536 + (__b2 or 0) * 256 + (__b3 or 0)
+		local __p1: number = __math_floor(__n / 262144) % 64 + 1
+		local __p2: number = __math_floor(__n / 4096) % 64 + 1
+		local __p3: number = __math_floor(__n / 64) % 64 + 1
+		local __p4: number = (__n % 64) + 1
+		__out[__cursor + 1] = __string_sub(__base64_alphabet, __p1, __p1)
+		__out[__cursor + 2] = __string_sub(__base64_alphabet, __p2, __p2)
+		__out[__cursor + 3] = if __b2 ~= nil then __string_sub(__base64_alphabet, __p3, __p3) else "="
+		__out[__cursor + 4] = if __b3 ~= nil then __string_sub(__base64_alphabet, __p4, __p4) else "="
+		__cursor += 4
+	end
+	return __table_concat(__out)
+end
+
+local function __hash_bytes(data: string): number
+	local __len: number = #data
+	local __hash: number = __len % 16777213
+	local __step: number = __math_max(1, __math_floor(__len / 64))
+	for __index = 1, __len, __step do
+		local __byte_val: number = __string_byte(data, __index) or 0
+		__hash = (__hash * 31 + __byte_val) % 16777213
+	end
+	return __hash
+end
+
+local function __busted_asset(file_name: string): string?
+	local __folder: string = __media_folder()
+	local __path: string = __folder .. "/" .. file_name
+	local __readfile = __exec.readfile
+	if __readfile == nil then
+		return __custom_asset(__path)
+	end
+	local __ok: boolean, __data: any = __pcall(__readfile, __path)
+	if not __ok or __type(__data) ~= "string" or #(__data :: string) == 0 then
+		return __custom_asset(__path)
+	end
+
+	local __raw_data: string = __data :: string
+	local __hash: number = __hash_bytes(__raw_data)
+	local __cache_dir: string = __folder .. "/.cache"
+	local __ext: string = __string_match(file_name, "%.(%w+)$") or "png"
+	local __cache_path: string = __cache_dir .. "/" .. __string_format("%x", __hash) .. "." .. __ext
+	local __cached: boolean = __pcall(function()
+		if not __safe_isfolder(__cache_dir) then
+			__safe_makefolder(__cache_dir)
+		end
+		if not __safe_isfile(__cache_path) and __exec.writefile ~= nil then
+			__exec.writefile(__cache_path, __raw_data)
+		end
+	end)
+	return __custom_asset(__cached and __cache_path or __path)
+end
+
+local function __api_base(): string?
+	local __genv: { [string]: any }? = nil
+	if __exec.getgenv ~= nil then
+		local __ok: boolean, __res: any = __pcall(__exec.getgenv)
+		if __ok and __type(__res) == "table" then
+			__genv = __res :: { [string]: any }
+		end
+	end
+
+	local __override: any = if __genv ~= nil then __rawget(__genv, "ZENTHRA_SHEET_API") else nil
+	local __base_raw: any = __override
+	if __base_raw == nil then
+		local __pascal: any = __zenthra.SheetApiUrl
+		local __snake: any = __zenthra.sheet_api_url
+		if __type(__pascal) == "string" and __pascal ~= "" and __pascal ~= __default_sheet_api then
+			__base_raw = __pascal
+		elseif __type(__snake) == "string" and __snake ~= "" and __snake ~= __default_sheet_api then
+			__base_raw = __snake
+		else
+			__base_raw = __pascal or __snake or ""
+		end
+	end
+
+	local __base: string = __tostring(__base_raw)
+	__base = __string_gsub(__base, "^%s+", "")
+	__base = __string_gsub(__base, "%s+$", "")
+	__base = __string_gsub(__base, "/+$", "")
+	if __string_match(__base, "^https?://") == nil then
+		return nil
+	end
+	return __base
+end
+
+local function __decode_sheet_body(body: string): ({ string }?, any)
+	local __ok: boolean, __decoded: any = __pcall(function(): any
+		return __http:JSONDecode(body)
+	end)
+	if not __ok or __type(__decoded) ~= "table" then
+		return nil, "Bad API response"
+	end
+	if not __decoded.ok then
+		return nil, __tostring(__decoded.error or "API error")
+	end
+	if not __decoded.multi or __type(__decoded.images) ~= "table" or #__decoded.images == 0 then
+		return nil, "API returned no pages"
+	end
+
+	local __pages: { string } = {}
+	for __index, __encoded in __ipairs(__decoded.images :: { string }) do
+		local __bytes: string? = __base64_decode(__encoded)
+		if __type(__bytes) ~= "string" or #(__bytes :: string) == 0 then
+			return nil, "Could not decode page " .. __tostring(__index)
+		end
+		__pages[__index] = __bytes :: string
+	end
+
+	local __ext: string = if (__decoded.ext == "jpg" or __decoded.ext == "png") then __decoded.ext else "jpg"
+	local __meta: __media_meta = {
+		cols = __decoded.cols,
+		cellW = __decoded.cellW,
+		cellH = __decoded.cellH,
+		count = __decoded.count,
+		counts = __decoded.counts,
+		delayMs = __decoded.delayMs or 100,
+		ext = __ext,
+	}
+	return __pages, __meta
+end
+
+local function __http_body(
+	url: string,
+	method: string?,
+	headers: { [string]: string }?,
+	body: string?
+): (string?, number?)
+	local __send = __request_fn()
+	if __send == nil then
+		return nil, nil
+	end
+	local __ok: boolean, __response: any = __pcall(__send, {
+		Url = url,
+		Method = method or "GET",
+		Headers = headers,
+		Body = body,
+	})
+	if __ok and __type(__response) == "table" and __type(__response.Body) == "string" and #__response.Body > 0 then
+		return __response.Body :: string, (__response.StatusCode or __response.Status) :: number?
+	end
+	return nil, nil
+end
+
+local function __download_media_local(media_url: string): string?
+	local __referer: string = __string_match(media_url, "^(https?://[^/]+)") or ""
+	local __body: string?, __status: number? = __http_body(media_url, "GET", {
+		["User-Agent"] = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+		["Accept"] = "image/avif,image/webp,image/apng,image/*,video/*,*/*;q=0.8",
+		["Referer"] = __referer .. "/",
+	})
+	if __type(__body) ~= "string" or #(__body :: string) < 32 then
+		return nil
+	end
+	if __status ~= nil and __status ~= 200 then
+		return nil
+	end
+	local __raw: string = __body :: string
+	local __head: string = __string_lower(__string_sub(__raw, 1, 200))
+	if __string_find(__head, "<!doctype", 1, true) ~= nil
+		or __string_find(__head, "<html", 1, true) ~= nil
+		or __string_find(__head, "just a moment", 1, true) ~= nil
+	then
+		return nil
+	end
+	return __raw
+end
+
+local function __should_upload_fallback(err: any): boolean
+	local __low: string = __string_lower(__tostring(err or ""))
+	return __string_find(__low, "cloudflare", 1, true) ~= nil
+		or __string_find(__low, "403", 1, true) ~= nil
+		or __string_find(__low, "bot", 1, true) ~= nil
+		or __string_find(__low, "could not read", 1, true) ~= nil
+		or __string_find(__low, "challenge", 1, true) ~= nil
+		or __string_find(__low, "avif", 1, true) ~= nil
+end
+
+local function __fetch_media(media_url: string): (any, any)
+	local __base: string? = __api_base()
+	if __base == nil then
+		return nil, "API URL must start with http"
+	end
+	if __type(media_url) ~= "string" or media_url == "" then
+		return nil, "Enter a media URL"
+	end
+
+	local __query: string = "&multi=1&quality=original&fmt=jpg&format=json"
+	local __full: string = __base .. "/sheet?url=" .. __url_encode(media_url) .. __query
+	local __body: string? = __select(1, __http_body(__full, "GET"))
+	local __last_err: any = "Request failed, is the API up?"
+	if __body ~= nil then
+		local __pages: { string }?, __meta: any = __decode_sheet_body(__body)
+		if __pages ~= nil then
+			return __pages, __meta
+		end
+		__last_err = __meta
+		if not __should_upload_fallback(__meta) then
+			return nil, __meta
+		end
+	end
+
+	local __bytes: string? = __download_media_local(media_url)
+	if __bytes == nil then
+		return nil, __last_err
+	end
+
+	local __encoded: string? = __base64_encode(__bytes)
+	if __type(__encoded) ~= "string" or __encoded == "" then
+		return nil, "Could not encode media for upload"
+	end
+
+	local __file_name: string = __string_match(media_url, "([^/\\?]+)%.[%w]+$")
+		or __string_match(media_url, "([^/\\?]+)$")
+		or "upload.bin"
+	local __ok_enc: boolean, __payload: any = __pcall(function(): string
+		return __http:JSONEncode({ data = __encoded, name = __file_name })
+	end)
+	if not __ok_enc or __type(__payload) ~= "string" then
+		return nil, "Could not encode media payload"
+	end
+
+	local __uploaded: string? = __select(
+		1,
+		__http_body(
+			__base .. "/sheet?" .. __string_sub(__query, 2),
+			"POST",
+			{ ["Content-Type"] = "application/json" },
+			__payload :: string
+		)
+	)
+	if __uploaded == nil then
+		return nil, "Upload to API failed - is the API up and recent?"
+	end
+	return __decode_sheet_body(__uploaded)
+end
+
+local function __sniff_media_ext(data: string): string?
+	if __type(data) ~= "string" or #data < 12 then
+		return nil
+	end
+	if __string_sub(data, 1, 8) == "\137PNG\r\n\26\n" then
+		return "png"
+	end
+	local __b1: number? = __string_byte(data, 1)
+	local __b2: number? = __string_byte(data, 2)
+	if __b1 == 0xFF and __b2 == 0xD8 then
+		return "jpg"
+	end
+	if __string_sub(data, 1, 4) == "GIF8" then
+		return "gif"
+	end
+	if __string_sub(data, 1, 4) == "RIFF" and __string_sub(data, 9, 12) == "WEBP" then
+		return "webp"
+	end
+	if __string_sub(data, 1, 2) == "BM" then
+		return "bmp"
+	end
+	if __string_sub(data, 5, 8) == "ftyp" then
+		local __brand: string = __string_lower(__string_sub(data, 9, 12))
+		if __string_find(__brand, "avif", 1, true) ~= nil or __string_find(__brand, "avis", 1, true) ~= nil then
+			return "avif"
+		end
+		if __string_find(__brand, "heic", 1, true) ~= nil
+			or __string_find(__brand, "heif", 1, true) ~= nil
+			or __string_find(__brand, "mif1", 1, true) ~= nil
+		then
+			return "heic"
+		end
+		if __string_find(__brand, "mp4", 1, true) ~= nil
+			or __string_find(__brand, "isom", 1, true) ~= nil
+			or __string_find(__brand, "iso2", 1, true) ~= nil
+		then
+			return "mp4"
+		end
+	end
+	if __b1 == 0x1A and __b2 == 0x45 then
+		return "webm"
+	end
+	return nil
+end
+
+local function __sanitize_base_name(save_name: string?): string
+	local __base: string = __tostring(save_name or "")
+	__base = __string_gsub(__base, '[\\/:%*%?"<>|]', "")
+	__base = __string_gsub(__base, "^%s+", "")
+	__base = __string_gsub(__base, "%s+$", "")
+	__base = __string_gsub(__base, "%.%w+$", "")
+	if __base == "" then
+		__base = "media_" .. __tostring(__os_time())
+	end
+	return __base
+end
+
+local function __purge_media_base(base: string): ()
+	local __folder: string = __media_folder()
+	for _, __ext in __ipairs(__purge_exts) do
+		__safe_delfile(__folder .. "/" .. base .. "." .. __ext)
+		__safe_delfile(__folder .. "/" .. base .. "." .. __ext .. ".json")
+		local __page_idx: number = 2
+		while __safe_isfile(__folder .. "/" .. base .. ".p" .. __tostring(__page_idx) .. "." .. __ext) do
+			__safe_delfile(__folder .. "/" .. base .. ".p" .. __tostring(__page_idx) .. "." .. __ext)
+			__page_idx += 1
+		end
+	end
+end
+
+local function __save_raw_still(bytes: string, ext: string, save_name: string?): (boolean, string)
+	local __base: string = __sanitize_base_name(save_name)
+	local __file_name: string = __base .. "." .. ext
+	local __writefile = __exec.writefile
+	if __writefile == nil then
+		return false, "Could not write the files"
+	end
+	local __ok: boolean = __pcall(function()
+		__ensure_folder()
+		__purge_media_base(__base)
+		__writefile(__media_folder() .. "/" .. __file_name, bytes)
+	end)
+	if not __ok then
+		return false, "Could not write the files"
+	end
+	return true, __file_name
+end
+
+local function __convert_still_via_api(bytes: string, file_name: string): ({ string }?, any)
+	local __base: string? = __api_base()
+	if __base == nil then
+		return nil, "API URL must start with http"
+	end
+	local __encoded: string? = __base64_encode(bytes)
+	if __type(__encoded) ~= "string" or __encoded == "" then
+		return nil, "Could not encode media for upload"
+	end
+	local __ok_enc: boolean, __payload: any = __pcall(function(): string
+		return __http:JSONEncode({ data = __encoded, name = file_name })
+	end)
+	if not __ok_enc or __type(__payload) ~= "string" then
+		return nil, "Could not encode media payload"
+	end
+	local __uploaded: string? = __select(
+		1,
+		__http_body(
+			__base .. "/sheet?multi=1&quality=original&fmt=png&format=json",
+			"POST",
+			{ ["Content-Type"] = "application/json" },
+			__payload :: string
+		)
+	)
+	if __uploaded == nil then
+		return nil, "Upload to API failed - is the API up and recent?"
+	end
+	local __pages: { string }?, __meta: any = __decode_sheet_body(__uploaded)
+	if __pages == nil then
+		return nil, __meta
+	end
+	return __pages, __meta
+end
+
+local function __save_media(media_url: string, save_name: string?): (boolean, any)
+	if not __has_filesystem() then
+		return false, "This executor has no file access"
+	end
+	local __writefile = __exec.writefile
+	if __writefile == nil then
+		return false, "This executor has no file access"
+	end
+
+	local __local_bytes: string? = __download_media_local(media_url)
+	local __sniffed: string? = if __local_bytes ~= nil then __sniff_media_ext(__local_bytes) else nil
+	if __local_bytes ~= nil and __sniffed ~= nil and __native_still[__sniffed] then
+		local __ext: string = if __sniffed == "jpeg" then "jpg" else __sniffed
+		return __save_raw_still(__local_bytes, __ext, save_name)
+	end
+
+	if __local_bytes ~= nil and (__sniffed == "avif" or __sniffed == "heic") then
+		local __pages: { string }?, __meta: any = __convert_still_via_api(__local_bytes, "upload." .. __sniffed)
+		if __pages == nil then
+			return false, __meta
+		end
+		local __base: string = __sanitize_base_name(save_name)
+		local __ext: string = if (__meta.ext == "png" or __meta.ext == "jpg") then __meta.ext else "png"
+		local __file_name: string = __base .. "." .. __ext
+		local __ok: boolean = __pcall(function()
+			__ensure_folder()
+			__purge_media_base(__base)
+			__writefile(__media_folder() .. "/" .. __file_name, __pages[1])
+		end)
+		if not __ok then
+			return false, "Could not write the files"
+		end
+		return true, __file_name
+	end
+
+	local __pages_any: any, __meta: any = __fetch_media(media_url)
+	if __pages_any == nil then
+		return false, __meta
+	end
+	local __pages: { string } = __pages_any :: { string }
+	local __base: string = __sanitize_base_name(save_name)
+
+	if #__pages == 1 and ((__meta.count or 1) <= 1) then
+		local __ext: string = if (__meta.ext == "png" or __meta.ext == "jpg") then __meta.ext else "jpg"
+		local __file_name: string = __base .. "." .. __ext
+		local __ok: boolean = __pcall(function()
+			__ensure_folder()
+			__purge_media_base(__base)
+			__writefile(__media_folder() .. "/" .. __file_name, __pages[1])
+		end)
+		if not __ok then
+			return false, "Could not write the files"
+		end
+		return true, __file_name
+	end
+
+	local __page_ext: string = if __type(__meta.ext) == "string" and __meta.ext ~= "" then __meta.ext else "jpg"
+	local __names: { string } = { __base .. "." .. __page_ext }
+	for __index = 2, #__pages do
+		__names[__index] = __base .. ".p" .. __tostring(__index) .. "." .. __page_ext
+	end
+
+	local __ok: boolean = __pcall(function()
+		__ensure_folder()
+		__purge_media_base(__base)
+		local __folder: string = __media_folder()
+		for __index, __bytes in __ipairs(__pages) do
+			__writefile(__folder .. "/" .. __names[__index], __bytes)
+		end
+		local __json_text: string = __http:JSONEncode({
+			cols = __meta.cols,
+			cellW = __meta.cellW,
+			cellH = __meta.cellH,
+			count = __meta.count,
+			counts = __meta.counts,
+			delayMs = __meta.delayMs,
+			pages = __names,
+			ext = __page_ext,
+		})
+		__writefile(__folder .. "/" .. __names[1] .. ".json", __json_text)
+	end)
+	if not __ok then
+		return false, "Could not write the files"
+	end
+	return true, __names[1]
+end
+
+local function __list_media(): { string }
+	local __names: { string } = { "None" }
+	local __folder: string = __media_folder()
+	if not __has_filesystem() or not __safe_isfolder(__folder) then
+		return __names
+	end
+	local __listfiles = __exec.listfiles
+	if __listfiles == nil then
+		return __names
+	end
+	local __ok: boolean, __files: any = __pcall(__listfiles, __folder)
+	if not __ok or __type(__files) ~= "table" then
+		return __names
+	end
+	for _, __file in __ipairs(__files :: { string }) do
+		local __name: string? = __string_match(__file, "([^/\\]+)$")
+		if __name ~= nil and __name ~= ".cache" then
+			local __lower_name: string = __string_lower(__name)
+			if __string_match(__lower_name, "%.p%d+%.%w+$") == nil
+				and __string_match(__lower_name, "%.json$") == nil
+			then
+				local __ext: string? = __string_match(__lower_name, "%.(%w+)$")
+				if __ext ~= nil then
+					if __ext == "png"
+						or __ext == "jpg"
+						or __ext == "jpeg"
+						or __ext == "webp"
+						or __ext == "bmp"
+						or __ext == "gif"
+						or __ext == "mp4"
+						or __ext == "webm"
+						or __ext == "mov"
+					then
+						__table_insert(__names, __name)
+					end
+				end
+			end
+		end
+	end
+	return __names
+end
+
+local function __delete_media(name: string): (boolean, any)
+	if __type(name) ~= "string" or name == "" or name == "None" then
+		return false, "Select a media file first"
+	end
+	local __delfile = __exec.delfile
+	if __delfile == nil then
+		return false, "Executor does not support delfile"
+	end
+	if __string_find(name, "rbxassetid://", 1, true) ~= nil or __string_find(name, "http", 1, true) ~= nil then
+		return false, "Cannot delete remote/asset backgrounds"
+	end
+	local __path: string = __media_folder() .. "/" .. name
+	if __exec.isfile ~= nil and not __safe_isfile(__path) then
+		return false, "File not found"
+	end
+	local __ok: boolean, __err: any = __pcall(function()
+		__delfile(__path)
+		__safe_delfile(__path .. ".json")
+		local __page_base: string = __path
+		__page_base = __string_gsub(__page_base, "%.png$", "")
+		__page_base = __string_gsub(__page_base, "%.jpe?g$", "")
+		__page_base = __string_gsub(__page_base, "%.webm$", "")
+		__page_base = __string_gsub(__page_base, "%.mp4$", "")
+		__page_base = __string_gsub(__page_base, "%.gif$", "")
+		if __page_base ~= __path then
+			for _, __pext in __ipairs(__page_delete_exts) do
+				local __n: number = 2
+				while __safe_isfile(__page_base .. ".p" .. __tostring(__n) .. "." .. __pext) do
+					__safe_delfile(__page_base .. ".p" .. __tostring(__n) .. "." .. __pext)
+					__n += 1
+				end
+			end
+		end
+	end)
+	if not __ok then
+		return false, __tostring(__err)
+	end
+	return true, name
+end
+
+local function __resolve_window(window: __window_api?): any
+	if window ~= nil then
+		return window
+	end
+	return __zenthra.Windows[1] or __zenthra.windows[1]
+end
+
+local function __window_media(window: __window_api?): (any, any, any)
+	local __win: any = __resolve_window(window)
+	if __win == nil then
+		return nil, nil, nil
+	end
+	return (__win.BgCanvas or __win.bg_canvas),
+		(__win.Wallpaper or __win.wallpaper),
+		(__win.BgVideo or __win.bg_video)
+end
+
+local function __stop_media(window: __window_api?): ()
+	__bump_seq()
+	__set_active(false)
+	local __canvas: any, __image: any, __video: any = __window_media(window)
+	if __video ~= nil then
+		__pcall(function()
+			__video:Pause()
+		end)
+		__video.Visible = false
+		__pcall(function()
+			__video.Video = ""
+		end)
+	end
+	if __image ~= nil then
+		__image.Image = ""
+		__image.ImageTransparency = 1
+		__image.ImageRectOffset = __v2_zero
+		__image.ImageRectSize = __v2_zero
+		local __preload: Instance? = __preloads[__image]
+		if __preload ~= nil then
+			__pcall(__preload.Destroy, __preload)
+			__preloads[__image] = nil
+		end
+	end
+	if __canvas ~= nil then
+		__canvas.Visible = false
+	end
+end
+
+local function __set_opacity(value: number, window: __window_api?): ()
+	local __opacity: number = __set_stored_opacity(__tonumber(value) or 0.5)
+	local __canvas: any, __image: any, __video: any = __window_media(window)
+	if __canvas == nil then
+		return
+	end
+	if __image ~= nil and __image.Image ~= "" then
+		__image.ImageTransparency = 1 - __opacity
+	end
+	__canvas.GroupTransparency = (__video ~= nil and __video.Visible) and (1 - __opacity) or 0
+	if __is_active then
+		__canvas.Visible = __opacity > 0.004
+	end
+end
+
+local function __show_static(asset: string, window: __window_api?): ()
+	__stop_media(window)
+	local __canvas: any, __image: any = __window_media(window)
+	if __canvas == nil or __image == nil or __type(asset) ~= "string" or asset == "" then
+		return
+	end
+	__canvas.Visible = true
+	__image.Visible = true
+	__image.ImageRectOffset = __v2_zero
+	__image.ImageRectSize = __v2_zero
+	__image.Image = asset
+	__image.ScaleType = __enum.ScaleType.Stretch
+	__set_active(true)
+	__set_opacity(__opacity_value, window)
+end
+
+local function __play_pages(assets: { string }, meta: __media_meta, window: __window_api?): ()
+	__stop_media(window)
+	local __seq: number = __bump_seq()
+	local __win: any = __resolve_window(window)
+	local __canvas: any, __image: any = __window_media(window)
+	local __meta_any: any = meta
+	local __total_count: number = __tonumber(__meta_any and (__meta_any.count or __meta_any.frames)) or 0
+	if __canvas == nil or __image == nil or __meta_any == nil or __total_count < 1 then
+		return
+	end
+
+	local __cell_w: number = __tonumber(__meta_any.cellW or __meta_any.frame_w) or 0
+	local __cell_h: number = __tonumber(__meta_any.cellH or __meta_any.frame_h) or 0
+	local __cols: number = __math_max(1, __tonumber(__meta_any.cols) or 1)
+	local __counts_tbl: { number }? = __meta_any.counts
+
+	local __frames: { __frame_entry } = __table_create(__total_count)
+	local __written: number = 0
+	for __page_idx, __asset in __ipairs(assets) do
+		local __per_page: number = (if __counts_tbl ~= nil then __counts_tbl[__page_idx] else nil) or __total_count
+		for __index = 0, __per_page - 1 do
+			__written += 1
+			__frames[__written] = {
+				__asset,
+				(__index % __cols) * __cell_w,
+				__math_floor(__index / __cols) * __cell_h,
+			}
+			if __written >= __total_count then
+				break
+			end
+		end
+		if __written >= __total_count then
+			break
+		end
+	end
+	if __written == 0 then
+		return
+	end
+
+	local __proxies: { [string]: ImageLabel } = {}
+	local __preload: Folder? = nil
+	if __written > 1 then
+		local __ok_f: boolean, __folder: any = __pcall(__inst, "Folder")
+		if __ok_f and __folder ~= nil then
+			local __folder_inst: Folder = __folder :: Folder
+			__folder_inst.Name = __random_preload_name()
+			__folder_inst.Parent = __image
+			__preload = __folder_inst
+			__preloads[__image] = __folder_inst
+			for _, __asset in __ipairs(assets) do
+				local __ok_p: boolean, __proxy: any = __pcall(__inst, "ImageLabel")
+				if __ok_p and __proxy ~= nil then
+					local __proxy_lbl: ImageLabel = __proxy :: ImageLabel
+					__proxy_lbl.Size = __u2_off(1, 1)
+					__proxy_lbl.BackgroundTransparency = 1
+					__proxy_lbl.ImageTransparency = 0.996
+					__proxy_lbl.Image = __asset
+					__proxy_lbl.Parent = __folder_inst
+					__proxies[__asset] = __proxy_lbl
+				end
+			end
+		end
+	end
+
+	__canvas.Visible = true
+	__image.Visible = true
+	__image.Image = __frames[1][1]
+	__image.ImageRectSize = __v2(__cell_w, __cell_h)
+	__image.ImageRectOffset = __v2(__frames[1][2], __frames[1][3])
+	__image.ScaleType = __enum.ScaleType.Stretch
+	__set_active(true)
+	__set_opacity(__opacity_value, window)
+
+	if __written == 1 then
+		if __preload ~= nil then
+			__pcall(__preload.Destroy, __preload)
+			__preloads[__image] = nil
+		end
+		return
+	end
+
+	local __raw_delay_ms: number = __tonumber(__meta_any.delayMs)
+		or (if __tonumber(__meta_any.fps) ~= nil and (__tonumber(__meta_any.fps) :: number) > 0
+			then (1000 / (__tonumber(__meta_any.fps) :: number))
+			else 100)
+	local __frame_delay: number = __math_max(1 / 60, __raw_delay_ms / 1000)
+	local __holder_ref: GuiObject? = if __win ~= nil then (__win.Holder or __win.holder) else nil
+
+	__task_spawn(function()
+		local __deadline: number = __clock() + 2
+		while __seq == __media_any.Seq and __image.Parent ~= nil and __clock() < __deadline do
+			local __ready: boolean = true
+			for _, __proxy in __pairs(__proxies) do
+				if not __proxy.IsLoaded then
+					__ready = false
+					break
+				end
+			end
+			if __ready then
+				break
+			end
+			__task_wait(0.05)
+		end
+
+		if __seq ~= __media_any.Seq or __image.Parent == nil then
+			if __preload ~= nil and __preloads[__image] == __preload then
+				__pcall(__preload.Destroy, __preload)
+				__preloads[__image] = nil
+			end
+			return
+		end
+
+		local __guard: number = __clock() + 3
+		local __index: number = 1
+		local __current: string = __frames[1][1]
+		while __seq == __media_any.Seq and __image.Parent ~= nil do
+			if __holder_ref ~= nil and not __holder_ref.Visible then
+				__task_wait(0.25)
+			else
+				__task_wait(__frame_delay)
+				if __seq ~= __media_any.Seq or __image.Parent == nil then
+					break
+				end
+				local __next_index: number = (__index % __written) + 1
+				local __frame: __frame_entry = __frames[__next_index]
+				local __frame_asset: string = __frame[1]
+				local __proxy: ImageLabel? = __proxies[__frame_asset]
+				if not (__frame_asset ~= __current and __proxy ~= nil and not __proxy.IsLoaded and __clock() < __guard) then
+					__index = __next_index
+					if __frame_asset ~= __current then
+						__current = __frame_asset
+						__image.Image = __current
+					end
+					__image.ImageRectOffset = __v2(__frame[2], __frame[3])
+				end
+			end
+		end
+
+		if __preload ~= nil and __preloads[__image] == __preload then
+			__pcall(__preload.Destroy, __preload)
+			__preloads[__image] = nil
+		end
+	end)
+end
+
+local function __apply_media(name: any, window: __window_api?): ()
+	__bump_seq()
+	local __resolved_name: any = name
+	if __type(__resolved_name) == "table" then
+		__resolved_name = __resolved_name[1]
+	end
+	if __type(__resolved_name) ~= "string" or __resolved_name == "" or __resolved_name == "None" then
+		__stop_media(window)
+		return
+	end
+
+	local __media_name: string = __resolved_name :: string
+	if __string_find(__media_name, "rbxassetid://", 1, true) ~= nil then
+		__show_static(__media_name, window)
+		return
+	end
+
+	local __meta_path: string = __media_folder() .. "/" .. __media_name .. ".json"
+	local __readfile = __exec.readfile
+	if __exec.isfile ~= nil and __readfile ~= nil and __safe_isfile(__meta_path) then
+		local __ok: boolean, __meta: any = __pcall(function(): any
+			return __http:JSONDecode(__readfile(__meta_path))
+		end)
+		if __ok and __type(__meta) == "table" and __meta.count ~= nil and __type(__meta.pages) == "table" then
+			local __assets: { string } = {}
+			for __index, __page in __ipairs(__meta.pages :: { string }) do
+				local __asset: string? = __busted_asset(__page)
+				if __asset == nil or __asset == "" then
+					__stop_media(window)
+					return
+				end
+				__assets[__index] = __asset
+			end
+			__play_pages(__assets, __meta :: __media_meta, window)
+			return
+		end
+	end
+
+	local __asset: string? = __busted_asset(__media_name)
+	if __asset == nil or __asset == "" then
+		__stop_media(window)
+		return
+	end
+	__show_static(__asset, window)
+end
+
+__media_any.__api_base = __api_base
+__media_any.api_base = __api_base
+__media_any.ApiBase = __api_base
+
+__media_any.__fetch = __fetch_media
+__media_any.fetch = __fetch_media
+__media_any.Fetch = __fetch_media
+
+__media_any.__save = __save_media
+__media_any.save = __save_media
+__media_any.Save = __save_media
+
+__media_any.__list = __list_media
+__media_any.list = __list_media
+__media_any.List = __list_media
+
+__media_any.__delete = __delete_media
+__media_any.delete = __delete_media
+__media_any.Delete = __delete_media
+
+__media_any.__stop = __stop_media
+__media_any.stop = __stop_media
+__media_any.Stop = __stop_media
+
+__media_any.__set_opacity = __set_opacity
+__media_any.set_opacity = __set_opacity
+__media_any.SetOpacity = __set_opacity
+
+__media_any.__show_static = __show_static
+__media_any.show_static = __show_static
+__media_any.ShowStatic = __show_static
+
+__media_any.__play_pages = __play_pages
+__media_any.play_pages = __play_pages
+__media_any.PlayPages = __play_pages
+
+__media_any.__apply = __apply_media
+__media_any.apply = __apply_media
+__media_any.Apply = __apply_media
+
+return __media
+end
+
+__modules["window/window"] = function(): any
+local __state: __state_bundle = __require("core/state")
+
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local __GUI_CHARS: string = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+local __REST_SCALE: number = 0.94
+local __OPEN_SCALE: number = 0.78
+local __CLOSE_SCALE: number = 0.86
+local __KEYBIND_LIST_W: number = 194
+local __MODULE_BASE_TRANSPARENCY: number = 0.15
+local __SIDEBAR_BASE_TRANSPARENCY: number = 0.35
+
+local __h: { [string]: any } = {}
+
+function __h.pick(__cfg: { [string]: any }?, ...: string): any
+	local __util: any = __core.util
+	if __util and __rt.stdlib.type(__util.__pick) == "function" then
+		return __util.__pick(__cfg, ...)
+	end
+	if __rt.stdlib.type(__cfg) ~= "table" then
+		return nil
+	end
+	local __count: number = __rt.stdlib.select("#", ...)
+	for __idx = 1, __count do
+		local __key: string = __rt.stdlib.select(__idx, ...)
+		local __val: any = (__cfg :: { [string]: any })[__key]
+		if __val ~= nil then
+			return __val
+		end
+	end
+	return nil
+end
+
+function __h.theme_color(__key: string): Color3
+	local __theme_mod: any = __core.theme
+	if __theme_mod and __rt.stdlib.type(__theme_mod.__get) == "function" then
+		local __c: any = __theme_mod.__get(__key)
+		if __rt.stdlib.typeof(__c) == "Color3" then
+			return __c
+		end
+	end
+	local __palette: any = __core.theme.palette
+	local __alias: string? = __core.theme.key_aliases[__key]
+	local __resolved: any = __palette[__alias or __key]
+	if __rt.stdlib.typeof(__resolved) == "Color3" then
+		return __resolved
+	end
+	return __rt.ctor.c3_rgb(246, 246, 249)
+end
+
+function __h.bind_theme(__inst: Instance, __prop: string, __key: string): ()
+	local __util: any = __core.util
+	if __util and __rt.stdlib.type(__util.__bind_theme) == "function" then
+		__util.__bind_theme(__inst, __prop, __key)
+		return
+	end
+	local __theme_mod: any = __core.theme
+	if __theme_mod and __rt.stdlib.type(__theme_mod.__bind) == "function" then
+		__theme_mod.__bind(__inst, __prop, __key)
+		return
+	end
+	if __theme_mod and __rt.stdlib.type(__theme_mod.bind) == "function" then
+		__theme_mod.bind(__inst, __prop, __key)
+	end
+end
+
+function __h.random_name(): string
+	local __env: any = __core.env
+	if __env and __rt.stdlib.type(__env.__random_name) == "function" then
+		return __env.__random_name()
+	end
+	if __env and __rt.stdlib.type(__env.random_name) == "function" then
+		return __env.random_name()
+	end
+	local __n: number = __rt.stdlib.math.random(9, 15)
+	local __parts: { string } = __rt.stdlib.table.create(__n)
+	local __len: number = #__GUI_CHARS
+	for __idx = 1, __n do
+		local __pick_i: number = __rt.stdlib.math.random(1, __len)
+		__parts[__idx] = __rt.stdlib.string.sub(__GUI_CHARS, __pick_i, __pick_i)
+	end
+	return __rt.stdlib.table.concat(__parts)
+end
+
+function __h.adopt_gui(__gui: ScreenGui): ScreenGui
+	local __env: any = __core.env
+	if __env and __rt.stdlib.type(__env.__adopt) == "function" then
+		return __env.__adopt(__gui)
+	end
+	if __env and __rt.stdlib.type(__env.adopt) == "function" then
+		return __env.adopt(__gui)
+	end
+	if __env and __rt.stdlib.type(__env.__registry) == "function" then
+		local __reg: { Instance } = __env.__registry()
+		__rt.stdlib.table.insert(__reg, __gui)
+	end
+	return __gui
+end
+
+function __h.ensure_plugin_cap(__force_flip: boolean?): ()
+	local __env: any = __core.env
+	if __env and __rt.stdlib.type(__env.__ensure_plugin_cap) == "function" then
+		__env.__ensure_plugin_cap(__force_flip)
+	elseif __env and __rt.stdlib.type(__env.ensure_plugin_cap) == "function" then
+		__env.ensure_plugin_cap(__force_flip)
+	end
+end
+
+function __h.promote_gui(__gui: ScreenGui, __order: number): ()
+	local __env: any = __core.env
+	if __env and __rt.stdlib.type(__env.__promote_gui) == "function" then
+		__env.__promote_gui(__gui, __order)
+	elseif __env and __rt.stdlib.type(__env.promote_gui) == "function" then
+		__env.promote_gui(__gui, __order)
+	end
+end
+
+function __h.prune_registry(__gui: Instance?): ()
+	local __env: any = __core.env
+	if __env and __rt.stdlib.type(__env.__prune_registry) == "function" then
+		__env.__prune_registry(__gui)
+	elseif __env and __rt.stdlib.type(__env.prune_registry) == "function" then
+		__env.prune_registry(__gui)
+	end
+end
+
+function __h.get_notify_gui(): ScreenGui?
+	return __core.notify.gui or __core.env.notify_gui
+end
+
+function __h.get_notify_scale(): UIScale?
+	return __core.notify.scale
+end
+
+function __h.get_genv(): { [string]: any }?
+	if __rt.exec.getgenv ~= nil then
+		local __ok: boolean, __env: any = __rt.stdlib.pcall(__rt.exec.getgenv)
+		if __ok and __rt.stdlib.type(__env) == "table" then
+			return __env
+		end
+	end
+	return nil
+end
+
+function __h.run_cleanup_key(__key_name: string?): ()
+	local __st = __rt.stdlib
+	if __st.type(__key_name) ~= "string" or __key_name == "" then
+		return
+	end
+	local __genv: { [string]: any }? = __h.get_genv()
+	local __genv_fn: any = nil
+	if __genv ~= nil then
+		__genv_fn = __st.rawget(__genv, __key_name)
+		if __genv_fn ~= nil then
+			__st.rawset(__genv, __key_name, nil)
+		end
+	end
+	local __g_table: any = _G
+	local __g_fn: any = nil
+	if __st.type(__g_table) == "table" then
+		__g_fn = __st.rawget(__g_table, __key_name)
+		if __g_fn ~= nil then
+			__st.rawset(__g_table, __key_name, nil)
+		end
+	end
+	if __st.type(__genv_fn) == "function" then
+		__st.pcall(__genv_fn)
+	end
+	if __st.type(__g_fn) == "function" and __g_fn ~= __genv_fn then
+		__st.pcall(__g_fn)
+	end
+end
+
+function __h.call_media(__method_internal: string, __method_pascal: string, ...: any): ...any
+	local __media: any = __core.media or __zenthra.Media
+	if __rt.stdlib.type(__media) ~= "table" then
+		return nil
+	end
+	local __fn: any = __media[__method_internal] or __media[__method_pascal]
+	if __rt.stdlib.type(__fn) == "function" then
+		return __fn(...)
+	end
+	return nil
+end
+
+local function __open(__raw_config: __window_config?): __window_api
+	local __ctor = __rt.ctor
+	local __stdlib = __rt.stdlib
+	local __svc = __rt.svc
+	local __layout = __core.layout
+	local __util: any = __core.util
+	local __theme_mod: any = __core.theme
+	local __config_mod: any = __core.config
+	local __notify_mod: any = __core.notify
+	local __binds_mod: any = __core.binds
+	local __enum = __stdlib.enum
+
+	__h.ensure_plugin_cap(false)
+
+	local __cfg: { [string]: any } = if __stdlib.type(__raw_config) == "table" then (__raw_config :: any) else {}
+
+	local __cfg_folder: any = __h.pick(__cfg, "ConfigFolder", "config_folder")
+	local __cfg_name: any = __h.pick(__cfg, "ConfigName", "config_name")
+	if __cfg_folder ~= false then
+		local __folder_str: string = if __stdlib.type(__cfg_folder) == "string" and __cfg_folder ~= ""
+			then __cfg_folder
+			else "Zenthra"
+		local __name_str: string = if __stdlib.type(__cfg_name) == "string" and __cfg_name ~= ""
+			then __cfg_name
+			else "config"
+		if __config_mod and __stdlib.type(__config_mod.__setup) == "function" then
+			__config_mod.__setup(__folder_str, __name_str)
+		end
+		local __loaded: any = if __config_mod and __stdlib.type(__config_mod.__load) == "function"
+			then __config_mod.__load()
+			else {}
+		__core.state.saved = if __stdlib.type(__loaded) == "table" then __loaded else {}
+		for __flag: string, __val: any in __stdlib.pairs(__core.state.saved) do
+			__zenthra.Flags[__flag] = __val
+		end
+		local __saved_notify_pos: any = __core.state.saved.zenthra_notify_position
+		if
+			__stdlib.type(__saved_notify_pos) == "string"
+			and __notify_mod
+			and __stdlib.type(__notify_mod.__set_position) == "function"
+		then
+			__notify_mod.__set_position(__saved_notify_pos)
+		end
+	end
+
+	local __cfg_media_folder: any = __h.pick(__cfg, "MediaFolder", "media_folder")
+	if __stdlib.type(__cfg_media_folder) == "string" and __cfg_media_folder ~= "" then
+		__zenthra.MediaFolder = __cfg_media_folder
+		__zenthra.media_folder = __cfg_media_folder
+	end
+
+	local __cfg_sheet_url: any = __h.pick(__cfg, "SheetApiUrl", "sheet_api_url")
+	if __stdlib.type(__cfg_sheet_url) == "string" and __cfg_sheet_url ~= "" then
+		__zenthra.SheetApiUrl = __cfg_sheet_url
+		__zenthra.sheet_api_url = __cfg_sheet_url
+	end
+
+	local __win: any = {}
+	local __tabs_list: { __tab_api } = {}
+	__win.Tabs = __tabs_list
+	__win.tabs = __tabs_list
+	__win.ActiveTab = nil
+	__win.active_tab = nil
+	__win.Open = true
+	__win.open = true
+
+	local __raw_toggle_key: any = __h.pick(__cfg, "ToggleKey", "toggle_key")
+	local __resolved_toggle_key: EnumItem? = nil
+	if __stdlib.typeof(__raw_toggle_key) == "EnumItem" then
+		__resolved_toggle_key = __raw_toggle_key
+	elseif __raw_toggle_key ~= nil and __stdlib.type(__util.__to_key_code) == "function" then
+		__resolved_toggle_key = __util.__to_key_code(__raw_toggle_key)
+	end
+	local __tracked_toggle_key: EnumItem = __resolved_toggle_key or __enum.KeyCode.RightShift
+	__win.ToggleKey = __tracked_toggle_key
+	__win.toggle_key = __tracked_toggle_key
+
+	local function __sync_toggle_key(): EnumItem
+		if __win.toggle_key ~= __tracked_toggle_key then
+			__tracked_toggle_key = __win.toggle_key
+			__win.ToggleKey = __tracked_toggle_key
+		elseif __win.ToggleKey ~= __tracked_toggle_key then
+			__tracked_toggle_key = __win.ToggleKey
+			__win.toggle_key = __tracked_toggle_key
+		end
+		return __tracked_toggle_key
+	end
+
+	local function __set_toggle_key(__kc: EnumItem?): ()
+		if __kc == nil then
+			return
+		end
+		__tracked_toggle_key = __kc
+		__win.ToggleKey = __kc
+		__win.toggle_key = __kc
+	end
+
+	local __cfg_cleanup_key: any = __h.pick(__cfg, "CleanupKey", "cleanup_key")
+	local __initial_cleanup_key: string? = if __stdlib.type(__cfg_cleanup_key) == "string" and __cfg_cleanup_key ~= ""
+		then __cfg_cleanup_key
+		else nil
+	__win.CleanupKey = __initial_cleanup_key
+	__win.cleanup_key = __initial_cleanup_key
+
+	local __cfg_on_destroy: any = __h.pick(__cfg, "OnDestroy", "on_destroy")
+	local __initial_on_destroy: (() -> ())? = if __stdlib.type(__cfg_on_destroy) == "function"
+		then __cfg_on_destroy
+		else nil
+	__win.OnDestroy = __initial_on_destroy
+	__win.on_destroy = __initial_on_destroy
+
+	local function __resolve_on_destroy(): (() -> ())?
+		local __picked_fn: any = nil
+		if __win.on_destroy ~= __initial_on_destroy then
+			__picked_fn = __win.on_destroy
+		elseif __win.OnDestroy ~= __initial_on_destroy then
+			__picked_fn = __win.OnDestroy
+		else
+			__picked_fn = __initial_on_destroy
+		end
+		return if __stdlib.type(__picked_fn) == "function" then __picked_fn else nil
+	end
+
+	local function __resolve_cleanup_key(): string?
+		local __picked_key: any = nil
+		if __win.cleanup_key ~= __initial_cleanup_key then
+			__picked_key = __win.cleanup_key
+		elseif __win.CleanupKey ~= __initial_cleanup_key then
+			__picked_key = __win.CleanupKey
+		else
+			__picked_key = __initial_cleanup_key
+		end
+		return if __stdlib.type(__picked_key) == "string" and __picked_key ~= "" then __picked_key else nil
+	end
+
+	local function __teardown_bridge(): ()
+		local __fn: (() -> ())? = __resolve_on_destroy()
+		local __key: string? = __resolve_cleanup_key()
+		__win.OnDestroy = nil
+		__win.on_destroy = nil
+		__win.CleanupKey = nil
+		__win.cleanup_key = nil
+		if __fn ~= nil then
+			__stdlib.pcall(__fn)
+		end
+		__h.run_cleanup_key(__key)
+	end
+	__core.state.on_destroy = __teardown_bridge
+
+	local __genv_open: { [string]: any }? = __h.get_genv()
+	local __env_teardown: any = (__core.env :: any).__teardown
+	if __genv_open ~= nil and __stdlib.type(__env_teardown) == "function" then
+		__stdlib.rawset(__genv_open, "__ZenthraTeardown", __env_teardown)
+	end
+
+	local __cfg_accent: any = __h.pick(__cfg, "Accent", "accent")
+	if __stdlib.typeof(__cfg_accent) == "Color3" and __theme_mod and __stdlib.type(__theme_mod.__set_accent) == "function" then
+		__theme_mod.__set_accent(__cfg_accent)
+	end
+
+	local __cfg_theme: any = __h.pick(__cfg, "Theme", "theme")
+	if __stdlib.type(__cfg_theme) == "table" and __theme_mod and __stdlib.type(__theme_mod.__set) == "function" then
+		__theme_mod.__set(__cfg_theme)
+	end
+
+	local __gui_order: number = __core.env.gui_display_order
+	local __screen: ScreenGui = __h.adopt_gui(__util.__create("ScreenGui", {
+		Name = __h.random_name(),
+		ResetOnSpawn = false,
+		IgnoreGuiInset = true,
+		AutoLocalize = false,
+		DisplayOrder = __gui_order,
+		ZIndexBehavior = __enum.ZIndexBehavior.Sibling,
+	}))
+	__stdlib.pcall(function()
+		(__screen :: any).Modal = false
+	end)
+	__h.promote_gui(__screen, __gui_order)
+
+	__stdlib.pcall(function()
+		local __order_conn: RBXScriptConnection = __screen:GetPropertyChangedSignal("DisplayOrder"):Connect(
+			function()
+				if __screen.DisplayOrder < __gui_order then
+					__screen.DisplayOrder = __gui_order
+				end
+			end
+		)
+		__stdlib.table.insert(__core.state.connections, __order_conn)
+	end)
+	__win.Screen = __screen
+	__win.screen = __screen
+
+	local __layer: Frame = __util.__create("Frame", {
+		Name = "Layer",
+		AnchorPoint = __ctor.v2(0.5, 0.5),
+		Position = __ctor.u2_scl(0.5, 0.5),
+		Size = __ctor.u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		Active = false,
+		Parent = __screen,
+	})
+
+	local __scaler: UIScale = __util.__create("UIScale", { Scale = 1, Parent = __layer })
+	__win.Scale = __scaler
+	__win.scale = __scaler
+
+	local __viewport_conn: RBXScriptConnection? = nil
+	local function __fit_scale()
+		local __cam: Camera? = __svc.workspace.CurrentCamera
+		local __viewport: Vector2 = if __cam ~= nil then __cam.ViewportSize else __ctor.v2(1280, 720)
+		local __margin: number = if __core.env.mobile then 30 else 90
+		local __next_scale: number = __stdlib.math.clamp(
+			__stdlib.math.min(
+				__viewport.X / (__layout.width + __margin),
+				__viewport.Y / (__layout.height + __margin)
+			),
+			0.4,
+			1
+		)
+		__scaler.Scale = __next_scale
+		local __n_scale: UIScale? = __h.get_notify_scale()
+		if __n_scale ~= nil then
+			__n_scale.Scale = __next_scale
+		end
+	end
+
+	local function __bind_viewport_scale(): ()
+		if __viewport_conn ~= nil then
+			__stdlib.pcall(__viewport_conn.Disconnect, __viewport_conn)
+			__viewport_conn = nil
+		end
+		local __cam: Camera? = __svc.workspace.CurrentCamera
+		if __cam ~= nil then
+			local __conn: RBXScriptConnection = __cam:GetPropertyChangedSignal("ViewportSize"):Connect(__fit_scale)
+			__viewport_conn = __conn
+			__stdlib.table.insert(__core.state.connections, __conn)
+		end
+		__fit_scale()
+	end
+	__bind_viewport_scale()
+	__util.__connect(__svc.workspace:GetPropertyChangedSignal("CurrentCamera"), __bind_viewport_scale)
+
+	local __root_scale: UIScale = __util.__create("UIScale", { Scale = __REST_SCALE })
+	local __holder: Frame = __util.__create("Frame", {
+		Name = "Holder",
+		AnchorPoint = __ctor.v2(0.5, 0.5),
+		Position = __ctor.u2_scl(0.5, 0.5),
+		Size = __ctor.u2_off(__layout.width, __layout.height),
+		BackgroundTransparency = 1,
+		Visible = false,
+		Parent = __layer,
+	}, { __root_scale })
+	__win.Holder = __holder
+	__win.holder = __holder
+	__win.RootScale = __root_scale
+	__win.root_scale = __root_scale
+
+	local __shadow: ImageLabel = __util.__create("ImageLabel", {
+		Name = "Shadow",
+		AnchorPoint = __ctor.v2(0.5, 0.5),
+		Position = __ctor.u2_scl(0.5, 0.5),
+		Size = __ctor.u2(1, 97, 1, 111),
+		BackgroundTransparency = 1,
+		Image = "rbxassetid://17290899982",
+		ImageColor3 = __ctor.c3(0, 0, 0),
+		ImageTransparency = 1,
+		Parent = __holder,
+	})
+
+	local __root: CanvasGroup = __util.__create("CanvasGroup", {
+		Name = "Root",
+		Size = __ctor.u2_scl(1, 1),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		GroupTransparency = 1,
+		Parent = __holder,
+	}, { __util.__corner(13), __util.__stroke("border", 1.2, 0.35) })
+	__h.bind_theme(__root, "BackgroundColor3", "background")
+	__win.Root = __root
+	__win.root = __root
+
+	local __bg_canvas: CanvasGroup = __util.__create("CanvasGroup", {
+		Name = "VLBackground",
+		Size = __ctor.u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		GroupTransparency = 0,
+		Visible = false,
+		ZIndex = 0,
+		Parent = __root,
+	}, { __util.__corner(13) })
+	__win.BgCanvas = __bg_canvas
+	__win.bg_canvas = __bg_canvas
+
+	local __bg_video: VideoFrame = __util.__create("VideoFrame", {
+		Name = "Video",
+		Size = __ctor.u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Visible = false,
+		Looped = true,
+		Volume = 0,
+		ZIndex = 1,
+		Parent = __bg_canvas,
+	})
+	__win.BgVideo = __bg_video
+	__win.bg_video = __bg_video
+
+	local __wallpaper: ImageLabel = __util.__create("ImageLabel", {
+		Name = "Image",
+		Size = __ctor.u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Image = "",
+		ImageTransparency = 1,
+		ScaleType = __enum.ScaleType.Stretch,
+		Visible = true,
+		ZIndex = 2,
+		Parent = __bg_canvas,
+	})
+	__win.Wallpaper = __wallpaper
+	__win.wallpaper = __wallpaper
+
+	local __top_glow: Frame = __util.__create("Frame", {
+		Name = "TopGlow",
+		Size = __ctor.u2(1, 0, 0, 74),
+		BackgroundTransparency = 0.94,
+		BorderSizePixel = 0,
+		ZIndex = 3,
+		Parent = __root,
+	}, { __util.__gradient(nil, __util.__fade(0, 0.45, 1, 1), 90) })
+	__h.bind_theme(__top_glow, "BackgroundColor3", "accent")
+
+	local __topbar: Frame = __util.__create("Frame", {
+		Name = "Topbar",
+		Size = __ctor.u2(1, 0, 0, __layout.topbar_h),
+		BackgroundTransparency = 1,
+		Active = true,
+		ZIndex = 4,
+		Parent = __root,
+	})
+
+	local __title_group: Frame = __util.__create("Frame", {
+		Position = __ctor.u2(0, 18, 0.5, 0),
+		AnchorPoint = __ctor.v2(0, 0.5),
+		Size = __ctor.u2_off(0, 18),
+		AutomaticSize = __enum.AutomaticSize.X,
+		BackgroundTransparency = 1,
+		Parent = __topbar,
+	}, {
+		__util.__create("UIListLayout", {
+			Padding = __ctor.u(0, 7),
+			FillDirection = __enum.FillDirection.Horizontal,
+			VerticalAlignment = __enum.VerticalAlignment.Center,
+			SortOrder = __enum.SortOrder.LayoutOrder,
+		}),
+	})
+
+	local __cfg_title: any = __h.pick(__cfg, "Title", "title", "Name", "name")
+	local __title_text: string = if __stdlib.type(__cfg_title) == "string" and __cfg_title ~= ""
+		then __cfg_title
+		else "Zenthra"
+	local __title_label: TextLabel = __util.__label({
+		Text = __title_text,
+		TextSize = 14,
+		Weight = __layout.weight.Bold,
+		AutomaticSize = __enum.AutomaticSize.X,
+		Size = __ctor.u2_off(0, 16),
+		LayoutOrder = 1,
+		Parent = __title_group,
+	})
+
+	local __cfg_subtitle: any = __h.pick(__cfg, "Subtitle", "SubTitle", "subtitle", "sub_title")
+	local __subtitle_label: TextLabel? = nil
+	if __stdlib.type(__cfg_subtitle) == "string" and __cfg_subtitle ~= "" then
+		__subtitle_label = __util.__label({
+			Text = __cfg_subtitle,
+			TextSize = 11,
+			ColorKey = "muted",
+			AutomaticSize = __enum.AutomaticSize.X,
+			Size = __ctor.u2_off(0, 14),
+			LayoutOrder = 2,
+			Parent = __title_group,
+		})
+	end
+
+	local function __top_button(__offset: number, __glyph_name: string, __color_key: string?): TextButton
+		local __btn: TextButton = __util.__create("TextButton", {
+			Text = "",
+			AutoButtonColor = false,
+			AnchorPoint = __ctor.v2(1, 0.5),
+			Position = __ctor.u2(1, -__offset, 0.5, 0),
+			Size = __ctor.u2_off(26, 26),
+			BackgroundTransparency = 1,
+			BorderSizePixel = 0,
+			Parent = __topbar,
+		}, { __util.__corner(7) })
+		__h.bind_theme(__btn, "BackgroundColor3", "surface_alt")
+
+		local __glyph: ImageLabel = __util.__image({
+			Image = __glyph_name,
+			Size = __ctor.u2_off(13, 13),
+			AnchorPoint = __ctor.v2(0.5, 0.5),
+			Position = __ctor.u2_scl(0.5, 0.5),
+			ImageTransparency = 0.25,
+			ColorKey = "sub_text",
+			Parent = __btn,
+		})
+
+		local __hover_key: string = __color_key or "text"
+		__util.__hover(__btn, function()
+			__util.__tween(__btn, { BackgroundTransparency = 0.25 }, 0.16)
+			__util.__tween(__glyph, { ImageColor3 = __h.theme_color(__hover_key), ImageTransparency = 0 }, 0.16)
+		end, function()
+			__util.__tween(__btn, { BackgroundTransparency = 1 }, 0.2)
+			__util.__tween(__glyph, { ImageColor3 = __h.theme_color("sub_text"), ImageTransparency = 0.25 }, 0.2)
+		end)
+
+		return __btn
+	end
+
+	local __minimize_button: TextButton = __top_button(14, "minus", nil)
+
+	local __search: Frame = __util.__create("Frame", {
+		AnchorPoint = __ctor.v2(1, 0.5),
+		Position = __ctor.u2(1, -48, 0.5, 0),
+		Size = __ctor.u2_off(150, 27),
+		BackgroundTransparency = 0.45,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
+		Parent = __topbar,
+	}, { __util.__corner(7), __util.__stroke("border_soft", 1, 0.25) })
+	__h.bind_theme(__search, "BackgroundColor3", "surface")
+
+	__util.__image({
+		Image = "search",
+		Size = __ctor.u2_off(12, 12),
+		AnchorPoint = __ctor.v2(0, 0.5),
+		Position = __ctor.u2(0, 9, 0.5, 0),
+		ImageTransparency = 0.2,
+		ColorKey = "muted",
+		Parent = __search,
+	})
+
+	local __search_box: TextBox = __util.__create("TextBox", {
+		Text = "",
+		PlaceholderText = "Search",
+		ClearTextOnFocus = false,
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		TextWrapped = false,
+		TextTruncate = __enum.TextTruncate.AtEnd,
+		FontFace = __util.__font(__layout.weight.Medium),
+		TextSize = 11.5,
+		TextXAlignment = __enum.TextXAlignment.Left,
+		Position = __ctor.u2(0, 27, 0, 0),
+		Size = __ctor.u2(1, -34, 1, 0),
+		Parent = __search,
+	})
+	__h.bind_theme(__search_box, "TextColor3", "text")
+	__h.bind_theme(__search_box, "PlaceholderColor3", "muted")
+	__win.SearchBox = __search_box
+	__win.search_box = __search_box
+
+	local __top_divider: Frame = __util.__create("Frame", {
+		Position = __ctor.u2(0, 0, 0, __layout.topbar_h),
+		Size = __ctor.u2(1, 0, 0, 1),
+		BackgroundTransparency = 0.55,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = __root,
+	})
+	__h.bind_theme(__top_divider, "BackgroundColor3", "border")
+
+	local __sidebar: Frame = __util.__create("Frame", {
+		Name = "Sidebar",
+		Position = __ctor.u2(0, 0, 0, __layout.topbar_h + 1),
+		Size = __ctor.u2(0, __layout.sidebar_w, 1, -(__layout.topbar_h + 1)),
+		BackgroundTransparency = __SIDEBAR_BASE_TRANSPARENCY,
+		BorderSizePixel = 0,
+		ZIndex = 4,
+		Parent = __root,
+	}, { __util.__gradient(nil, __util.__fade(0.1, 0.4, 0.7), 90) })
+	__h.bind_theme(__sidebar, "BackgroundColor3", "surface")
+	__win.Sidebar = __sidebar
+	__win.sidebar = __sidebar
+
+	local __side_divider: Frame = __util.__create("Frame", {
+		AnchorPoint = __ctor.v2(1, 0),
+		Position = __ctor.u2(1, 0, 0, 0),
+		Size = __ctor.u2(0, 1, 1, 0),
+		BackgroundTransparency = 0.55,
+		BorderSizePixel = 0,
+		Parent = __sidebar,
+	})
+	__h.bind_theme(__side_divider, "BackgroundColor3", "border")
+
+	local __tab_scroll: ScrollingFrame = __util.__create("ScrollingFrame", {
+		Position = __ctor.u2(0, 12, 0, 12),
+		Size = __ctor.u2(1, -24, 1, -24),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 0,
+		AutomaticCanvasSize = __enum.AutomaticSize.Y,
+		CanvasSize = __ctor.u2(0, 0, 0, 0),
+		ScrollingDirection = __enum.ScrollingDirection.Y,
+		Parent = __sidebar,
+	})
+
+	local __indicator: Frame = __util.__create("Frame", {
+		Name = "Indicator",
+		Size = __ctor.u2(1, -(__layout.tab_pad * 2), 0, __layout.tab_h),
+		BackgroundTransparency = 0.82,
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 1,
+		Parent = __tab_scroll,
+	}, { __util.__corner(7), __util.__gradient(nil, __util.__fade(0.1, 0.55, 1), 0) })
+	__h.bind_theme(__indicator, "BackgroundColor3", "accent")
+	__win.Indicator = __indicator
+	__win.indicator = __indicator
+	__win.TabIndicatorTween = nil
+	__win.tab_indicator_tween = nil
+
+	local __indicator_bar: Frame = __util.__create("Frame", {
+		AnchorPoint = __ctor.v2(0, 0.5),
+		Position = __ctor.u2(0, 0, 0.5, 0),
+		Size = __ctor.u2_off(2, 16),
+		BorderSizePixel = 0,
+		Parent = __indicator,
+	}, { __util.__corner(2) })
+	__h.bind_theme(__indicator_bar, "BackgroundColor3", "accent")
+
+	local __tab_holder: Frame = __util.__create("Frame", {
+		Size = __ctor.u2(1, 0, 0, 0),
+		AutomaticSize = __enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		ZIndex = 2,
+		Parent = __tab_scroll,
+	}, {
+		__util.__list(__layout.tab_gap),
+		__util.__padding(__layout.tab_pad, 0, __layout.tab_pad, __layout.tab_pad),
+	})
+	__win.TabHolder = __tab_holder
+	__win.tab_holder = __tab_holder
+	__win.TabScroll = __tab_scroll
+	__win.tab_scroll = __tab_scroll
+
+	local __content: Frame = __util.__create("Frame", {
+		Name = "Content",
+		Position = __ctor.u2(0, __layout.sidebar_w + 1, 0, __layout.topbar_h + 1),
+		Size = __ctor.u2(1, -(__layout.sidebar_w + 1), 1, -(__layout.topbar_h + 1)),
+		BackgroundTransparency = 1,
+		ZIndex = 4,
+		Parent = __root,
+	})
+	__win.Content = __content
+	__win.content = __content
+
+	local __dragging: boolean = false
+	local __drag_start: Vector3? = nil
+	local __start_position: UDim2? = nil
+	local __drag_moved: boolean = false
+
+	__util.__connect(__topbar.InputBegan, function(__input: InputObject)
+		if __core.window.block_drag then
+			return
+		end
+		local __ut: EnumItem = __input.UserInputType
+		if __ut ~= __enum.UserInputType.MouseButton1 and __ut ~= __enum.UserInputType.Touch then
+			return
+		end
+		__dragging = true
+		__drag_moved = false
+		__drag_start = __input.Position
+		__start_position = __holder.Position
+	end)
+
+	__util.__connect(__svc.user_input.InputChanged, function(__input: InputObject)
+		if not __dragging or __drag_start == nil or __start_position == nil then
+			return
+		end
+		local __ut: EnumItem = __input.UserInputType
+		if __ut ~= __enum.UserInputType.MouseMovement and __ut ~= __enum.UserInputType.Touch then
+			return
+		end
+		local __delta: Vector3 = __input.Position - __drag_start
+		if __delta.Magnitude > 4 then
+			__drag_moved = true
+		end
+		local __inv_scale: number = __stdlib.math.max(__scaler.Scale, 0.01)
+		__holder.Position = __ctor.u2(
+			__start_position.X.Scale,
+			__start_position.X.Offset + __delta.X / __inv_scale,
+			__start_position.Y.Scale,
+			__start_position.Y.Offset + __delta.Y / __inv_scale
+		)
+	end)
+
+	__util.__connect(__svc.user_input.InputEnded, function(__input: InputObject)
+		local __ut: EnumItem = __input.UserInputType
+		if __ut ~= __enum.UserInputType.MouseButton1 and __ut ~= __enum.UserInputType.Touch then
+			return
+		end
+		local __was_click: boolean = __dragging and not __drag_moved
+		__dragging = false
+		if __was_click and __stdlib.type(__win.CompactPillActive) == "function" and __win.CompactPillActive() then
+			__win:Toggle()
+		end
+	end)
+
+	local __page_mod: any = __core.page
+	local __page_create = __page_mod.__create or __page_mod.create
+	local __search_page: CanvasGroup, __search_scroller: ScrollingFrame, __search_left: Frame, __search_right: Frame =
+		__page_create(__content)
+	local _unused_search_scroller = __search_scroller
+
+	local __empty_label: TextLabel = __util.__label({
+		Text = "No modules found",
+		TextSize = 12,
+		ColorKey = "muted",
+		TextXAlignment = __enum.TextXAlignment.Center,
+		Position = __ctor.u2_scl(0, 0.32),
+		Size = __ctor.u2(1, 0, 0, 16),
+		Visible = false,
+		Parent = __search_page,
+	})
+
+	local __searching: boolean = false
+	__util.__connect(__search_box:GetPropertyChangedSignal("Text"), function()
+		local __str = __stdlib.string
+		local __query: string = __str.gsub(__str.gsub(__str.lower(__search_box.Text), "^%s+", ""), "%s+$", "")
+		local __active: boolean = __query ~= ""
+		local __matches: number = 0
+
+		for _, __tab_entry: any in __stdlib.ipairs(__win.Tabs) do
+			local __mods: any = __tab_entry.Modules or __tab_entry.modules
+			if __stdlib.type(__mods) == "table" then
+				for _, __mod: any in __stdlib.ipairs(__mods) do
+					local __kw: string = __mod.Keyword or __mod.keyword or ""
+					local __hit: boolean = __active and __str.find(__kw, __query, 1, true) ~= nil
+					local __mod_frame: Frame = __mod.Frame or __mod.frame
+					local __target: Instance = __mod.Column or __mod.column
+					if __hit then
+						__matches = __matches + 1
+						__mod_frame.LayoutOrder = __matches
+						__target = if (__matches % 2 == 1) then __search_left else __search_right
+					else
+						__mod_frame.LayoutOrder = __mod.LayoutOrder or __mod.layout_order or 0
+					end
+					if __mod_frame.Parent ~= __target then
+						__mod_frame.Parent = __target
+					end
+				end
+			end
+		end
+
+		__empty_label.Visible = __active and __matches == 0
+
+		if __active == __searching then
+			return
+		end
+		__searching = __active
+
+		local __active_tab: any = __win.ActiveTab or __win.active_tab
+		if __active then
+			if __active_tab ~= nil then
+				local __ap: CanvasGroup = __active_tab.Page or __active_tab.page
+				__ap.Visible = false
+			end
+			__search_page.Visible = true
+			__search_page.GroupTransparency = 1
+			__util.__tween(__search_page, { GroupTransparency = 0 }, 0.22)
+		else
+			__search_page.Visible = false
+			if __active_tab ~= nil then
+				local __ap: CanvasGroup = __active_tab.Page or __active_tab.page
+				__ap.Visible = true
+				__ap.GroupTransparency = 0
+			end
+		end
+	end)
+
+	local __minimized: boolean = false
+
+	local function __hide_on_minimize_enabled(): boolean
+		return __zenthra.Flags.zenthra_hide_minimized == true
+	end
+
+	local function __compact_enabled(): boolean
+		return __zenthra.Flags.zenthra_compact_minimized == true
+	end
+
+	local function __compact_width(): number
+		local __cur_scale: number = __scaler.Scale * (if __root_scale ~= nil then __root_scale.Scale else 1)
+		local __text_w: number = __title_label.AbsoluteSize.X / __stdlib.math.max(__cur_scale, 0.01)
+		return __stdlib.math.clamp(__stdlib.math.floor(__text_w + 40), 110, __layout.width)
+	end
+
+	local function __rest_size(): UDim2
+		if not __minimized then
+			return __ctor.u2_off(__layout.width, __layout.height)
+		end
+		local __w: number = if __compact_enabled() then __compact_width() else __layout.width
+		return __ctor.u2_off(__w, __layout.topbar_h)
+	end
+
+	local function __shadow_rest(): UDim2
+		return __ctor.u2(1, 97, 1, 111)
+	end
+
+	local function __apply_compact_chrome(): ()
+		local __compact: boolean = __minimized and __compact_enabled()
+		__search.Visible = not __compact
+		__minimize_button.Visible = not __compact
+		if __subtitle_label ~= nil then
+			__subtitle_label.Visible = not __compact
+		end
+		__title_group.AnchorPoint = if __compact then __ctor.v2(0.5, 0.5) else __ctor.v2(0, 0.5)
+		__title_group.Position = if __compact then __ctor.u2_scl(0.5, 0.5) else __ctor.u2(0, 18, 0.5, 0)
+	end
+
+	local __mouse_unlock_bind: string = __h.random_name()
+	__core.state.ui_mouse_bind = __mouse_unlock_bind
+	local __mouse_unlock_bound: boolean = false
+
+	local function __is_first_person_camera(): boolean
+		if __core.state.thirdperson_active == true then
+			return false
+		end
+		local __lp = __svc.local_player
+		if __lp ~= nil and __lp.CameraMode == __enum.CameraMode.LockFirstPerson then
+			return true
+		end
+		local __cam: Camera? = __svc.workspace.CurrentCamera
+		if __cam == nil then
+			return false
+		end
+		return (__cam.CFrame.Position - __cam.Focus.Position).Magnitude < 1.25
+	end
+
+	local function __unbind_mouse_unlock(): ()
+		if __mouse_unlock_bound then
+			__mouse_unlock_bound = false
+			__stdlib.pcall(function()
+				__svc.run:UnbindFromRenderStep(__mouse_unlock_bind)
+			end)
+		end
+		__core.state.ui_cursor_unlocked = false
+		__core.state.ui_orbit_lock = false
+	end
+
+	local function __step_mouse_unlock()
+		if not (__win.Open == true and __holder.Visible and not __minimized) then
+			__unbind_mouse_unlock()
+			return
+		end
+		local __uis = __svc.user_input
+		local __rmb: boolean = __uis:IsMouseButtonPressed(__enum.UserInputType.MouseButton2)
+		local __alt: boolean = __uis:IsKeyDown(__enum.KeyCode.LeftAlt)
+			or __uis:IsKeyDown(__enum.KeyCode.RightAlt)
+
+		local __shooter_locked: boolean? = nil
+		local __lock_fn: (() -> boolean)? = __core.state.get_shooter_mouse_locked
+		if __stdlib.type(__lock_fn) == "function" then
+			local __ok_lock: boolean, __res_lock: any = __stdlib.pcall(__lock_fn)
+			if __ok_lock and __res_lock ~= nil then
+				__shooter_locked = __res_lock == true
+			end
+		end
+
+		local __want_behavior: EnumItem
+		if __shooter_locked ~= nil then
+			if not __shooter_locked then
+				__core.state.ui_cursor_unlocked = true
+				__core.state.ui_orbit_lock = false
+				__want_behavior = __enum.MouseBehavior.Default
+			else
+				__core.state.ui_cursor_unlocked = __alt
+				__core.state.ui_orbit_lock = false
+				__want_behavior = if __alt then __enum.MouseBehavior.Default else __enum.MouseBehavior.LockCenter
+			end
+		else
+			local __fp: boolean = __is_first_person_camera()
+			__core.state.ui_cursor_unlocked = (__fp and __alt) or (not __fp and not __rmb)
+			__core.state.ui_orbit_lock = (not __fp) and __rmb
+			if __fp then
+				__want_behavior = if __alt then __enum.MouseBehavior.Default else __enum.MouseBehavior.LockCenter
+			elseif __rmb then
+				__want_behavior = __enum.MouseBehavior.LockCurrentPosition
+			else
+				__want_behavior = __enum.MouseBehavior.Default
+			end
+		end
+
+		if __uis.MouseBehavior ~= __want_behavior then
+			__uis.MouseBehavior = __want_behavior
+		end
+	end
+
+	local function __sync_mouse_unlock(): ()
+		local __want: boolean = __win.Open == true and __holder.Visible and not __minimized
+		if __want then
+			if __mouse_unlock_bound then
+				__step_mouse_unlock()
+				return
+			end
+			__mouse_unlock_bound = true
+			__stdlib.pcall(function()
+				__svc.run:UnbindFromRenderStep(__mouse_unlock_bind)
+			end)
+			__step_mouse_unlock()
+			__svc.run:BindToRenderStep(
+				__mouse_unlock_bind,
+				__enum.RenderPriority.Camera.Value + 2,
+				__step_mouse_unlock
+			)
+		else
+			__unbind_mouse_unlock()
+		end
+	end
+
+	local function __set_minimized(__state_val: boolean): ()
+		__minimized = __state_val
+		__apply_compact_chrome()
+		__util.__tween(__holder, { Size = __rest_size() }, 0.4)
+		__util.__tween(
+			__shadow,
+			{ ImageTransparency = if __state_val then 1 else 0.45 },
+			if __state_val then 0.22 else 0.45
+		)
+		__sync_mouse_unlock()
+	end
+
+	local function __compact_pill_active(_self: any?): boolean
+		return __minimized and __compact_enabled()
+	end
+
+	local function __refresh_minimized(_self: any?): ()
+		if not __minimized then
+			return
+		end
+		__apply_compact_chrome()
+		__util.__tween(__holder, { Size = __rest_size() }, 0.3)
+	end
+
+	local __visibility_tween: Tween? = nil
+	local __shadow_tween: Tween? = nil
+	local __scale_tween: Tween? = nil
+
+	local function __set_visible(__first: any, __second: any?): ()
+		local __next_state: boolean = if __first == __win then (__second == true) else (__first == true)
+		__win.Open = __next_state
+		__win.open = __next_state
+
+		if __visibility_tween ~= nil then
+			__visibility_tween:Cancel()
+			__visibility_tween = nil
+		end
+		if __shadow_tween ~= nil then
+			__shadow_tween:Cancel()
+			__shadow_tween = nil
+		end
+		if __scale_tween ~= nil then
+			__scale_tween:Cancel()
+			__scale_tween = nil
+		end
+
+		if __next_state then
+			if __minimized then
+				__minimized = false
+				__apply_compact_chrome()
+			end
+			__holder.Visible = true
+			__shadow.Visible = true
+			__holder.Size = __rest_size()
+			__shadow.Size = __shadow_rest()
+			__root_scale.Scale = __OPEN_SCALE
+			__root.GroupTransparency = 1
+			__shadow.ImageTransparency = 1
+			__scale_tween = __util.__tween(__root_scale, { Scale = __REST_SCALE }, 0.36)
+			__visibility_tween = __util.__tween(__root, { GroupTransparency = 0 }, 0.28)
+			__shadow_tween = __util.__tween(__shadow, { ImageTransparency = 0.45 }, 0.32)
+		else
+			__scale_tween = __util.__tween(
+				__root_scale,
+				{ Scale = __CLOSE_SCALE },
+				0.22,
+				__layout.ease,
+				__layout.ease_in
+			)
+			__visibility_tween = __util.__tween(__root, { GroupTransparency = 1 }, 0.2, __layout.ease, __layout.ease_in)
+			__shadow_tween = __util.__tween(
+				__shadow,
+				{ ImageTransparency = 1 },
+				0.2,
+				__layout.ease,
+				__layout.ease_in
+			)
+			__stdlib.task.delay(0.22, function()
+				if not __win.Open and not __win._destroying then
+					__holder.Visible = false
+					__shadow.Visible = false
+					__root_scale.Scale = __REST_SCALE
+					__sync_mouse_unlock()
+				end
+			end)
+		end
+		__sync_mouse_unlock()
+	end
+
+	local function __toggle(_self: any?): ()
+		if __hide_on_minimize_enabled() then
+			if __win.Open and __holder.Visible then
+				__set_visible(__win, false)
+			else
+				__minimized = false
+				__set_visible(__win, true)
+			end
+			return
+		end
+
+		if not __win.Open or not __holder.Visible then
+			__minimized = false
+			__set_visible(__win, true)
+			return
+		end
+
+		__set_minimized(not __minimized)
+	end
+
+	local function __destroy(_self: any?): ()
+		if __win._destroying then
+			return
+		end
+		__win._destroying = true
+		__win.Open = false
+		__win.open = false
+		__unbind_mouse_unlock()
+		__core.state.ui_mouse_bind = nil
+
+		if __visibility_tween ~= nil then
+			__stdlib.pcall(__visibility_tween.Cancel, __visibility_tween)
+			__visibility_tween = nil
+		end
+		if __shadow_tween ~= nil then
+			__stdlib.pcall(__shadow_tween.Cancel, __shadow_tween)
+			__shadow_tween = nil
+		end
+		if __scale_tween ~= nil then
+			__stdlib.pcall(__scale_tween.Cancel, __scale_tween)
+			__scale_tween = nil
+		end
+
+		__stdlib.pcall(__h.call_media, "__stop", "Stop", __win)
+
+		local __cleanup_fn: (() -> ())? = __resolve_on_destroy()
+		local __active_cleanup_key: string? = __resolve_cleanup_key()
+		__win.OnDestroy = nil
+		__win.on_destroy = nil
+		__win.CleanupKey = nil
+		__win.cleanup_key = nil
+
+		if
+			__core.state.on_destroy == __initial_on_destroy
+			or __core.state.on_destroy == __cleanup_fn
+			or __core.state.on_destroy == __teardown_bridge
+		then
+			__core.state.on_destroy = nil
+		end
+
+		if __cleanup_fn ~= nil then
+			__stdlib.pcall(__cleanup_fn)
+		end
+		__h.run_cleanup_key(__active_cleanup_key)
+
+		if __config_mod and __stdlib.type(__config_mod.__save) == "function" then
+			__stdlib.pcall(__config_mod.__save)
+		end
+
+		for __idx: number, __entry: __window_api in __stdlib.ipairs(__zenthra.Windows) do
+			if __entry == __win then
+				__stdlib.table.remove(__zenthra.Windows, __idx)
+				break
+			end
+		end
+
+		local __no_windows_left: boolean = #__zenthra.Windows == 0
+		local __n_gui: ScreenGui? = __h.get_notify_gui()
+		if __no_windows_left then
+			for _, __conn: RBXScriptConnection in __stdlib.ipairs(__core.state.connections) do
+				__stdlib.pcall(function()
+					__conn:Disconnect()
+				end)
+			end
+			__stdlib.table.clear(__core.state.connections)
+			__stdlib.table.clear(__zenthra.Options)
+			__stdlib.table.clear(__core.state.theme_bindings)
+			__stdlib.table.clear(__zenthra.Binds)
+			__stdlib.table.clear(__core.binds.listeners)
+			__core.binds.binding = false
+			local __genv: { [string]: any }? = __h.get_genv()
+			if __genv ~= nil then
+				__stdlib.rawset(__genv, "__ZenthraTeardown", nil)
+			end
+		else
+			local __bindings = __core.state.theme_bindings
+			for __idx = #__bindings, 1, -1 do
+				local __entry = __bindings[__idx]
+				local __inst: any = __entry and __entry.instance
+				if __stdlib.typeof(__inst) ~= "Instance" or __inst.Parent == nil then
+					__stdlib.table.remove(__bindings, __idx)
+				else
+					local __ok_d: boolean, __is_d: any = __stdlib.pcall(__inst.IsDescendantOf, __inst, __screen)
+					if __ok_d and __is_d == true then
+						__stdlib.table.remove(__bindings, __idx)
+					end
+				end
+			end
+		end
+
+		__h.prune_registry(__screen)
+		if __no_windows_left and __n_gui ~= nil then
+			__h.prune_registry(__n_gui)
+		end
+
+		__util.__tween(__root, { GroupTransparency = 1 }, 0.2)
+		__util.__tween(__root_scale, { Scale = 0.9 }, 0.2)
+		__stdlib.task.delay(0.24, function()
+			__stdlib.pcall(__screen.Destroy, __screen)
+			if __no_windows_left and __n_gui ~= nil then
+				__stdlib.pcall(__n_gui.Destroy, __n_gui)
+				__core.notify.gui = nil
+				__core.env.notify_gui = nil
+			end
+		end)
+	end
+
+	local function __tab(__first: any, __second: any?): __tab_api
+		local __tab_cfg: __tab_config = if __first == __win
+			then (if __stdlib.type(__second) == "table" then __second else {})
+			else (if __stdlib.type(__first) == "table" then __first else {})
+		__h.ensure_plugin_cap(false)
+		local __tab_mod: any = __core.tab
+		local __tab_create = __tab_mod.__create or __tab_mod.create
+		return __tab_create(__win, __tab_cfg)
+	end
+
+	local function __notify(__first: any, ...: any): any
+		if __first == __win then
+			return __notify_mod.__push(...)
+		end
+		return __notify_mod.__push(__first, ...)
+	end
+
+	__win.CompactPillActive = __compact_pill_active
+	__win.compact_pill_active = __compact_pill_active
+	__win.RefreshMinimized = __refresh_minimized
+	__win.refresh_minimized = __refresh_minimized
+	__win.Toggle = __toggle
+	__win.toggle = __toggle
+	__win.SetVisible = __set_visible
+	__win.set_visible = __set_visible
+	__win.Destroy = __destroy
+	__win.destroy = __destroy
+	__win.Tab = __tab
+	__win.tab = __tab
+	__win.CreateTab = __tab
+	__win.create_tab = __tab
+	__win.Notify = __notify
+	__win.notify = __notify
+
+	__util.__connect(__minimize_button.MouseButton1Click, function()
+		__toggle(__win)
+	end)
+
+	__util.__connect(__svc.user_input.InputBegan, function(__input: InputObject, __processed: boolean)
+		if __processed or __binds_mod.binding then
+			return
+		end
+		if __input.KeyCode == __sync_toggle_key() then
+			__toggle(__win)
+		end
+	end)
+
+	if __core.env.mobile then
+		local __handle: TextButton = __util.__create("TextButton", {
+			Name = "Handle",
+			Text = "",
+			AutoButtonColor = false,
+			AnchorPoint = __ctor.v2(0, 0.5),
+			Position = __ctor.u2(0, 16, 0.28, 0),
+			Size = __ctor.u2_off(46, 46),
+			BackgroundTransparency = 0.05,
+			BorderSizePixel = 0,
+			Parent = __screen,
+		}, { __util.__corner(__ctor.u(1, 0)), __util.__stroke("border", 1, 0.3) })
+		__h.bind_theme(__handle, "BackgroundColor3", "surface")
+
+		local __cfg_icon: any = __h.pick(__cfg, "Icon", "icon")
+		__util.__image({
+			Image = if __stdlib.type(__cfg_icon) == "string" and __cfg_icon ~= "" then __cfg_icon else "sparkles",
+			Size = __ctor.u2_off(20, 20),
+			AnchorPoint = __ctor.v2(0.5, 0.5),
+			Position = __ctor.u2_scl(0.5, 0.5),
+			ColorKey = "accent",
+			Parent = __handle,
+		})
+
+		local __handle_drag: boolean = false
+		local __handle_origin: Vector3? = nil
+		local __handle_start: UDim2? = nil
+		local __handle_moved: boolean = false
+
+		__util.__connect(__handle.InputBegan, function(__input: InputObject)
+			if __input.UserInputType ~= __enum.UserInputType.Touch then
+				return
+			end
+			__handle_drag = true
+			__handle_moved = false
+			__handle_origin = __input.Position
+			__handle_start = __handle.Position
+		end)
+
+		__util.__connect(__svc.user_input.InputChanged, function(__input: InputObject)
+			if not __handle_drag or __input.UserInputType ~= __enum.UserInputType.Touch then
+				return
+			end
+			if __handle_origin == nil or __handle_start == nil then
+				return
+			end
+			local __delta: Vector3 = __input.Position - __handle_origin
+			if __delta.Magnitude > 6 then
+				__handle_moved = true
+			end
+			__handle.Position = __ctor.u2(
+				__handle_start.X.Scale,
+				__handle_start.X.Offset + __delta.X,
+				__handle_start.Y.Scale,
+				__handle_start.Y.Offset + __delta.Y
+			)
+		end)
+
+		__util.__connect(__svc.user_input.InputEnded, function(__input: InputObject)
+			if not __handle_drag or __input.UserInputType ~= __enum.UserInputType.Touch then
+				return
+			end
+			__handle_drag = false
+			if not __handle_moved then
+				__toggle(__win)
+			end
+		end)
+	end
+
+	local __keybind_list: CanvasGroup = __util.__create("CanvasGroup", {
+		Name = "KeybindList",
+		AnchorPoint = __ctor.v2(0, 0.5),
+		Position = __ctor.u2(0, -__KEYBIND_LIST_W, 0.5, 0),
+		Size = __ctor.u2(0, __KEYBIND_LIST_W, 0, 0),
+		AutomaticSize = __enum.AutomaticSize.Y,
+		BackgroundTransparency = 0.02,
+		GroupTransparency = 1,
+		BorderSizePixel = 0,
+		Visible = false,
+		Parent = __layer,
+	}, {
+		__util.__corner(10),
+		__util.__stroke("border", 1, 0.32),
+		__util.__padding(10, 11, 12, 12),
+		__util.__list(5),
+	})
+	__h.bind_theme(__keybind_list, "BackgroundColor3", "surface")
+
+	__util.__label({
+		Text = "KEYBINDS",
+		TextSize = 10,
+		Weight = __layout.weight.Bold,
+		ColorKey = "muted",
+		Size = __ctor.u2(1, 0, 0, 12),
+		LayoutOrder = 0,
+		Parent = __keybind_list,
+	})
+
+	local __keybind_empty: TextLabel = __util.__label({
+		Text = "Nothing bound yet",
+		TextSize = 11,
+		ColorKey = "muted",
+		Size = __ctor.u2(1, 0, 0, 16),
+		LayoutOrder = 1,
+		Parent = __keybind_list,
+	})
+
+	local __keybind_rows: { Frame } = {}
+	local __keybind_list_open: boolean = false
+
+	local function __refresh_keybind_list(): ()
+		for _, __row: Frame in __stdlib.ipairs(__keybind_rows) do
+			__row:Destroy()
+		end
+		__stdlib.table.clear(__keybind_rows)
+
+		local __count: number = 0
+		for _, __entry: any in __stdlib.ipairs(__zenthra.Binds) do
+			local __entry_key: EnumItem? = __entry.Key or __entry.key
+			if __entry_key ~= nil then
+				__count = __count + 1
+				local __row: Frame = __util.__create("Frame", {
+					Size = __ctor.u2(1, 0, 0, 18),
+					BackgroundTransparency = 1,
+					LayoutOrder = __count + 1,
+					Parent = __keybind_list,
+				}, { __util.__flex_row(6) })
+
+				__util.__label({
+					Text = __entry.Label or __entry.label or "",
+					TextSize = 11.5,
+					ColorKey = "sub_text",
+					TextTruncate = __enum.TextTruncate.AtEnd,
+					Size = __ctor.u2(0, 0, 1, 0),
+					LayoutOrder = 1,
+					Parent = __row,
+				}, { __util.__grow() })
+
+				local __chip: Frame = __util.__create("Frame", {
+					Size = __ctor.u2_off(0, 16),
+					AutomaticSize = __enum.AutomaticSize.X,
+					BackgroundTransparency = 0.4,
+					BorderSizePixel = 0,
+					LayoutOrder = 2,
+					Parent = __row,
+				}, {
+					__util.__corner(5),
+					__util.__stroke("border", 1, 0.25),
+					__util.__padding(0, 0, 6, 6),
+				})
+				__h.bind_theme(__chip, "BackgroundColor3", "surface_alt")
+
+				__util.__label({
+					Text = __util.__key_name(__entry_key),
+					TextSize = 10,
+					Weight = __layout.weight.SemiBold,
+					TextXAlignment = __enum.TextXAlignment.Center,
+					AutomaticSize = __enum.AutomaticSize.X,
+					Size = __ctor.u2_off(0, 16),
+					Parent = __chip,
+				})
+
+				__stdlib.table.insert(__keybind_rows, __row)
+			end
+		end
+
+		__keybind_empty.Visible = __count == 0
+	end
+
+	local function __set_keybind_list_visible(__vis: boolean): ()
+		__keybind_list_open = __vis
+		if __vis then
+			__refresh_keybind_list()
+			__keybind_list.Visible = true
+			__util.__tween(__keybind_list, { Position = __ctor.u2(0, 18, 0.5, 0), GroupTransparency = 0 }, 0.34)
+		else
+			__util.__tween(__keybind_list, {
+				Position = __ctor.u2(0, -__KEYBIND_LIST_W, 0.5, 0),
+				GroupTransparency = 1,
+			}, 0.28, __layout.ease, __layout.ease_in)
+			__stdlib.task.delay(0.3, function()
+				if not __keybind_list_open then
+					__keybind_list.Visible = false
+				end
+			end)
+		end
+	end
+
+	if __binds_mod and __stdlib.type(__binds_mod.__on_changed) == "function" then
+		__binds_mod.__on_changed(function()
+			if __keybind_list_open then
+				__refresh_keybind_list()
+			end
+		end)
+	end
+
+	local __tab_mod_init: any = __core.tab
+	local __tab_create_fn = __tab_mod_init.__create or __tab_mod_init.create
+	local __gui_tab: __tab_api = __tab_create_fn(__win, { Title = "Gui", Icon = "settings", Internal = true })
+	__win.GuiTab = __gui_tab
+	__win.gui_tab = __gui_tab
+
+	local __interface: __module_api = __gui_tab:Module({
+		Title = "Interface",
+		Description = "Window behavior",
+		Side = "Left",
+		Toggleable = false,
+	})
+
+	__interface:Toggle({
+		Title = "Hide on minimized",
+		Flag = "zenthra_hide_minimized",
+		Default = false,
+		Keybind = false,
+		Callback = function(__state_val: boolean)
+			if __state_val and __minimized then
+				__set_minimized(false)
+			end
+		end,
+	})
+
+	__interface:Toggle({
+		Title = "Start minimized",
+		Flag = "zenthra_start_minimized",
+		Default = false,
+		Keybind = false,
+	})
+
+	__interface:Toggle({
+		Title = "Compact when minimized",
+		Flag = "zenthra_compact_minimized",
+		Default = false,
+		Keybind = false,
+		Callback = function()
+			__refresh_minimized(__win)
+		end,
+	})
+
+	__interface:Toggle({
+		Title = "Keybind list",
+		Flag = "zenthra_keybind_list",
+		Default = false,
+		Keybind = false,
+		Callback = __set_keybind_list_visible,
+	})
+
+	local __toggle_key_ctrl: __controller = __interface:Keybind({
+		Title = "Toggle key",
+		Flag = "zenthra_toggle_key",
+		Default = __win.ToggleKey,
+		Changed = function(__kc: EnumItem?)
+			__set_toggle_key(__kc)
+		end,
+	})
+	if __toggle_key_ctrl.Value ~= nil then
+		__set_toggle_key(__toggle_key_ctrl.Value)
+	end
+
+	__interface:Button({
+		Title = "Unload UI",
+		Callback = function()
+			__destroy(__win)
+		end,
+	})
+
+	local __notifications: __module_api = __gui_tab:Module({
+		Title = "Notifications",
+		Description = "Where toasts appear",
+		Side = "Right",
+		Toggleable = false,
+	})
+
+	local __current_notify_pos: string = if __notify_mod and __stdlib.type(__notify_mod.__get_position) == "function"
+		then __notify_mod.__get_position()
+		else __core.notify.position
+
+	__notifications:Dropdown({
+		Title = "Position",
+		Flag = "zenthra_notify_position",
+		Options = __zenthra.NotifyPositions,
+		Default = __current_notify_pos,
+		Callback = function(__val: any)
+			if
+				__stdlib.type(__val) == "string"
+				and __notify_mod
+				and __stdlib.type(__notify_mod.__set_position) == "function"
+			then
+				__notify_mod.__set_position(__val)
+			end
+		end,
+	})
+
+	__notifications:Button({
+		Title = "Preview",
+		Callback = function()
+			__notify_mod.__push({
+				Title = "Zenthra",
+				Text = "Sample notification in the selected corner.",
+				Type = "success",
+			})
+		end,
+	})
+
+	__notifications:Button({
+		Title = "Preview (Content)",
+		Callback = function()
+			__notify_mod.__push({
+				Title = "Zenthra",
+				Content = "Same toast using Content instead of Text.",
+				Type = "info",
+			})
+		end,
+	})
+
+	local __ok_extras: boolean = __stdlib.pcall(function()
+		__win.ModuleTransparency = __stdlib.tonumber(__core.state.saved.gui_module_transparency) or 0
+		__win.module_transparency = __win.ModuleTransparency
+
+		local function __apply_module_transparency(__raw_val: any): ()
+			local __val: number = __stdlib.math.clamp(__stdlib.tonumber(__raw_val) or 0, 0, 1)
+			__win.ModuleTransparency = __val
+			__win.module_transparency = __val
+			local __transparency: number = __MODULE_BASE_TRANSPARENCY + (1 - __MODULE_BASE_TRANSPARENCY) * __val
+			if __stdlib.type(__win.Tabs) == "table" then
+				for _, __tab_entry: any in __stdlib.ipairs(__win.Tabs) do
+					local __mods: any = __tab_entry.Modules or __tab_entry.modules
+					if __stdlib.type(__mods) == "table" then
+						for _, __mod: any in __stdlib.ipairs(__mods) do
+							local __frame: Frame? = __mod.Frame or __mod.frame
+							if __frame ~= nil and __frame.Parent ~= nil then
+								__frame.BackgroundTransparency = __transparency
+							end
+						end
+					end
+				end
+			end
+			if __sidebar ~= nil then
+				__sidebar.BackgroundTransparency = __SIDEBAR_BASE_TRANSPARENCY
+					+ (1 - __SIDEBAR_BASE_TRANSPARENCY) * __val
+			end
+		end
+		__win.ApplyModuleTransparency = __apply_module_transparency
+		__win.apply_module_transparency = __apply_module_transparency
+
+		local __theme_keys: { { title: string, flag: string, key: string } } = {
+			{ title = "Main color", flag = "gui_theme_background", key = "background" },
+			{ title = "Secondary", flag = "gui_theme_surface", key = "surface" },
+			{ title = "Accent", flag = "gui_theme_accent", key = "accent" },
+			{ title = "Stroke", flag = "gui_theme_border", key = "border" },
+			{ title = "Text", flag = "gui_theme_text", key = "text" },
+			{ title = "Subtext", flag = "gui_theme_subtext", key = "sub_text" },
+		}
+
+		local __appearance: __module_api = __gui_tab:Module({
+			Title = "Appearance",
+			Description = "Customize the menu colors",
+			Side = "Right",
+			Toggleable = false,
+		})
+
+		local __theme_pickers: { [string]: __controller } = {}
+		for _, __entry in __stdlib.ipairs(__theme_keys) do
+			__theme_pickers[__entry.key] = __appearance:Colorpicker({
+				Title = __entry.title,
+				Flag = __entry.flag,
+				Default = __h.theme_color(__entry.key),
+				Callback = function(__color: Color3)
+					if __theme_mod and __stdlib.type(__theme_mod.__set) == "function" then
+						__stdlib.pcall(__theme_mod.__set, { [__entry.key] = __color })
+					end
+				end,
+			})
+		end
+
+		local __transparency_slider: __controller = __appearance:Slider({
+			Title = "Module transparency",
+			Flag = "gui_module_transparency",
+			Min = 0,
+			Max = 1,
+			Decimals = 2,
+			Default = 0,
+			Callback = __apply_module_transparency,
+		})
+
+		__appearance:Button({
+			Title = "Restore default theme",
+			Callback = function()
+				if __theme_mod and __stdlib.type(__theme_mod.__reset) == "function" then
+					__stdlib.pcall(__theme_mod.__reset)
+				end
+				for _, __entry in __stdlib.ipairs(__theme_keys) do
+					local __picker: __controller? = __theme_pickers[__entry.key]
+					local __col: Color3 = __h.theme_color(__entry.key)
+					if __picker ~= nil then
+						local __picker_set = __picker.Set
+						if __stdlib.type(__picker_set) == "function" and __picker_set ~= nil then
+							__stdlib.pcall(__picker_set, __picker, __col, true)
+						end
+					end
+				end
+				if __transparency_slider ~= nil then
+					local __slider_set = __transparency_slider.Set
+					if __stdlib.type(__slider_set) == "function" and __slider_set ~= nil then
+						__stdlib.pcall(__slider_set, __transparency_slider, 0)
+					else
+						__apply_module_transparency(0)
+					end
+				else
+					__apply_module_transparency(0)
+				end
+			end,
+		})
+
+		__stdlib.task.defer(function()
+			__apply_module_transparency(__zenthra.Flags.gui_module_transparency)
+		end)
+
+		local __media: any = __core.media or __zenthra.Media
+		if __stdlib.type(__media) == "table" then
+			local function __apply_background(__selected: any): ()
+				__h.call_media("__apply", "Apply", __selected or __zenthra.Flags.gui_background_image, __win)
+			end
+
+			local __bg: __module_api = __gui_tab:Module({
+				Title = "Background",
+				Description = "Image, GIF or video via API",
+				Side = "Left",
+				Toggleable = false,
+			})
+
+			local __initial_list: { string } = __h.call_media("__list", "List") or { "None" }
+			local __dropdown: __controller = __bg:Dropdown({
+				Title = "Media",
+				Flag = "gui_background_image",
+				Options = __initial_list,
+				Default = __zenthra.Flags.gui_background_image or "None",
+				MaxVisible = 7,
+				Callback = function(__val: any)
+					if __stdlib.type(__val) == "table" then
+						__val = __val[1]
+					end
+					__apply_background(__val)
+				end,
+			})
+
+			__bg:Slider({
+				Title = "Media Opacity",
+				Flag = "gui_bg_image_opacity",
+				Min = 0,
+				Max = 1,
+				Default = __stdlib.tonumber(__zenthra.Flags.gui_bg_image_opacity) or 0.45,
+				Decimals = 2,
+				Callback = function(__val: number)
+					__h.call_media("__set_opacity", "SetOpacity", __val, __win)
+				end,
+			})
+
+			__bg:Input({
+				Title = "Media URL",
+				Flag = "gui_bg_url",
+				Placeholder = "https://... or rbxassetid://",
+			})
+
+			__bg:Input({
+				Title = "Save as",
+				Flag = "gui_bg_save_name",
+				Placeholder = "Name for the file",
+			})
+
+			__bg:Button({
+				Title = "Download and use",
+				Callback = function()
+					local __str = __stdlib.string
+					local __url: any = __zenthra.Flags.gui_bg_url
+					if __stdlib.type(__url) ~= "string" or __url == "" then
+						__notify_mod.__push({
+							Title = "Background",
+							Content = "Paste a URL first",
+							Type = "error",
+							Duration = 3,
+						})
+						return
+					end
+					__url = __str.gsub(__str.gsub(__url, "^%s+", ""), "%s+$", "")
+					if __str.match(__url, "^%d+$") ~= nil then
+						__url = "rbxassetid://" .. __url
+					end
+					if __str.find(__url, "rbxassetid://", 1, true) ~= nil then
+						__zenthra.Flags.gui_background_image = __url
+						if __config_mod and __stdlib.type(__config_mod.__save) == "function" then
+							__stdlib.pcall(__config_mod.__save)
+						end
+						__apply_background(__url)
+						if __dropdown ~= nil then
+							local __set_val = __dropdown.Set
+							if __stdlib.type(__set_val) == "function" and __set_val ~= nil then
+								__stdlib.pcall(__set_val, __dropdown, __url)
+							end
+						end
+						__notify_mod.__push({
+							Title = "Background",
+							Content = "Applied",
+							Type = "success",
+							Duration = 2,
+						})
+						return
+					end
+					__notify_mod.__push({
+						Title = "Background",
+						Content = "Converting via API...",
+						Type = "info",
+						Duration = 4,
+					})
+					__stdlib.task.spawn(function()
+						local __ok_save: any, __result: any = __h.call_media(
+							"__save",
+							"Save",
+							__url,
+							__zenthra.Flags.gui_bg_save_name
+						)
+						if not __ok_save then
+							__notify_mod.__push({
+								Title = "Background",
+								Content = __stdlib.tostring(__result),
+								Type = "error",
+								Duration = 5,
+							})
+							return
+						end
+						__zenthra.Flags.gui_background_image = __result
+						if __config_mod and __stdlib.type(__config_mod.__save) == "function" then
+							__stdlib.pcall(__config_mod.__save)
+						end
+						__apply_background(__result)
+						if __dropdown ~= nil then
+							local __set_opts = __dropdown.SetOptions
+							if __stdlib.type(__set_opts) == "function" and __set_opts ~= nil then
+								__set_opts(__dropdown, __h.call_media("__list", "List") or { "None" })
+								local __set_val = __dropdown.Set
+								if __stdlib.type(__set_val) == "function" and __set_val ~= nil then
+									__stdlib.pcall(__set_val, __dropdown, __result)
+								end
+							end
+						end
+						__notify_mod.__push({
+							Title = "Background",
+							Content = "Applied: " .. __stdlib.tostring(__result),
+							Type = "success",
+							Duration = 3,
+						})
+					end)
+				end,
+			})
+
+			__bg:Button({
+				Title = "Refresh list",
+				Callback = function()
+					if __dropdown ~= nil then
+						local __set_opts = __dropdown.SetOptions
+						if __stdlib.type(__set_opts) == "function" and __set_opts ~= nil then
+							__set_opts(__dropdown, __h.call_media("__list", "List") or { "None" })
+						end
+					end
+				end,
+			})
+
+			local __bg_delete_confirm: boolean = false
+			__bg:Button({
+				Title = "Delete Background",
+				Callback = function()
+					local __selected: any = __zenthra.Flags.gui_background_image
+					if __stdlib.type(__selected) == "table" then
+						__selected = __selected[1]
+					end
+					if __stdlib.type(__selected) ~= "string" or __selected == "None" or __selected == "" then
+						__bg_delete_confirm = false
+						__notify_mod.__push({
+							Title = "Background",
+							Content = "Select an image first",
+							Type = "error",
+							Duration = 3,
+						})
+						return
+					end
+					if not __bg_delete_confirm then
+						__bg_delete_confirm = true
+						__notify_mod.__push({
+							Title = "Background",
+							Content = "Are you sure? Click again to delete '" .. __stdlib.tostring(__selected) .. "'",
+							Type = "warning",
+							Duration = 5,
+						})
+						__stdlib.task.delay(5, function()
+							__bg_delete_confirm = false
+						end)
+						return
+					end
+					__bg_delete_confirm = false
+					local __ok_del: any, __result: any = __h.call_media("__delete", "Delete", __selected)
+					if __ok_del then
+						__zenthra.Flags.gui_background_image = "None"
+						if __config_mod and __stdlib.type(__config_mod.__save) == "function" then
+							__stdlib.pcall(__config_mod.__save)
+						end
+						__h.call_media("__stop", "Stop", __win)
+						if __dropdown ~= nil then
+							local __set_opts = __dropdown.SetOptions
+							if __stdlib.type(__set_opts) == "function" and __set_opts ~= nil then
+								__set_opts(__dropdown, __h.call_media("__list", "List") or { "None" })
+							end
+							local __set_val = __dropdown.Set
+							if __stdlib.type(__set_val) == "function" and __set_val ~= nil then
+								__stdlib.pcall(__set_val, __dropdown, "None")
+							end
+						end
+						__notify_mod.__push({
+							Title = "Background",
+							Content = "Deleted " .. __stdlib.tostring(__result),
+							Type = "success",
+							Duration = 3,
+						})
+					else
+						__notify_mod.__push({
+							Title = "Background",
+							Content = __stdlib.tostring(__result),
+							Type = "error",
+							Duration = 4,
+						})
+					end
+				end,
+			})
+
+			__stdlib.task.defer(function()
+				__h.call_media(
+					"__set_opacity",
+					"SetOpacity",
+					__stdlib.tonumber(__zenthra.Flags.gui_bg_image_opacity) or 0.45,
+					__win
+				)
+				__apply_background(nil)
+			end)
+		end
+	end)
+	local _unused_extras_ok = __ok_extras
+
+	local __start_hidden: boolean = __core.state.saved.zenthra_start_minimized == true
+	__stdlib.task.defer(function()
+		if __start_hidden then
+			__win.Open = false
+			__win.open = false
+			__holder.Visible = false
+			__shadow.Visible = false
+		else
+			__set_visible(__win, true)
+		end
+	end)
+
+	__stdlib.table.insert(__zenthra.Windows, __win)
+	return __win
+end
+
+__core.window.__open = __open
+__core.window.open = __open
+
+return __core.window
+end
+
+__modules["init"] = function(): any
+__require("core/runtime")
+local __state: __state_bundle = __require("core/state")
+__require("core/env")
+__require("core/icons")
+__require("core/util")
+__require("core/theme")
+__require("core/config")
+__require("core/notify")
+__require("core/binds")
+
+__require("components/option_root")
+__require("components/toggle")
+__require("components/slider")
+__require("components/dropdown")
+__require("components/keybind")
+__require("components/input")
+__require("components/button")
+__require("components/colorpicker")
+__require("components/display")
+
+__require("layout/module_card")
+__require("layout/page")
+__require("layout/tab")
+__require("media/media_manager")
+__require("window/window")
+
+
+local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
+
+local function __api<R...>(__fn: (...any) -> R...): (...any) -> R...
+	return function(__first: any, ...: any): R...
+		if __first == __zenthra then
+			return __fn(...)
+		end
+		return __fn(__first, ...)
+	end
+end
+
+local __window_open = __api(function(__config: __window_config?): __window_api
+	local __open_fn: any = __core.window.__open or __core.window.open
+	return __open_fn(__config)
+end)
+
+local __notify_push = __api(function(__options: any, __text: string?): any
+	local __push_fn: any = __core.notify.__push or __core.notify.push
+	return __push_fn(__options, __text)
+end)
+
+local __theme_set = __api(function(__overrides: __theme_overrides?): ()
+	local __set_fn: any = __core.theme.__set or __core.theme.set
+	__set_fn(__overrides)
+end)
+
+local __theme_set_accent = __api(function(__color: Color3): ()
+	local __accent_fn: any = __core.theme.__set_accent or __core.theme.set_accent
+	__accent_fn(__color)
+end)
+
+local __theme_reset = __api(function(): ()
+	local __reset_fn: any = __core.theme.__reset or __core.theme.reset
+	__reset_fn()
+end)
+
+local __notify_set_position = __api(function(__name: string): boolean
+	local __set_pos_fn: any = __core.notify.__set_position or __core.notify.set_position
+	return __set_pos_fn(__name)
+end)
+
+local __notify_get_position = __api(function(): string
+	local __get_pos_fn: any = __core.notify.__get_position or __core.notify.get_position
+	return __get_pos_fn()
+end)
+
+local __binds_on_changed = __api(function(__listener: () -> ()): any
+	local __on_changed_fn: any = __core.binds.__on_changed or __core.binds.on_changed
+	return __on_changed_fn(__listener)
+end)
+
+local __config_save = __api(function(): ()
+	local __save_fn: any = __core.config.__save or __core.config.save
+	__save_fn()
+end)
+
+local __flag_get = __api(function(__flag: string): any
+	return __zenthra.Flags[__flag]
+end)
+
+local __init_self = __api(function(): __zenthra_api
+	return __zenthra
+end)
+
+__zenthra.Window = __window_open
+__zenthra.CreateWindow = __window_open
+__zenthra.Notify = __notify_push
+__zenthra.SetTheme = __theme_set
+__zenthra.SetAccent = __theme_set_accent
+__zenthra.ResetTheme = __theme_reset
+__zenthra.SetNotifyPosition = __notify_set_position
+__zenthra.GetNotifyPosition = __notify_get_position
+__zenthra.OnBindsChanged = __binds_on_changed
+__zenthra.SaveConfig = __config_save
+__zenthra.GetFlag = __flag_get
+__zenthra.Init = __init_self
+
+__zenthra.window = __window_open
+__zenthra.create_window = __window_open
+__zenthra.notify = __notify_push
+__zenthra.set_theme = __theme_set
+__zenthra.set_accent = __theme_set_accent
+__zenthra.reset_theme = __theme_reset
+__zenthra.set_notify_position = __notify_set_position
+__zenthra.get_notify_position = __notify_get_position
+__zenthra.on_binds_changed = __binds_on_changed
+__zenthra.save_config = __config_save
+__zenthra.get_flag = __flag_get
+__zenthra.init = __init_self
+
+return __zenthra
+end
+
+return __require("init")

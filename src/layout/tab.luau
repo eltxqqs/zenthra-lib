@@ -1,0 +1,418 @@
+--!strict
+
+local __types = require("../types/zenthra_types")
+local __state: __types.__state_bundle = require("../core/state")
+
+type __runtime = __types.__runtime
+type __core_bus = __types.__core_bus
+type __layout_metrics = __types.__layout_metrics
+type __tab_config = __types.__tab_config
+type __tab_api = __types.__tab_api
+type __tab_factory = __types.__tab_factory
+type __module_config = __types.__module_config
+type __module_api = __types.__module_api
+type __window_api = __types.__window_api
+
+local __rt: __runtime = __state.rt
+local __core: __core_bus = __state.core
+local __layout: __layout_metrics = __core.layout
+
+local __ctor = __rt.ctor
+local __stdlib = __rt.stdlib
+local __u2 = __ctor.u2
+local __u2_off = __ctor.u2_off
+local __u2_scl = __ctor.u2_scl
+local __enum = __stdlib.enum
+local __ipairs = __stdlib.ipairs
+local __pcall = __stdlib.pcall
+local __table_insert = __stdlib.table.insert
+local __table_sort = __stdlib.table.sort
+local __task_delay = __stdlib.task.delay
+local __task_defer = __stdlib.task.defer
+local __tostring = __stdlib.tostring
+local __type = __stdlib.type
+
+local function __theme_get(key: string): Color3
+	local __theme: any = __core.theme
+	if __theme.__get ~= nil then
+		return __theme.__get(key)
+	end
+	return __theme.palette[key]
+end
+
+local function __bind_theme_dynamic(
+	inst: Instance,
+	prop: string,
+	resolve: () -> Color3,
+	fallback_key: string
+): ()
+	local __theme: any = __core.theme
+	local __dyn: any = __theme.__bind_dynamic or __theme.bind_dynamic
+	if __dyn == nil then
+		local __util: any = __core.util
+		__dyn = __util.__bind_theme_dynamic or __util.bind_theme_dynamic
+	end
+	if __type(__dyn) == "function" then
+		__dyn(inst, prop, resolve)
+		return
+	end
+	local __util: any = __core.util
+	if __util.__bind_theme ~= nil then
+		__util.__bind_theme(inst, prop, fallback_key)
+	elseif __theme.__bind ~= nil then
+		__theme.__bind(inst, prop, fallback_key)
+	elseif __theme.bind ~= nil then
+		__theme.bind(inst, prop, fallback_key)
+	end
+end
+
+local function __pick_field(cfg: { [string]: any }?, ...: string): any
+	local __util: any = __core.util
+	if __util.__pick ~= nil then
+		return __util.__pick(cfg, ...)
+	end
+	if __type(cfg) ~= "table" then
+		return nil
+	end
+	local __keys: { string } = { ... }
+	for _, __k in __ipairs(__keys) do
+		local __v: any = (cfg :: { [string]: any })[__k]
+		if __v ~= nil then
+			return __v
+		end
+	end
+	return nil
+end
+
+local function __indicator_position(window: __window_api, tab: __tab_api): UDim2
+	local __win: any = window
+	local __tabs: { __tab_api }? = __win.Tabs or __win.tabs
+	local __pad: number = __layout.tab_pad
+	if __type(__tabs) ~= "table" then
+		return __u2_off(__pad, __pad)
+	end
+
+	local __sorted: { __tab_api } = {}
+	for _, __entry in __ipairs(__tabs :: { __tab_api }) do
+		__table_insert(__sorted, __entry)
+	end
+	__table_sort(__sorted, function(a: __tab_api, b: __tab_api): boolean
+		local __btn_a: any = (a :: any).Button or (a :: any).button
+		local __btn_b: any = (b :: any).Button or (b :: any).button
+		local __ord_a: number = (__btn_a ~= nil and __btn_a.LayoutOrder) or 0
+		local __ord_b: number = (__btn_b ~= nil and __btn_b.LayoutOrder) or 0
+		return __ord_a < __ord_b
+	end)
+
+	local __offset_y: number = __pad
+	local __step: number = __layout.tab_h + __layout.tab_gap
+	for _, __entry in __ipairs(__sorted) do
+		if __entry == tab then
+			return __u2_off(__pad, __offset_y)
+		end
+		__offset_y += __step
+	end
+
+	return __u2_off(__pad, __pad)
+end
+
+local function __slide_indicator(window: __window_api, tab: __tab_api, animate: boolean?): ()
+	local __win: any = window
+	local __indicator: Frame? = __win.Indicator or __win.indicator
+	if __indicator == nil or tab == nil then
+		return
+	end
+
+	local __util: any = __core.util
+	local __target: UDim2 = __indicator_position(window, tab)
+	__indicator.Visible = true
+	__indicator.Size = __u2(1, -(__layout.tab_pad * 2), 0, __layout.tab_h)
+
+	local __prev_tween: Tween? = __win.TabIndicatorTween or __win.tab_indicator_tween
+	if __prev_tween ~= nil then
+		__pcall(__prev_tween.Cancel, __prev_tween)
+		__win.TabIndicatorTween = nil
+		__win.tab_indicator_tween = nil
+	end
+
+	if not animate then
+		__indicator.Position = __target
+		return
+	end
+
+	local __tween: Tween? = __util.__tween(
+		__indicator,
+		{ Position = __target },
+		__layout.tab_indicator_slide
+	)
+	__win.TabIndicatorTween = __tween
+	__win.tab_indicator_tween = __tween
+end
+
+local function __create_tab(window: __window_api, config: __tab_config?): __tab_api
+	local __util: any = __core.util
+	local __page_factory: any = __core.page
+	local __win: any = window
+	local __cfg: { [string]: any } = (config or {}) :: { [string]: any }
+
+	local __tabs: { __tab_api } = __win.Tabs or __win.tabs
+	if __type(__tabs) ~= "table" then
+		__tabs = {}
+		__win.Tabs = __tabs
+		__win.tabs = __tabs
+	end
+
+	local __title_raw: any = __pick_field(__cfg, "Title", "title", "Name", "name")
+	local __title: string = if __title_raw ~= nil then __tostring(__title_raw) else "Tab"
+	local __icon: any = __pick_field(__cfg, "Icon", "icon")
+	local __internal: boolean = __pick_field(__cfg, "Internal", "internal") == true
+	local __index: number = #__tabs + 1
+	local __modules: { __module_api } = {}
+
+	local __tab_holder: Instance = __win.TabHolder or __win.tab_holder
+	local __content_host: Instance = __win.Content or __win.content
+
+	local __button: TextButton = __util.__create("TextButton", {
+		Name = "Tab",
+		Text = "",
+		AutoButtonColor = false,
+		Size = __u2(1, 0, 0, __layout.tab_h),
+		BackgroundTransparency = 1,
+		ZIndex = 2,
+		LayoutOrder = __internal and 9999 or __index,
+		Parent = __tab_holder,
+	}) :: TextButton
+
+	local __row: Frame = __util.__create("Frame", {
+		Size = __u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		Parent = __button,
+	}, {
+		__util.__flex_row(9),
+		__util.__padding(0, 0, 12, 12),
+	}) :: Frame
+
+	local __glyph: ImageLabel? = nil
+	if __icon ~= nil and __icon ~= "" then
+		__glyph = __util.__image({
+			Image = __icon,
+			Size = __u2_off(15, 15),
+			ImageTransparency = 0.35,
+			LayoutOrder = 1,
+			Parent = __row,
+		}) :: ImageLabel
+	end
+
+	local __text_props: { [string]: any } = {
+		Text = __title,
+		TextSize = 12.5,
+		TextXAlignment = __enum.TextXAlignment.Left,
+		BackgroundTransparency = 1,
+		AutoLocalize = false,
+		AutomaticSize = __enum.AutomaticSize.X,
+		Size = __u2(0, 0, 1, 0),
+		LayoutOrder = 2,
+		Parent = __row,
+	}
+	if __util.__font ~= nil then
+		__text_props.FontFace = __util.__font(__layout.weight.Medium)
+	end
+	local __text: TextLabel = __util.__create("TextLabel", __text_props) :: TextLabel
+
+	local __page_ctor: any = __page_factory.__create or __page_factory.create
+	local __page: CanvasGroup, __scroller: ScrollingFrame, __left: Frame, __right: Frame =
+		__page_ctor(__content_host)
+
+	local __self: any = {
+		Window = window,
+		window = window,
+		Title = __title,
+		title = __title,
+		Modules = __modules,
+		modules = __modules,
+		Index = __index,
+		index = __index,
+		Internal = __internal,
+		internal = __internal,
+		Button = __button,
+		button = __button,
+		Glyph = __glyph,
+		glyph = __glyph,
+		Text = __text,
+		text = __text,
+		Page = __page,
+		page = __page,
+		Scroller = __scroller,
+		scroller = __scroller,
+		Left = __left,
+		left = __left,
+		Right = __right,
+		right = __right,
+	}
+
+	if __glyph ~= nil then
+		__bind_theme_dynamic(__glyph, "ImageColor3", function(): Color3
+			local __active: any = __win.ActiveTab or __win.active_tab
+			return if __active == __self then __theme_get("accent") else __theme_get("sub_text")
+		end, "sub_text")
+	end
+
+	__bind_theme_dynamic(__text, "TextColor3", function(): Color3
+		local __active: any = __win.ActiveTab or __win.active_tab
+		return if __active == __self then __theme_get("text") else __theme_get("sub_text")
+	end, "sub_text")
+
+	local function __sync_indicator(self: __tab_api, animate: boolean?): ()
+		local __active: any = __win.ActiveTab or __win.active_tab
+		if __active ~= self then
+			return
+		end
+		__slide_indicator(window, self, animate == true)
+	end
+
+	local function __select_tab(self: __tab_api, instant: boolean?): ()
+		local __search_box: TextBox? = __win.SearchBox or __win.search_box
+		if __search_box ~= nil and __search_box.Text ~= "" then
+			__search_box.Text = ""
+		end
+
+		local __previous: any = __win.ActiveTab or __win.active_tab
+		if __previous == self then
+			return
+		end
+		__win.ActiveTab = self
+		__win.active_tab = self
+
+		local __animate: boolean = instant ~= true
+
+		if __previous ~= nil then
+			local __prev_page: CanvasGroup? = __previous.Page or __previous.page
+			local __prev_text: TextLabel? = __previous.Text or __previous.text
+			local __prev_glyph: ImageLabel? = __previous.Glyph or __previous.glyph
+			local __fade_dur: number = __animate and 0.16 or 0
+			local __tint_dur: number = __animate and 0.2 or 0
+
+			if __prev_page ~= nil then
+				__util.__tween(__prev_page, { GroupTransparency = 1 }, __fade_dur)
+				__task_delay(__fade_dur, function()
+					local __now_active: any = __win.ActiveTab or __win.active_tab
+					if __now_active ~= __previous then
+						__prev_page.Visible = false
+					end
+				end)
+			end
+			if __prev_text ~= nil then
+				__util.__tween(__prev_text, { TextColor3 = __theme_get("sub_text") }, __tint_dur)
+			end
+			if __prev_glyph ~= nil then
+				__util.__tween(__prev_glyph, {
+					ImageColor3 = __theme_get("sub_text"),
+					ImageTransparency = 0.35,
+				}, __tint_dur)
+			end
+		end
+
+		__page.Visible = true
+		if __animate then
+			__page.GroupTransparency = 1
+			__page.Position = __u2_off(0, 8)
+			__util.__tween(__page, { GroupTransparency = 0, Position = __u2_off(0, 0) }, 0.3)
+			__util.__tween(__text, { TextColor3 = __theme_get("text") }, 0.22)
+			if __glyph ~= nil then
+				__util.__tween(__glyph, {
+					ImageColor3 = __theme_get("accent"),
+					ImageTransparency = 0,
+				}, 0.22)
+			end
+		else
+			__page.GroupTransparency = 0
+			__page.Position = __u2_off(0, 0)
+			__text.TextColor3 = __theme_get("text")
+			if __glyph ~= nil then
+				__glyph.ImageColor3 = __theme_get("accent")
+				__glyph.ImageTransparency = 0
+			end
+		end
+
+		__sync_indicator(self, __animate and __previous ~= nil)
+		for _, __mod in __ipairs(__modules) do
+			local __mod_any: any = __mod
+			if __mod_any.AlwaysOpen == true
+				or __mod_any.always_open == true
+				or __mod_any.Expanded == true
+				or __mod_any.expanded == true
+			then
+				local __set_exp: any = __mod_any.SetExpanded or __mod_any.set_expanded
+				if __type(__set_exp) == "function" then
+					__set_exp(__mod, true, false)
+				end
+			end
+		end
+	end
+
+	local function __create_module(self: __tab_api, mod_config: __module_config?): __module_api
+		local __mod_factory: any = __core.module
+		local __ctor_fn: any = __mod_factory.__create or __mod_factory.create
+		return __ctor_fn(self, mod_config or {})
+	end
+
+	__self.Select = __select_tab
+	__self.select = __select_tab
+	__self.SyncIndicator = __sync_indicator
+	__self.sync_indicator = __sync_indicator
+	__self.Module = __create_module
+	__self.module = __create_module
+	__self.CreateModule = __create_module
+	__self.create_module = __create_module
+
+	__util.__connect(__button.MouseButton1Click, function()
+		__select_tab(__self)
+	end)
+
+	__util.__hover(__button, function()
+		if (__win.ActiveTab or __win.active_tab) ~= __self then
+			__util.__tween(__text, { TextColor3 = __theme_get("text") }, 0.16)
+			if __glyph ~= nil then
+				__util.__tween(__glyph, { ImageTransparency = 0.1 }, 0.16)
+			end
+		end
+	end, function()
+		if (__win.ActiveTab or __win.active_tab) ~= __self then
+			__util.__tween(__text, { TextColor3 = __theme_get("sub_text") }, 0.2)
+			if __glyph ~= nil then
+				__util.__tween(__glyph, { ImageTransparency = 0.35 }, 0.2)
+			end
+		end
+	end)
+
+	__table_insert(__tabs, __self)
+
+	local __current_active: any = __win.ActiveTab or __win.active_tab
+	if not __internal
+		and (__current_active == nil or __current_active.Internal == true or __current_active.internal == true)
+	then
+		__select_tab(__self, true)
+	end
+
+	__task_defer(function()
+		if (__win.ActiveTab or __win.active_tab) == __self then
+			__sync_indicator(__self, false)
+		end
+	end)
+
+	return __self :: __tab_api
+end
+
+local __tab_mod: __tab_factory = __core.tab
+local __tab_any: any = __tab_mod
+__tab_any.__indicator_position = __indicator_position
+__tab_any.indicator_position = __indicator_position
+__tab_any.IndicatorPosition = __indicator_position
+__tab_any.__slide_indicator = __slide_indicator
+__tab_any.slide_indicator = __slide_indicator
+__tab_any.SlideIndicator = __slide_indicator
+__tab_any.__create = __create_tab
+__tab_any.create = __create_tab
+__tab_any.Create = __create_tab
+
+return __tab_mod

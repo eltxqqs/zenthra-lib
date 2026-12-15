@@ -178,6 +178,13 @@ local function __resolve_entry(name: string?): __icon_entry?
 	return __lookup_data(key)
 end
 
+for name, uri in __pairs(__core.assets.icons) do
+	if __type(name) == "string" and name ~= "" then
+		__data[name] = uri
+		__alias_map[__normalize_key(name)] = name
+	end
+end
+
 for name in __pairs(__data) do
 	if __type(name) == "string" and name ~= "" then
 		__alias_map[__normalize_key(name)] = name

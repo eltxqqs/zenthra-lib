@@ -116,8 +116,8 @@ local function __create_page(parent: Instance): (CanvasGroup, ScrollingFrame, Fr
 		AutomaticCanvasSize = __enum.AutomaticSize.Y,
 		CanvasSize = __u2(),
 		ScrollingDirection = __enum.ScrollingDirection.Y,
-		TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
-		BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
+		TopImage = __core.assets.textures.scroll_bar,
+		BottomImage = __core.assets.textures.scroll_bar,
 		Parent = __page,
 	}) :: ScrollingFrame
 	__bind_theme(__scroller, "ScrollBarImageColor3", "muted")

@@ -461,7 +461,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		Position = __ctor.u2_scl(0.5, 0.5),
 		Size = __ctor.u2(1, 97, 1, 111),
 		BackgroundTransparency = 1,
-		Image = "rbxassetid://17290899982",
+		Image = __core.assets.textures.window_glow,
 		ImageColor3 = __ctor.c3(0, 0, 0),
 		ImageTransparency = 1,
 		Parent = __holder,

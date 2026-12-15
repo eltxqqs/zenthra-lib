@@ -116,6 +116,8 @@ zenthra-lib/
     |-- init.luau                 - Public entrypoint and dual-case API surface
     |-- types/
     |   \-- zenthra_types.luau    - Shared --!strict Luau type definitions
+    |-- assets/
+    |   \-- assets.luau           - Built-in Lucide icon IDs, fonts, and UI textures
     |-- core/
     |   |-- runtime.luau          - Single-pass cloneref services, constructors, executor cache
     |   |-- state.luau            - Singleton __core bus and __zenthra state tables
@@ -166,7 +168,7 @@ Every library, window, tab, module, and component method accepts both `snake_cas
 | `get_flag(flag)` / `GetFlag(flag)` | Reads the current value of `flag` from `zenthra.flags`. |
 | `init()` / `Init()` | Returns the library handle (compatibility no-op; services are cached on load). |
 
-Shared tables exposed in both cases: `flags`/`Flags`, `options`/`Options`, `windows`/`Windows`, `theme`/`Theme`, `binds`/`Binds`, `icons`/`Icons`, `media`/`Media`, `notify_positions`/`NotifyPositions`, `media_folder`/`MediaFolder`, `sheet_api_url`/`SheetApiUrl`, `is_mobile`/`IsMobile`, `version`/`Version`.
+Shared tables exposed in both cases: `flags`/`Flags`, `options`/`Options`, `windows`/`Windows`, `theme`/`Theme`, `binds`/`Binds`, `assets`/`Assets`, `icons`/`Icons`, `media`/`Media`, `notify_positions`/`NotifyPositions`, `media_folder`/`MediaFolder`, `sheet_api_url`/`SheetApiUrl`, `is_mobile`/`IsMobile`, `version`/`Version`.
 
 ### Window
 

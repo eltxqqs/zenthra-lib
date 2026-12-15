@@ -197,6 +197,21 @@ export type __theme_binding = {
 	resolve: (() -> any)?,
 }
 
+export type __asset_fonts = {
+	primary: string,
+}
+
+export type __asset_textures = {
+	window_glow: string,
+	scroll_bar: string,
+}
+
+export type __assets_catalog = {
+	fonts: __asset_fonts,
+	textures: __asset_textures,
+	icons: { [string]: string },
+}
+
 export type __icon_entry = string | {
 	id: string,
 	rect_offset: Vector2?,
@@ -792,6 +807,7 @@ export type __window_factory = {
 }
 
 export type __core_bus = {
+	assets: __assets_catalog,
 	env: __env_module,
 	services: __service_map,
 	state: __core_state,
@@ -821,6 +837,7 @@ export type __zenthra_api = {
 	IsMobile: boolean,
 	Theme: __theme_palette,
 	Binds: { __bind_entry },
+	Assets: __assets_catalog,
 	Icons: { [string]: __icon_entry },
 	Media: __media_module,
 	version: string,
@@ -833,6 +850,7 @@ export type __zenthra_api = {
 	is_mobile: boolean,
 	theme: __theme_palette,
 	binds: { __bind_entry },
+	assets: __assets_catalog,
 	icons: { [string]: __icon_entry },
 	media: __media_module,
 	Window: ((...any) -> __window_api)?,

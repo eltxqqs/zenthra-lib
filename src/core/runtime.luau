@@ -1,6 +1,7 @@
 --!strict
 
 local __types = require("../types/zenthra_types")
+local __assets: __types.__assets_catalog = require("../assets/assets")
 
 type __exec_api = __types.__exec_api
 type __ctor_api = __types.__ctor_api
@@ -150,7 +151,7 @@ local __filesystem_ready: boolean = (__exec.writefile ~= nil)
 	and (__exec.isfolder ~= nil)
 	and (__exec.makefolder ~= nil)
 
-local __font_family: string = "rbxasset://fonts/families/GothamSSm.json"
+local __font_family: string = __assets.fonts.primary
 local __weight: any = __enum.FontWeight
 local __ease: EnumItem = __enum.EasingStyle.Quint
 local __ease_in: EnumItem = __enum.EasingDirection.In

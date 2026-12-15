@@ -197,6 +197,21 @@ type __theme_binding = {
 	resolve: (() -> any)?,
 }
 
+type __asset_fonts = {
+	primary: string,
+}
+
+type __asset_textures = {
+	window_glow: string,
+	scroll_bar: string,
+}
+
+type __assets_catalog = {
+	fonts: __asset_fonts,
+	textures: __asset_textures,
+	icons: { [string]: string },
+}
+
 type __icon_entry = string | {
 	id: string,
 	rect_offset: Vector2?,
@@ -792,6 +807,7 @@ type __window_factory = {
 }
 
 type __core_bus = {
+	assets: __assets_catalog,
 	env: __env_module,
 	services: __service_map,
 	state: __core_state,
@@ -821,6 +837,7 @@ type __zenthra_api = {
 	IsMobile: boolean,
 	Theme: __theme_palette,
 	Binds: { __bind_entry },
+	Assets: __assets_catalog,
 	Icons: { [string]: __icon_entry },
 	Media: __media_module,
 	version: string,
@@ -833,6 +850,7 @@ type __zenthra_api = {
 	is_mobile: boolean,
 	theme: __theme_palette,
 	binds: { __bind_entry },
+	assets: __assets_catalog,
 	icons: { [string]: __icon_entry },
 	media: __media_module,
 	Window: ((...any) -> __window_api)?,
@@ -893,7 +911,212 @@ local function __require(id: string): any
 	return result
 end
 
+__modules["assets/assets"] = function(): any
+local __fonts: __asset_fonts = {
+	primary = "rbxasset://fonts/families/GothamSSm.json",
+}
+
+local __textures: __asset_textures = {
+	window_glow = "rbxassetid://17290899982",
+	scroll_bar = "rbxasset://textures/ui/Scroll/scroll-middle.png",
+}
+
+local __icons: { [string]: string } = {
+	activity = "rbxassetid://10709752035",
+	alarm = "rbxassetid://10709752630",
+	alert = "rbxassetid://10709753149",
+	anchor = "rbxassetid://10709761530",
+	archive = "rbxassetid://10709762233",
+	award = "rbxassetid://10709769406",
+	bag = "rbxassetid://10734952273",
+	ban = "rbxassetid://10709798100",
+	battery = "rbxassetid://10709774640",
+	bell = "rbxassetid://10709775704",
+	["bell-off"] = "rbxassetid://10709775320",
+	bike = "rbxassetid://10709775894",
+	bluetooth = "rbxassetid://10709776655",
+	bot = "rbxassetid://10709782230",
+	box = "rbxassetid://10709782497",
+	brush = "rbxassetid://10709782758",
+	bug = "rbxassetid://10709782845",
+	calendar = "rbxassetid://10709789505",
+	camera = "rbxassetid://10709789686",
+	car = "rbxassetid://10709789810",
+	cart = "rbxassetid://10734952479",
+	check = "rbxassetid://10709790644",
+	checkbox = "rbxassetid://10709790537",
+	chevronDown = "rbxassetid://10709790948",
+	chevronLeft = "rbxassetid://10709791281",
+	chevronRight = "rbxassetid://10709791437",
+	chevronUp = "rbxassetid://10709791523",
+	clipboard = "rbxassetid://10709799288",
+	clock = "rbxassetid://10709805144",
+	cloud = "rbxassetid://10709806740",
+	code = "rbxassetid://10709810463",
+	coins = "rbxassetid://10709811110",
+	columns = "rbxassetid://10709811261",
+	command = "rbxassetid://10709811365",
+	compass = "rbxassetid://10709811445",
+	copy = "rbxassetid://10709812159",
+	cpu = "rbxassetid://10709813383",
+	crosshair = "rbxassetid://10709818534",
+	crown = "rbxassetid://10709818626",
+	cursor = "rbxassetid://10734898476",
+	database = "rbxassetid://10709818996",
+	diamond = "rbxassetid://10709819149",
+	dollar = "rbxassetid://10723343958",
+	download = "rbxassetid://10723344270",
+	droplet = "rbxassetid://10723344432",
+	edit = "rbxassetid://10734883598",
+	external = "rbxassetid://10723346684",
+	eye = "rbxassetid://10723346959",
+	["eye-off"] = "rbxassetid://10723346871",
+	file = "rbxassetid://10723374641",
+	film = "rbxassetid://10723374981",
+	filter = "rbxassetid://10723375128",
+	fingerprint = "rbxassetid://10723375250",
+	flame = "rbxassetid://10723376114",
+	folder = "rbxassetid://10723387563",
+	form = "rbxassetid://10723387841",
+	gamepad = "rbxassetid://10723395457",
+	["gamepad-2"] = "rbxassetid://10723395215",
+	gauge = "rbxassetid://10723395708",
+	gem = "rbxassetid://10723396000",
+	ghost = "rbxassetid://10723396107",
+	gift = "rbxassetid://10723396402",
+	globe = "rbxassetid://10723404337",
+	grab = "rbxassetid://10723404472",
+	grid = "rbxassetid://10723404936",
+	hand = "rbxassetid://10723405649",
+	headphones = "rbxassetid://10723406165",
+	heart = "rbxassetid://10723406885",
+	help = "rbxassetid://10723406988",
+	home = "rbxassetid://10723407389",
+	hourglass = "rbxassetid://10723407498",
+	image = "rbxassetid://10723415040",
+	inbox = "rbxassetid://10723415335",
+	info = "rbxassetid://10723415903",
+	input = "rbxassetid://10734982297",
+	joystick = "rbxassetid://10723416527",
+	key = "rbxassetid://10723416652",
+	keyboard = "rbxassetid://10723416765",
+	laptop = "rbxassetid://10723423881",
+	layers = "rbxassetid://10723424505",
+	layout = "rbxassetid://10723425376",
+	lightning = "rbxassetid://10709805727",
+	link = "rbxassetid://10723426722",
+	list = "rbxassetid://10723433811",
+	loader = "rbxassetid://10723434070",
+	lock = "rbxassetid://10723434711",
+	magnet = "rbxassetid://10723435069",
+	mail = "rbxassetid://10734885430",
+	map = "rbxassetid://10734886202",
+	["map-pin"] = "rbxassetid://10734886004",
+	maximize = "rbxassetid://10734886735",
+	medal = "rbxassetid://10734887072",
+	menu = "rbxassetid://10734887784",
+	message = "rbxassetid://10734888228",
+	mic = "rbxassetid://10734888864",
+	["mic-off"] = "rbxassetid://10734888646",
+	minimize = "rbxassetid://10734895698",
+	minus = "rbxassetid://10734896206",
+	monitor = "rbxassetid://10734896881",
+	moon = "rbxassetid://10734897102",
+	mouse = "rbxassetid://10734898592",
+	move = "rbxassetid://10734900011",
+	music = "rbxassetid://10734905958",
+	navigation = "rbxassetid://10734906744",
+	package = "rbxassetid://10734909540",
+	paintbrush = "rbxassetid://10734910187",
+	palette = "rbxassetid://10734910430",
+	pause = "rbxassetid://10734919336",
+	pencil = "rbxassetid://10734919691",
+	percent = "rbxassetid://10734919919",
+	phone = "rbxassetid://10734921524",
+	plane = "rbxassetid://10734922971",
+	play = "rbxassetid://10734923549",
+	plus = "rbxassetid://10734924532",
+	pointer = "rbxassetid://10734929723",
+	power = "rbxassetid://10734930466",
+	["power-off"] = "rbxassetid://10734930257",
+	printer = "rbxassetid://10734930632",
+	puzzle = "rbxassetid://10734930886",
+	radio = "rbxassetid://10734931596",
+	refresh = "rbxassetid://10734933222",
+	["repeat"] = "rbxassetid://10734933966",
+	rewind = "rbxassetid://10734934347",
+	rocket = "rbxassetid://10734934585",
+	rotate = "rbxassetid://10734940654",
+	ruler = "rbxassetid://10734941018",
+	save = "rbxassetid://10734941499",
+	scale = "rbxassetid://10734941912",
+	scan = "rbxassetid://10734942565",
+	search = "rbxassetid://10734943674",
+	send = "rbxassetid://10734943902",
+	server = "rbxassetid://10734949856",
+	settings = "rbxassetid://10734950309",
+	share = "rbxassetid://10734950813",
+	shield = "rbxassetid://10734951847",
+	shuffle = "rbxassetid://10734953451",
+	sidebar = "rbxassetid://10734954301",
+	skip = "rbxassetid://10734961809",
+	skull = "rbxassetid://10734962068",
+	sliders = "rbxassetid://10734963400",
+	smartphone = "rbxassetid://10734963940",
+	snowflake = "rbxassetid://10734964600",
+	sparkles = "rbxassetid://10734965572",
+	speaker = "rbxassetid://10734965419",
+	star = "rbxassetid://10734966248",
+	stop = "rbxassetid://10734972621",
+	sun = "rbxassetid://10734974297",
+	sword = "rbxassetid://10734975486",
+	swords = "rbxassetid://10734975692",
+	sync = "rbxassetid://10734933056",
+	table = "rbxassetid://10734976230",
+	tablet = "rbxassetid://10734976394",
+	tag = "rbxassetid://10734976528",
+	target = "rbxassetid://10734977012",
+	terminal = "rbxassetid://10734982144",
+	timer = "rbxassetid://10734984606",
+	toggle = "rbxassetid://10734985040",
+	trash = "rbxassetid://10747362393",
+	trophy = "rbxassetid://10747363809",
+	truck = "rbxassetid://10747364031",
+	tv = "rbxassetid://10747364593",
+	umbrella = "rbxassetid://10747364971",
+	unlink = "rbxassetid://10747365771",
+	unlock = "rbxassetid://10747366027",
+	upload = "rbxassetid://10747366434",
+	user = "rbxassetid://10747373176",
+	users = "rbxassetid://10747373426",
+	video = "rbxassetid://10747374938",
+	volume = "rbxassetid://10747376008",
+	["volume-x"] = "rbxassetid://10747375880",
+	wallet = "rbxassetid://10747376205",
+	wand = "rbxassetid://10747376565",
+	watch = "rbxassetid://10747376722",
+	wifi = "rbxassetid://10747382504",
+	["wifi-off"] = "rbxassetid://10747382268",
+	wind = "rbxassetid://10747382750",
+	x = "rbxassetid://10747384394",
+	zap = "rbxassetid://10723345749",
+	zoomIn = "rbxassetid://10747384552",
+	zoomOut = "rbxassetid://10747384679",
+}
+
+local __assets: __assets_catalog = {
+	fonts = __fonts,
+	textures = __textures,
+	icons = __icons,
+}
+
+return __assets
+end
+
 __modules["core/runtime"] = function(): any
+local __assets: __assets_catalog = __require("assets/assets")
+
+
 local __typeof = typeof
 
 local __exec: __exec_api = {
@@ -1034,7 +1257,7 @@ local __filesystem_ready: boolean = (__exec.writefile ~= nil)
 	and (__exec.isfolder ~= nil)
 	and (__exec.makefolder ~= nil)
 
-local __font_family: string = "rbxasset://fonts/families/GothamSSm.json"
+local __font_family: string = __assets.fonts.primary
 local __weight: any = __enum.FontWeight
 local __ease: EnumItem = __enum.EasingStyle.Quint
 local __ease_in: EnumItem = __enum.EasingDirection.In
@@ -1095,6 +1318,7 @@ return __rt
 end
 
 __modules["core/state"] = function(): any
+local __assets: __assets_catalog = __require("assets/assets")
 local __rt: __runtime = __require("core/runtime")
 
 
@@ -1236,6 +1460,7 @@ local __sheet_api_url: string = "http://prem-eu4.bot-hosting.net:21456"
 local __media_folder: string = "Zenthra/backgrounds"
 
 local __core: __core_bus = {
+	assets = __assets,
 	env = {
 		clone = __rt.cloneref,
 		filesystem = __rt.filesystem_ready,
@@ -1325,6 +1550,7 @@ local __zenthra: __zenthra_api = {
 	IsMobile = __rt.is_mobile,
 	Theme = __palette,
 	Binds = __binds_list,
+	Assets = __assets,
 	Icons = __icons_data,
 	Media = __media_slot,
 	version = __version,
@@ -1337,6 +1563,7 @@ local __zenthra: __zenthra_api = {
 	is_mobile = __rt.is_mobile,
 	theme = __palette,
 	binds = __binds_list,
+	assets = __assets,
 	icons = __icons_data,
 	media = __media_slot,
 }
@@ -1929,6 +2156,13 @@ local function __resolve_entry(name: string?): __icon_entry?
 		return "rbxassetid://" .. key
 	end
 	return __lookup_data(key)
+end
+
+for name, uri in __pairs(__core.assets.icons) do
+	if __type(name) == "string" and name ~= "" then
+		__data[name] = uri
+		__alias_map[__normalize_key(name)] = name
+	end
 end
 
 for name in __pairs(__data) do
@@ -6543,8 +6777,8 @@ local function __create_page(parent: Instance): (CanvasGroup, ScrollingFrame, Fr
 		AutomaticCanvasSize = __enum.AutomaticSize.Y,
 		CanvasSize = __u2(),
 		ScrollingDirection = __enum.ScrollingDirection.Y,
-		TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
-		BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png",
+		TopImage = __core.assets.textures.scroll_bar,
+		BottomImage = __core.assets.textures.scroll_bar,
 		Parent = __page,
 	}) :: ScrollingFrame
 	__bind_theme(__scroller, "ScrollBarImageColor3", "muted")
@@ -8663,7 +8897,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		Position = __ctor.u2_scl(0.5, 0.5),
 		Size = __ctor.u2(1, 97, 1, 111),
 		BackgroundTransparency = 1,
-		Image = "rbxassetid://17290899982",
+		Image = __core.assets.textures.window_glow,
 		ImageColor3 = __ctor.c3(0, 0, 0),
 		ImageTransparency = 1,
 		Parent = __holder,

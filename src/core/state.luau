@@ -1,6 +1,7 @@
 --!strict
 
 local __types = require("../types/zenthra_types")
+local __assets: __types.__assets_catalog = require("../assets/assets")
 local __rt: __types.__runtime = require("./runtime")
 
 type __theme_palette = __types.__theme_palette
@@ -148,6 +149,7 @@ local __sheet_api_url: string = "http://prem-eu4.bot-hosting.net:21456"
 local __media_folder: string = "Zenthra/backgrounds"
 
 local __core: __core_bus = {
+	assets = __assets,
 	env = {
 		clone = __rt.cloneref,
 		filesystem = __rt.filesystem_ready,
@@ -237,6 +239,7 @@ local __zenthra: __zenthra_api = {
 	IsMobile = __rt.is_mobile,
 	Theme = __palette,
 	Binds = __binds_list,
+	Assets = __assets,
 	Icons = __icons_data,
 	Media = __media_slot,
 	version = __version,
@@ -249,6 +252,7 @@ local __zenthra: __zenthra_api = {
 	is_mobile = __rt.is_mobile,
 	theme = __palette,
 	binds = __binds_list,
+	assets = __assets,
 	icons = __icons_data,
 	media = __media_slot,
 }

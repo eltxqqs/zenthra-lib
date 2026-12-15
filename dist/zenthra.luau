@@ -639,6 +639,32 @@ type __module_api = {
 	Paragraph: (self: __module_api, config: __paragraph_config?) -> __controller,
 	Divider: (self: __module_api, config: __divider_config?) -> __controller,
 	Label: (self: __module_api, text: string | __paragraph_config) -> __controller,
+	CreateToggle: ((self: __module_api, config: __toggle_config?) -> __controller)?,
+	CreateSlider: ((self: __module_api, config: __slider_config?) -> __controller)?,
+	CreateDropdown: ((self: __module_api, config: __dropdown_config?) -> __controller)?,
+	CreateKeybind: ((self: __module_api, config: __keybind_config?) -> __controller)?,
+	CreateInput: ((self: __module_api, config: __input_config?) -> __controller)?,
+	CreateTextbox: ((self: __module_api, config: __input_config?) -> __controller)?,
+	CreateTextBox: ((self: __module_api, config: __input_config?) -> __controller)?,
+	CreateButton: ((self: __module_api, config: __button_config?) -> __controller)?,
+	CreateColorpicker: ((self: __module_api, config: __colorpicker_config?) -> __controller)?,
+	CreateColorPicker: ((self: __module_api, config: __colorpicker_config?) -> __controller)?,
+	CreateParagraph: ((self: __module_api, config: __paragraph_config?) -> __controller)?,
+	CreateDivider: ((self: __module_api, config: __divider_config?) -> __controller)?,
+	CreateLabel: ((self: __module_api, text: string | __paragraph_config) -> __controller)?,
+	create_toggle: ((self: __module_api, config: __toggle_config?) -> __controller)?,
+	create_slider: ((self: __module_api, config: __slider_config?) -> __controller)?,
+	create_dropdown: ((self: __module_api, config: __dropdown_config?) -> __controller)?,
+	create_keybind: ((self: __module_api, config: __keybind_config?) -> __controller)?,
+	create_input: ((self: __module_api, config: __input_config?) -> __controller)?,
+	create_textbox: ((self: __module_api, config: __input_config?) -> __controller)?,
+	create_text_box: ((self: __module_api, config: __input_config?) -> __controller)?,
+	create_button: ((self: __module_api, config: __button_config?) -> __controller)?,
+	create_colorpicker: ((self: __module_api, config: __colorpicker_config?) -> __controller)?,
+	create_color_picker: ((self: __module_api, config: __colorpicker_config?) -> __controller)?,
+	create_paragraph: ((self: __module_api, config: __paragraph_config?) -> __controller)?,
+	create_divider: ((self: __module_api, config: __divider_config?) -> __controller)?,
+	create_label: ((self: __module_api, text: string | __paragraph_config) -> __controller)?,
 	[string]: any,
 }
 
@@ -698,6 +724,8 @@ type __window_api = {
 	SetVisible: (self: __window_api, state: boolean) -> (),
 	Destroy: (self: __window_api) -> (),
 	Tab: (self: __window_api, config: __tab_config?) -> __tab_api,
+	CreateTab: ((self: __window_api, config: __tab_config?) -> __tab_api)?,
+	create_tab: ((self: __window_api, config: __tab_config?) -> __tab_api)?,
 	Notify: (self: __window_api, options: __notify_options | string, text: string?) -> any,
 	Load: ((self: __window_api, opts: any?) -> __window_api)?,
 	load: ((self: __window_api, opts: any?) -> __window_api)?,
@@ -7744,14 +7772,22 @@ for _, __spec in __ipairs(__component_bindings) do
 	local __method = __make_component_method(__comp_key, __snake)
 	__module_proto[__pascal] = __method
 	__module_proto[__snake] = __method
+	__module_proto["Create" .. __pascal] = __method
+	__module_proto["create_" .. __snake] = __method
 end
 
 __module_proto.ColorPicker = __module_proto.Colorpicker
 __module_proto.color_picker = __module_proto.colorpicker
+__module_proto.CreateColorPicker = __module_proto.Colorpicker
+__module_proto.create_color_picker = __module_proto.colorpicker
 __module_proto.Textbox = __module_proto.Input
 __module_proto.TextBox = __module_proto.Input
 __module_proto.textbox = __module_proto.input
 __module_proto.text_box = __module_proto.input
+__module_proto.CreateTextbox = __module_proto.Input
+__module_proto.CreateTextBox = __module_proto.Input
+__module_proto.create_textbox = __module_proto.input
+__module_proto.create_text_box = __module_proto.input
 
 local function __label_method(self: __module_api, text: any): __controller
 	if __type(text) == "table" then
@@ -7781,6 +7817,8 @@ end
 
 __module_proto.Label = __label_method
 __module_proto.label = __label_method
+__module_proto.CreateLabel = __label_method
+__module_proto.create_label = __label_method
 
 local function __resolve_column(tab: any, cfg: { [string]: any }): (string, Frame)
 	local __left_col: Frame = tab.Left or tab.left

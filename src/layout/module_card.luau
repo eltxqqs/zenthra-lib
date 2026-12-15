@@ -189,14 +189,22 @@ for _, __spec in __ipairs(__component_bindings) do
 	local __method = __make_component_method(__comp_key, __snake)
 	__module_proto[__pascal] = __method
 	__module_proto[__snake] = __method
+	__module_proto["Create" .. __pascal] = __method
+	__module_proto["create_" .. __snake] = __method
 end
 
 __module_proto.ColorPicker = __module_proto.Colorpicker
 __module_proto.color_picker = __module_proto.colorpicker
+__module_proto.CreateColorPicker = __module_proto.Colorpicker
+__module_proto.create_color_picker = __module_proto.colorpicker
 __module_proto.Textbox = __module_proto.Input
 __module_proto.TextBox = __module_proto.Input
 __module_proto.textbox = __module_proto.input
 __module_proto.text_box = __module_proto.input
+__module_proto.CreateTextbox = __module_proto.Input
+__module_proto.CreateTextBox = __module_proto.Input
+__module_proto.create_textbox = __module_proto.input
+__module_proto.create_text_box = __module_proto.input
 
 local function __label_method(self: __module_api, text: any): __controller
 	if __type(text) == "table" then
@@ -226,6 +234,8 @@ end
 
 __module_proto.Label = __label_method
 __module_proto.label = __label_method
+__module_proto.CreateLabel = __label_method
+__module_proto.create_label = __label_method
 
 local function __resolve_column(tab: any, cfg: { [string]: any }): (string, Frame)
 	local __left_col: Frame = tab.Left or tab.left

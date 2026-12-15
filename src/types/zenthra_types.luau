@@ -26,6 +26,9 @@ export type __exec_api = {
 	setfenv: (<T..., R...>(target: ((T...) -> R...) | number, env: { [string]: any }) -> ((T...) -> R...)?)?,
 	getfenv: __exec_fn?,
 	newcclosure: (<T>(fn: T) -> T)?,
+	hookfunction: ((target: any, hook: any) -> any)?,
+	firetouchinterest: __exec_fn?,
+	drawing: any?,
 	setidentity: ((level: number) -> ())?,
 	getidentity: (() -> number)?,
 }
@@ -144,6 +147,8 @@ export type __runtime = {
 	stdlib: __stdlib_api,
 	svc: __service_map,
 	cloneref: <T>(object: T) -> T,
+	safe_clone: <T>(object: T) -> T,
+	safe_service: (service_name: string) -> any,
 	game_inst: any,
 	local_player: any,
 	is_mobile: boolean,
@@ -326,19 +331,42 @@ export type __window_config = {
 	Title: string?,
 	Name: string?,
 	Subtitle: string?,
+	SubTitle: string?,
 	ToggleKey: EnumItem?,
+	Keybind: EnumItem?,
 	Accent: Color3?,
 	Theme: __theme_overrides?,
+	Icon: string?,
 	ConfigFolder: (string | boolean)?,
 	ConfigName: string?,
+	MediaFolder: string?,
+	SheetApiUrl: string?,
+	CleanupKey: string?,
+	OnDestroy: (() -> ())?,
+	AutoSave: boolean?,
+	OnConfigLoaded: (() -> ())?,
+	SectionFlagPrefix: string?,
+	UnlockFirstPerson: boolean?,
+	BindGameCursor: boolean?,
 	title: string?,
 	name: string?,
 	subtitle: string?,
 	toggle_key: EnumItem?,
+	keybind: EnumItem?,
 	accent: Color3?,
 	theme: __theme_overrides?,
+	icon: string?,
 	config_folder: (string | boolean)?,
 	config_name: string?,
+	media_folder: string?,
+	sheet_api_url: string?,
+	cleanup_key: string?,
+	on_destroy: (() -> ())?,
+	auto_save: boolean?,
+	on_config_loaded: (() -> ())?,
+	section_flag_prefix: string?,
+	unlock_first_person: boolean?,
+	bind_game_cursor: boolean?,
 }
 
 export type __tab_config = {
@@ -346,10 +374,12 @@ export type __tab_config = {
 	Name: string?,
 	Icon: string?,
 	Internal: boolean?,
+	OnSelect: ((tab: __tab_api) -> ())?,
 	title: string?,
 	name: string?,
 	icon: string?,
 	internal: boolean?,
+	on_select: ((tab: __tab_api) -> ())?,
 }
 
 export type __module_config = {
@@ -404,6 +434,7 @@ export type __slider_config = {
 	Max: number?,
 	Default: number?,
 	Decimals: number?,
+	Increment: number?,
 	Suffix: string?,
 	Callback: ((value: number) -> ())?,
 	title: string?,
@@ -413,6 +444,7 @@ export type __slider_config = {
 	max: number?,
 	default: number?,
 	decimals: number?,
+	increment: number?,
 	suffix: string?,
 	callback: ((value: number) -> ())?,
 }
@@ -425,6 +457,13 @@ export type __dropdown_config = {
 	Default: any?,
 	Multi: boolean?,
 	MaxVisible: number?,
+	Maximum_options: number?,
+	MaximumOptions: number?,
+	Search: boolean?,
+	SearchPlaceholder: string?,
+	Lazy: boolean?,
+	MaxRender: number?,
+	OnOpen: ((...any) -> ())?,
 	Keybind: boolean?,
 	Notify: boolean?,
 	Callback: ((value: any) -> ())?,
@@ -435,6 +474,12 @@ export type __dropdown_config = {
 	default: any?,
 	multi: boolean?,
 	max_visible: number?,
+	maximum_options: number?,
+	search: boolean?,
+	search_placeholder: string?,
+	lazy: boolean?,
+	max_render: number?,
+	on_open: ((...any) -> ())?,
 	keybind: boolean?,
 	notify: boolean?,
 	callback: ((value: any) -> ())?,
@@ -503,10 +548,16 @@ export type __paragraph_config = {
 	Name: string?,
 	Text: string?,
 	RichText: boolean?,
+	ColorKey: string?,
+	Flag: string?,
+	OnResize: (() -> ())?,
 	title: string?,
 	name: string?,
 	text: string?,
 	rich_text: boolean?,
+	color_key: string?,
+	flag: string?,
+	on_resize: (() -> ())?,
 }
 
 export type __divider_config = {
@@ -524,6 +575,8 @@ export type __controller = {
 	SetOptions: ((self: __controller, options: { string }) -> ())?,
 	SetTitle: ((self: __controller, title: string) -> ())?,
 	SetRainbow: ((self: __controller, state: boolean) -> ())?,
+	IsOpen: ((self: __controller) -> boolean)?,
+	GetOrder: ((self: __controller) -> { any })?,
 	type: string?,
 	value: any?,
 	options: { string }?,
@@ -533,6 +586,8 @@ export type __controller = {
 	set_options: ((self: __controller, options: { string }) -> ())?,
 	set_title: ((self: __controller, title: string) -> ())?,
 	set_rainbow: ((self: __controller, state: boolean) -> ())?,
+	is_open: ((self: __controller) -> boolean)?,
+	get_order: ((self: __controller) -> { any })?,
 }
 
 export type __media_meta = {
@@ -573,8 +628,14 @@ export type __module_api = {
 	Dropdown: (self: __module_api, config: __dropdown_config?) -> __controller,
 	Keybind: (self: __module_api, config: __keybind_config?) -> __controller,
 	Input: (self: __module_api, config: __input_config?) -> __controller,
+	Textbox: ((self: __module_api, config: __input_config?) -> __controller)?,
+	TextBox: ((self: __module_api, config: __input_config?) -> __controller)?,
+	textbox: ((self: __module_api, config: __input_config?) -> __controller)?,
+	text_box: ((self: __module_api, config: __input_config?) -> __controller)?,
 	Button: (self: __module_api, config: __button_config?) -> __controller,
 	Colorpicker: (self: __module_api, config: __colorpicker_config?) -> __controller,
+	ColorPicker: ((self: __module_api, config: __colorpicker_config?) -> __controller)?,
+	color_picker: ((self: __module_api, config: __colorpicker_config?) -> __controller)?,
 	Paragraph: (self: __module_api, config: __paragraph_config?) -> __controller,
 	Divider: (self: __module_api, config: __divider_config?) -> __controller,
 	Label: (self: __module_api, text: string | __paragraph_config) -> __controller,
@@ -598,6 +659,10 @@ export type __tab_api = {
 	SyncIndicator: (self: __tab_api, animate: boolean?) -> (),
 	Module: (self: __tab_api, config: __module_config?) -> __module_api,
 	CreateModule: (self: __tab_api, config: __module_config?) -> __module_api,
+	Section: ((self: __tab_api, config: any?) -> any)?,
+	section: ((self: __tab_api, config: any?) -> any)?,
+	OnSelect: ((tab: __tab_api) -> ())?,
+	on_select: ((tab: __tab_api) -> ())?,
 	[string]: any,
 }
 
@@ -606,6 +671,8 @@ export type __window_api = {
 	ActiveTab: __tab_api?,
 	Open: boolean,
 	ToggleKey: EnumItem,
+	Keybind: EnumItem?,
+	keybind: EnumItem?,
 	Screen: ScreenGui,
 	Root: Frame,
 	RootScale: UIScale,
@@ -622,6 +689,8 @@ export type __window_api = {
 	BgCanvas: GuiObject?,
 	BgVideo: any?,
 	OnDestroy: (() -> ())?,
+	OnConfigLoaded: (() -> ())?,
+	on_config_loaded: (() -> ())?,
 	_destroying: boolean?,
 	CompactPillActive: (self: __window_api) -> boolean,
 	RefreshMinimized: (self: __window_api) -> (),
@@ -630,6 +699,10 @@ export type __window_api = {
 	Destroy: (self: __window_api) -> (),
 	Tab: (self: __window_api, config: __tab_config?) -> __tab_api,
 	Notify: (self: __window_api, options: __notify_options | string, text: string?) -> any,
+	Load: ((self: __window_api, opts: any?) -> __window_api)?,
+	load: ((self: __window_api, opts: any?) -> __window_api)?,
+	LoadConfig: ((self: __window_api, opts: any?) -> __window_api)?,
+	load_config: ((self: __window_api, opts: any?) -> __window_api)?,
 	[string]: any,
 }
 
@@ -647,22 +720,38 @@ export type __core_state = {
 	pending_config_token: number,
 }
 
+export type __hook_entry = {
+	target: { [any]: any },
+	key: any,
+	original: (...any) -> ...any,
+	undo: (() -> ())?,
+}
+
 export type __env_module = {
 	clone: <T>(object: T) -> T,
 	filesystem: boolean,
 	mobile: boolean,
+	viewport: Vector2,
 	overlay_display_order: number,
 	gui_display_order: number,
 	notify_display_order: number,
 	notify_gui: ScreenGui?,
+	fire_touch_interest: __exec_fn?,
+	get_genv: (() -> { [string]: any }?)?,
 	safe_parent: (() -> Instance?)?,
 	gui_parent: (() -> Instance?)?,
-	ensure_plugin_cap: ((force_flip: boolean?) -> ())?,
+	player_gui_parent: ((wait_timeout: number?) -> Instance?)?,
+	parent_gui: ((gui: Instance) -> (boolean, Instance?))?,
+	ensure_plugin_cap: ((force_flip: boolean?) -> number?)?,
 	promote_gui: ((gui: Instance, order: number?) -> ())?,
 	random_name: (() -> string)?,
 	registry: (() -> { Instance })?,
-	prune_registry: ((remove_gui: Instance?) -> ())?,
+	prune_registry: ((remove_gui: any?) -> ())?,
 	adopt: ((gui: ScreenGui) -> ScreenGui)?,
+	hide_drawing_host: (() -> boolean)?,
+	guard_drawing: ((force: boolean?) -> ())?,
+	bind_game_cursor: ((screen: ScreenGui) -> ())?,
+	teardown: (() -> ())?,
 	[string]: any,
 }
 
@@ -752,6 +841,12 @@ export type __util_module = {
 	round: ((value: number, decimals: number?) -> number)?,
 	key_name: ((keycode: EnumItem?) -> string)?,
 	to_key_code: ((value: any) -> EnumItem?)?,
+	create: ((class_name: string, props: { [string]: any }?, children: { Instance }?) -> any)?,
+	pick: ((cfg: { [string]: any }?, ...string) -> any)?,
+	bind_theme: ((instance: Instance, property: string, key: string) -> Instance)?,
+	bind_theme_dynamic: ((instance: Instance, property: string, resolve: () -> any) -> Instance)?,
+	hook_registry: (() -> { __hook_entry })?,
+	hook_method: ((target: { [any]: any }, key: any, make_replacement: ((...any) -> ...any) -> ((...any) -> ...any)?) -> ((...any) -> ...any)?)?,
 	[string]: any,
 }
 
@@ -803,8 +898,11 @@ export type __media_module = {
 export type __window_factory = {
 	block_drag: boolean,
 	open: ((config: __window_config?) -> __window_api)?,
+	bind_game_cursor: ((screen: ScreenGui) -> ())?,
 	[string]: any,
 }
+
+export type __core_proxy = { [string]: any }
 
 export type __core_bus = {
 	assets: __assets_catalog,
@@ -840,6 +938,7 @@ export type __zenthra_api = {
 	Assets: __assets_catalog,
 	Icons: { [string]: __icon_entry },
 	Media: __media_module,
+	Core: __core_proxy,
 	version: string,
 	flags: { [string]: any },
 	options: { [string]: __controller },
@@ -853,6 +952,7 @@ export type __zenthra_api = {
 	assets: __assets_catalog,
 	icons: { [string]: __icon_entry },
 	media: __media_module,
+	core: __core_proxy,
 	Window: ((...any) -> __window_api)?,
 	CreateWindow: ((...any) -> __window_api)?,
 	Notify: ((...any) -> any)?,
@@ -882,6 +982,7 @@ export type __zenthra_api = {
 export type __state_bundle = {
 	rt: __runtime,
 	core: __core_bus,
+	core_proxy: __core_proxy,
 	zenthra: __zenthra_api,
 }
 

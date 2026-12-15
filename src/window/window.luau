@@ -198,6 +198,76 @@ function __h.call_media(__method_internal: string, __method_pascal: string, ...:
 	return nil
 end
 
+function __h.bind_game_cursor(__screen: ScreenGui): ()
+	local __env: any = __core.env
+	if __env == nil then
+		return
+	end
+	local __fn: any = __env.__bind_game_cursor or __env.bind_game_cursor or __env.BindGameCursor
+	if __rt.stdlib.type(__fn) == "function" then
+		__rt.stdlib.pcall(__fn, __screen)
+	end
+end
+
+function __h.is_pointer_over(__holder: Frame, __pos: any): boolean
+	if __holder.Parent == nil or not __holder.Visible or __pos == nil then
+		return false
+	end
+	local __p: Vector2 = __holder.AbsolutePosition
+	local __s: Vector2 = __holder.AbsoluteSize
+	return __pos.X >= __p.X
+		and __pos.X <= (__p.X + __s.X)
+		and __pos.Y >= __p.Y
+		and __pos.Y <= (__p.Y + __s.Y)
+end
+
+function __h.disconnect_list(__conns: { RBXScriptConnection }): ()
+	for __idx = #__conns, 1, -1 do
+		local __c: RBXScriptConnection = __conns[__idx]
+		__rt.stdlib.pcall(__c.Disconnect, __c)
+		__conns[__idx] = nil :: any
+	end
+end
+
+function __h.load_window_config(__win: any, _opts: any?): any
+	local __st = __rt.stdlib
+	__win._ConfigLoading = true
+	for __flag: string, __val: any in __st.pairs(__core.state.saved) do
+		__zenthra.Flags[__flag] = __val
+		local __ctrl: any = __zenthra.Options[__flag]
+		if __ctrl ~= nil then
+			local __set_fn: any = __ctrl.Set or __ctrl.set
+			if __st.type(__set_fn) == "function" then
+				__st.pcall(__set_fn, __ctrl, __val, false)
+			end
+		end
+	end
+	if __st.type(__win.Tabs) == "table" then
+		for _, __tab_entry: any in __st.ipairs(__win.Tabs) do
+			local __mods: any = __tab_entry.Modules or __tab_entry.modules
+			if __st.type(__mods) == "table" then
+				for _, __mod: any in __st.ipairs(__mods) do
+					local __mod_flag: any = __mod.Flag or __mod.flag
+					local __set_en: any = __mod.SetEnabled or __mod.set_enabled
+					if
+						__st.type(__mod_flag) == "string"
+						and __st.type(__set_en) == "function"
+						and __core.state.saved[__mod_flag] ~= nil
+					then
+						__st.pcall(__set_en, __mod, __core.state.saved[__mod_flag] == true, false, true)
+					end
+				end
+			end
+		end
+	end
+	__win._ConfigLoading = false
+	local __on_loaded: any = __win.OnConfigLoaded or __win.on_config_loaded
+	if __st.type(__on_loaded) == "function" then
+		__st.pcall(__on_loaded)
+	end
+	return __win
+end
+
 local function __open(__raw_config: __window_config?): __window_api
 	local __ctor = __rt.ctor
 	local __stdlib = __rt.stdlib
@@ -264,7 +334,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.Open = true
 	__win.open = true
 
-	local __raw_toggle_key: any = __h.pick(__cfg, "ToggleKey", "toggle_key")
+	local __raw_toggle_key: any = __h.pick(__cfg, "ToggleKey", "toggle_key", "Keybind", "keybind")
 	local __resolved_toggle_key: EnumItem? = nil
 	if __stdlib.typeof(__raw_toggle_key) == "EnumItem" then
 		__resolved_toggle_key = __raw_toggle_key
@@ -274,15 +344,40 @@ local function __open(__raw_config: __window_config?): __window_api
 	local __tracked_toggle_key: EnumItem = __resolved_toggle_key or __enum.KeyCode.RightShift
 	__win.ToggleKey = __tracked_toggle_key
 	__win.toggle_key = __tracked_toggle_key
+	__win.Keybind = __tracked_toggle_key
+	__win.keybind = __tracked_toggle_key
+
+	local __cfg_auto_save: boolean = __h.pick(__cfg, "AutoSave", "auto_save") ~= false
+	__win.AutoSave = __cfg_auto_save
+	__win.auto_save = __cfg_auto_save
+	__win._ConfigLoading = false
+	local __cfg_on_loaded: any = __h.pick(__cfg, "OnConfigLoaded", "on_config_loaded")
+	local __initial_on_loaded: (() -> ())? = if __stdlib.type(__cfg_on_loaded) == "function"
+		then __cfg_on_loaded
+		else nil
+	__win.OnConfigLoaded = __initial_on_loaded
+	__win.on_config_loaded = __initial_on_loaded
+	local __cfg_sec_prefix: any = __h.pick(__cfg, "SectionFlagPrefix", "section_flag_prefix")
+	local __initial_sec_prefix: string? = if __stdlib.type(__cfg_sec_prefix) == "string" and __cfg_sec_prefix ~= ""
+		then __cfg_sec_prefix
+		else nil
+	__win.SectionFlagPrefix = __initial_sec_prefix
+	__win.section_flag_prefix = __initial_sec_prefix
 
 	local function __sync_toggle_key(): EnumItem
 		if __win.toggle_key ~= __tracked_toggle_key then
 			__tracked_toggle_key = __win.toggle_key
-			__win.ToggleKey = __tracked_toggle_key
 		elseif __win.ToggleKey ~= __tracked_toggle_key then
 			__tracked_toggle_key = __win.ToggleKey
-			__win.toggle_key = __tracked_toggle_key
+		elseif __win.keybind ~= __tracked_toggle_key then
+			__tracked_toggle_key = __win.keybind
+		elseif __win.Keybind ~= __tracked_toggle_key then
+			__tracked_toggle_key = __win.Keybind
 		end
+		__win.ToggleKey = __tracked_toggle_key
+		__win.toggle_key = __tracked_toggle_key
+		__win.Keybind = __tracked_toggle_key
+		__win.keybind = __tracked_toggle_key
 		return __tracked_toggle_key
 	end
 
@@ -293,6 +388,8 @@ local function __open(__raw_config: __window_config?): __window_api
 		__tracked_toggle_key = __kc
 		__win.ToggleKey = __kc
 		__win.toggle_key = __kc
+		__win.Keybind = __kc
+		__win.keybind = __kc
 	end
 
 	local __cfg_cleanup_key: any = __h.pick(__cfg, "CleanupKey", "cleanup_key")
@@ -334,6 +431,9 @@ local function __open(__raw_config: __window_config?): __window_api
 	end
 
 	local function __teardown_bridge(): ()
+		if __stdlib.type(__win._mouse_conns) == "table" then
+			__h.disconnect_list(__win._mouse_conns)
+		end
 		local __fn: (() -> ())? = __resolve_on_destroy()
 		local __key: string? = __resolve_cleanup_key()
 		__win.OnDestroy = nil
@@ -389,6 +489,9 @@ local function __open(__raw_config: __window_config?): __window_api
 	end)
 	__win.Screen = __screen
 	__win.screen = __screen
+	if __h.pick(__cfg, "BindGameCursor", "bind_game_cursor") ~= false then
+		__h.bind_game_cursor(__screen)
+	end
 
 	local __layer: Frame = __util.__create("Frame", {
 		Name = "Layer",
@@ -405,9 +508,19 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.scale = __scaler
 
 	local __viewport_conn: RBXScriptConnection? = nil
+	local __last_fit_scale: number = 0
 	local function __fit_scale()
-		local __cam: Camera? = __svc.workspace.CurrentCamera
-		local __viewport: Vector2 = if __cam ~= nil then __cam.ViewportSize else __ctor.v2(1280, 720)
+		if __win._destroying then
+			return
+		end
+		local __env_vp: any = __core.env.viewport
+		local __viewport: Vector2
+		if __stdlib.typeof(__env_vp) == "Vector2" then
+			__viewport = __env_vp :: Vector2
+		else
+			local __cam: Camera? = __svc.workspace.CurrentCamera
+			__viewport = if __cam ~= nil then __cam.ViewportSize else __ctor.v2(1280, 720)
+		end
 		local __margin: number = if __core.env.mobile then 30 else 90
 		local __next_scale: number = __stdlib.math.clamp(
 			__stdlib.math.min(
@@ -417,11 +530,17 @@ local function __open(__raw_config: __window_config?): __window_api
 			0.4,
 			1
 		)
-		__scaler.Scale = __next_scale
-		local __n_scale: UIScale? = __h.get_notify_scale()
-		if __n_scale ~= nil then
-			__n_scale.Scale = __next_scale
+		if __stdlib.math.abs(__next_scale - __last_fit_scale) < 0.001 then
+			return
 		end
+		__last_fit_scale = __next_scale
+		__stdlib.pcall(function()
+			__scaler.Scale = __next_scale
+			local __n_scale: UIScale? = __h.get_notify_scale()
+			if __n_scale ~= nil then
+				__n_scale.Scale = __next_scale
+			end
+		end)
 	end
 
 	local function __bind_viewport_scale(): ()
@@ -437,8 +556,13 @@ local function __open(__raw_config: __window_config?): __window_api
 		end
 		__fit_scale()
 	end
-	__bind_viewport_scale()
-	__util.__connect(__svc.workspace:GetPropertyChangedSignal("CurrentCamera"), __bind_viewport_scale)
+	if __stdlib.typeof(__core.env.viewport) == "Vector2" then
+		__fit_scale()
+		__util.__connect(__svc.run.Heartbeat, __fit_scale)
+	else
+		__bind_viewport_scale()
+		__util.__connect(__svc.workspace:GetPropertyChangedSignal("CurrentCamera"), __bind_viewport_scale)
+	end
 
 	local __root_scale: UIScale = __util.__create("UIScale", { Scale = __REST_SCALE })
 	local __holder: Frame = __util.__create("Frame", {
@@ -920,9 +1044,23 @@ local function __open(__raw_config: __window_config?): __window_api
 		__title_group.Position = if __compact then __ctor.u2_scl(0.5, 0.5) else __ctor.u2(0, 18, 0.5, 0)
 	end
 
-	local __mouse_unlock_bind: string = __h.random_name()
-	__core.state.ui_mouse_bind = __mouse_unlock_bind
-	local __mouse_unlock_bound: boolean = false
+	local __mu: {
+		bind: string,
+		bound: boolean,
+		syncing: boolean,
+		rmb_drag: boolean,
+		conns: { RBXScriptConnection },
+		unlock_fp: boolean,
+	} = {
+		bind = __h.random_name(),
+		bound = false,
+		syncing = false,
+		rmb_drag = false,
+		conns = {},
+		unlock_fp = __h.pick(__cfg, "UnlockFirstPerson", "unlock_first_person") == true,
+	}
+	__core.state.ui_mouse_bind = __mu.bind
+	__win._mouse_conns = __mu.conns
 
 	local function __is_first_person_camera(): boolean
 		if __core.state.thirdperson_active == true then
@@ -940,10 +1078,19 @@ local function __open(__raw_config: __window_config?): __window_api
 	end
 
 	local function __unbind_mouse_unlock(): ()
-		if __mouse_unlock_bound then
-			__mouse_unlock_bound = false
+		__mu.rmb_drag = false
+		__mu.syncing = false
+		__h.disconnect_list(__mu.conns)
+		if __mu.bound then
+			__mu.bound = false
 			__stdlib.pcall(function()
-				__svc.run:UnbindFromRenderStep(__mouse_unlock_bind)
+				__svc.run:UnbindFromRenderStep(__mu.bind)
+			end)
+		end
+		local __uis = __svc.user_input
+		if __uis ~= nil and __uis.MouseBehavior == __enum.MouseBehavior.LockCurrentPosition then
+			__stdlib.pcall(function()
+				__uis.MouseBehavior = __enum.MouseBehavior.Default
 			end)
 		end
 		__core.state.ui_cursor_unlocked = false
@@ -951,12 +1098,19 @@ local function __open(__raw_config: __window_config?): __window_api
 	end
 
 	local function __step_mouse_unlock()
-		if not (__win.Open == true and __holder.Visible and not __minimized) then
+		if __mu.syncing then
+			return
+		end
+		if not (__win.Open == true and __holder.Parent ~= nil and __holder.Visible and not __minimized) then
 			__unbind_mouse_unlock()
 			return
 		end
 		local __uis = __svc.user_input
-		local __rmb: boolean = __uis:IsMouseButtonPressed(__enum.UserInputType.MouseButton2)
+		local __rmb_pressed: boolean = __uis:IsMouseButtonPressed(__enum.UserInputType.MouseButton2)
+		local __rmb_drag: boolean = __mu.rmb_drag and (not __binds_mod.binding) and __rmb_pressed
+		if not __rmb_drag then
+			__mu.rmb_drag = false
+		end
 		local __alt: boolean = __uis:IsKeyDown(__enum.KeyCode.LeftAlt)
 			or __uis:IsKeyDown(__enum.KeyCode.RightAlt)
 
@@ -970,48 +1124,123 @@ local function __open(__raw_config: __window_config?): __window_api
 		end
 
 		local __want_behavior: EnumItem
+		local __want_icon: boolean = false
 		if __shooter_locked ~= nil then
 			if not __shooter_locked then
 				__core.state.ui_cursor_unlocked = true
 				__core.state.ui_orbit_lock = false
 				__want_behavior = __enum.MouseBehavior.Default
+				__want_icon = true
 			else
 				__core.state.ui_cursor_unlocked = __alt
 				__core.state.ui_orbit_lock = false
 				__want_behavior = if __alt then __enum.MouseBehavior.Default else __enum.MouseBehavior.LockCenter
+				__want_icon = __alt
 			end
 		else
 			local __fp: boolean = __is_first_person_camera()
-			__core.state.ui_cursor_unlocked = (__fp and __alt) or (not __fp and not __rmb)
-			__core.state.ui_orbit_lock = (not __fp) and __rmb
-			if __fp then
-				__want_behavior = if __alt then __enum.MouseBehavior.Default else __enum.MouseBehavior.LockCenter
-			elseif __rmb then
-				__want_behavior = __enum.MouseBehavior.LockCurrentPosition
+			if __mu.unlock_fp then
+				__core.state.ui_cursor_unlocked = not __rmb_drag
+				__core.state.ui_orbit_lock = (not __fp) and __rmb_drag
+				if __rmb_drag then
+					__want_behavior = if __fp
+						then __enum.MouseBehavior.LockCenter
+						else __enum.MouseBehavior.LockCurrentPosition
+					__want_icon = false
+				else
+					__want_behavior = __enum.MouseBehavior.Default
+					__want_icon = true
+				end
 			else
-				__want_behavior = __enum.MouseBehavior.Default
+				__core.state.ui_cursor_unlocked = (__fp and __alt) or (not __fp and not __rmb_drag)
+				__core.state.ui_orbit_lock = (not __fp) and __rmb_drag
+				if __fp then
+					__want_behavior = if __alt then __enum.MouseBehavior.Default else __enum.MouseBehavior.LockCenter
+					__want_icon = __alt
+				elseif __rmb_drag then
+					__want_behavior = __enum.MouseBehavior.LockCurrentPosition
+					__want_icon = false
+				else
+					__want_behavior = __enum.MouseBehavior.Default
+					__want_icon = true
+				end
 			end
 		end
 
+		__mu.syncing = true
 		if __uis.MouseBehavior ~= __want_behavior then
 			__uis.MouseBehavior = __want_behavior
 		end
+		if __want_icon and __uis.MouseIconEnabled == false then
+			__stdlib.pcall(function()
+				__uis.MouseIconEnabled = true
+			end)
+		end
+		__mu.syncing = false
 	end
 
 	local function __sync_mouse_unlock(): ()
 		local __want: boolean = __win.Open == true and __holder.Visible and not __minimized
 		if __want then
-			if __mouse_unlock_bound then
+			if __mu.bound then
 				__step_mouse_unlock()
 				return
 			end
-			__mouse_unlock_bound = true
+			__mu.bound = true
+			__mu.rmb_drag = false
+			local __uis = __svc.user_input
+			if #__mu.conns == 0 and __uis ~= nil then
+				__stdlib.pcall(function()
+					__stdlib.table.insert(
+						__mu.conns,
+						__uis:GetPropertyChangedSignal("MouseBehavior"):Connect(__step_mouse_unlock)
+					)
+				end)
+				__stdlib.pcall(function()
+					__stdlib.table.insert(
+						__mu.conns,
+						__uis:GetPropertyChangedSignal("MouseIconEnabled"):Connect(__step_mouse_unlock)
+					)
+				end)
+				__stdlib.pcall(function()
+					__stdlib.table.insert(
+						__mu.conns,
+						__uis.InputBegan:Connect(function(__input: InputObject, __processed: boolean)
+							if
+								not __processed
+								and __input.UserInputType == __enum.UserInputType.MouseButton2
+								and not __h.is_pointer_over(__holder, __input.Position)
+							then
+								__mu.rmb_drag = true
+							end
+						end)
+					)
+				end)
+				__stdlib.pcall(function()
+					__stdlib.table.insert(
+						__mu.conns,
+						__uis.InputEnded:Connect(function(__input: InputObject)
+							if __input.UserInputType == __enum.UserInputType.MouseButton2 then
+								__mu.rmb_drag = false
+							end
+						end)
+					)
+				end)
+				__stdlib.pcall(function()
+					__stdlib.table.insert(
+						__mu.conns,
+						__uis.WindowFocusReleased:Connect(function()
+							__mu.rmb_drag = false
+						end)
+					)
+				end)
+			end
 			__stdlib.pcall(function()
-				__svc.run:UnbindFromRenderStep(__mouse_unlock_bind)
+				__svc.run:UnbindFromRenderStep(__mu.bind)
 			end)
 			__step_mouse_unlock()
 			__svc.run:BindToRenderStep(
-				__mouse_unlock_bind,
+				__mu.bind,
 				__enum.RenderPriority.Camera.Value + 2,
 				__step_mouse_unlock
 			)
@@ -1049,6 +1278,9 @@ local function __open(__raw_config: __window_config?): __window_api
 	local __scale_tween: Tween? = nil
 
 	local function __set_visible(__first: any, __second: any?): ()
+		if __win._destroying then
+			return
+		end
 		local __next_state: boolean = if __first == __win then (__second == true) else (__first == true)
 		__win.Open = __next_state
 		__win.open = __next_state
@@ -1253,6 +1485,10 @@ local function __open(__raw_config: __window_config?): __window_api
 		return __notify_mod.__push(__first, ...)
 	end
 
+	local function __load(_self: any?, __opts: any?): __window_api
+		return __h.load_window_config(__win, __opts)
+	end
+
 	__win.CompactPillActive = __compact_pill_active
 	__win.compact_pill_active = __compact_pill_active
 	__win.RefreshMinimized = __refresh_minimized
@@ -1269,6 +1505,10 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.create_tab = __tab
 	__win.Notify = __notify
 	__win.notify = __notify
+	__win.Load = __load
+	__win.load = __load
+	__win.LoadConfig = __load
+	__win.load_config = __load
 
 	__util.__connect(__minimize_button.MouseButton1Click, function()
 		__toggle(__win)
@@ -1930,6 +2170,9 @@ local function __open(__raw_config: __window_config?): __window_api
 
 	local __start_hidden: boolean = __core.state.saved.zenthra_start_minimized == true
 	__stdlib.task.defer(function()
+		if __win._destroying then
+			return
+		end
 		if __start_hidden then
 			__win.Open = false
 			__win.open = false
@@ -1946,5 +2189,8 @@ end
 
 __core.window.__open = __open
 __core.window.open = __open
+__core.window.__bind_game_cursor = __h.bind_game_cursor
+__core.window.bind_game_cursor = __h.bind_game_cursor
+__core.window.BindGameCursor = __h.bind_game_cursor
 
 return __core.window

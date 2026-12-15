@@ -31,6 +31,10 @@ local function __paragraph(__parent: Instance, __config: __paragraph_config?, __
 	local __body_raw: any = __util.__pick(__cfg, "Text", "text", "Content", "content", "Description", "description")
 	local __body_text: string = if __body_raw ~= nil then __tostring(__body_raw) else ""
 	local __rich_text: boolean = __util.__pick(__cfg, "RichText", "rich_text") == true
+	local __color_key_raw: any = __util.__pick(__cfg, "ColorKey", "color_key")
+	local __color_key: string = if __type(__color_key_raw) == "string" and __color_key_raw ~= ""
+		then __color_key_raw
+		else "sub_text"
 	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
 	local __on_resize: (() -> ())? = __util.__pick(__cfg, "OnResize", "on_resize")
 
@@ -59,7 +63,7 @@ local function __paragraph(__parent: Instance, __config: __paragraph_config?, __
 	local __body_label: TextLabel = __util.__label({
 		Text = __body_text,
 		TextSize = 11.5,
-		ColorKey = "sub_text",
+		ColorKey = __color_key,
 		TextWrapped = true,
 		RichText = __rich_text,
 		AutomaticSize = __enum_auto_y,

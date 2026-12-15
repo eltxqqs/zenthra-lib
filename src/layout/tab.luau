@@ -25,12 +25,36 @@ local __u2_scl = __ctor.u2_scl
 local __enum = __stdlib.enum
 local __ipairs = __stdlib.ipairs
 local __pcall = __stdlib.pcall
+local __string_format = __stdlib.string.format
+local __string_gsub = __stdlib.string.gsub
+local __string_lower = __stdlib.string.lower
+local __table_clone = __stdlib.table.clone
 local __table_insert = __stdlib.table.insert
 local __table_sort = __stdlib.table.sort
 local __task_delay = __stdlib.task.delay
 local __task_defer = __stdlib.task.defer
 local __tostring = __stdlib.tostring
 local __type = __stdlib.type
+
+local __section_methods: { { string } } = {
+	{ "Toggle", "toggle" },
+	{ "Slider", "slider" },
+	{ "Dropdown", "dropdown" },
+	{ "Keybind", "keybind" },
+	{ "Input", "input" },
+	{ "Textbox", "textbox" },
+	{ "TextBox", "text_box" },
+	{ "Button", "button" },
+	{ "Colorpicker", "colorpicker" },
+	{ "ColorPicker", "color_picker" },
+	{ "Paragraph", "paragraph" },
+	{ "Divider", "divider" },
+}
+
+local function __slug(__raw: string): string
+	local __out: string = __string_gsub(__string_lower(__raw), "[^%w_]", "_")
+	return __out
+end
 
 local function __theme_get(key: string): Color3
 	local __theme: any = __core.theme
@@ -166,6 +190,10 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	local __title: string = if __title_raw ~= nil then __tostring(__title_raw) else "Tab"
 	local __icon: any = __pick_field(__cfg, "Icon", "icon")
 	local __internal: boolean = __pick_field(__cfg, "Internal", "internal") == true
+	local __on_select_raw: any = __pick_field(__cfg, "OnSelect", "on_select")
+	local __on_select: ((tab: __tab_api) -> ())? = if __type(__on_select_raw) == "function"
+		then __on_select_raw
+		else nil
 	local __index: number = #__tabs + 1
 	local __modules: { __module_api } = {}
 
@@ -234,6 +262,8 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 		index = __index,
 		Internal = __internal,
 		internal = __internal,
+		OnSelect = __on_select,
+		on_select = __on_select,
 		Button = __button,
 		button = __button,
 		Glyph = __glyph,
@@ -348,12 +378,100 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 				end
 			end
 		end
+		local __select_cb: any = __self.OnSelect or __self.on_select or __on_select
+		if __type(__select_cb) == "function" then
+			__pcall(__select_cb, self)
+		end
 	end
 
 	local function __create_module(self: __tab_api, mod_config: __module_config?): __module_api
 		local __mod_factory: any = __core.module
 		local __ctor_fn: any = __mod_factory.__create or __mod_factory.create
 		return __ctor_fn(self, mod_config or {})
+	end
+
+	local function __create_section(self: __tab_api, section_options: { [string]: any }?): { [string]: any }
+		local __opts: { [string]: any } = if __type(section_options) == "table"
+			then (section_options :: { [string]: any })
+			else {}
+		local __sec_title_raw: any = __pick_field(__opts, "Title", "title", "Name", "name")
+		local __sec_title: string = if __sec_title_raw ~= nil then __tostring(__sec_title_raw) else "Section"
+		local __sec_side: any = __pick_field(__opts, "Side", "side") or "Left"
+		local __sec_col: any = __pick_field(__opts, "Column", "column")
+		local __sec_toggleable: boolean = __pick_field(__opts, "Toggleable", "toggleable") == true
+		local __sec_always_open: boolean = __pick_field(__opts, "AlwaysOpen", "always_open") ~= false
+		local __auto_flag: boolean = __pick_field(__opts, "AutoFlag", "auto_flag") ~= false
+		local __prefix_raw: any = __pick_field(__opts, "FlagPrefix", "flag_prefix")
+			or __win.SectionFlagPrefix
+			or __win.section_flag_prefix
+		local __flag_prefix: string = if __type(__prefix_raw) == "string" and __prefix_raw ~= ""
+			then __prefix_raw
+			else "sec"
+		local __sec_slug: string = __slug(__sec_title)
+
+		local __mod_cfg: { [string]: any } = {
+			Title = __sec_title,
+			Side = __sec_side,
+			Column = __sec_col,
+			Toggleable = __sec_toggleable,
+			AlwaysOpen = __sec_always_open,
+		}
+		local __mod: __module_api = __create_module(self, __mod_cfg :: any)
+		local __mod_any: any = __mod
+
+		local function __map_cfg(__raw_cfg: any): { [string]: any }
+			local __mapped: { [string]: any } = if __type(__raw_cfg) == "table"
+				then __table_clone(__raw_cfg)
+				else {}
+			if __mapped.Title == nil then
+				local __n: any = __pick_field(__mapped, "title", "Name", "name")
+				if __n ~= nil then
+					__mapped.Title = __n
+				end
+			end
+			if __mapped.MaxVisible == nil then
+				local __mv: any = __pick_field(
+					__mapped,
+					"max_visible",
+					"Maximum_options",
+					"maximum_options",
+					"MaximumOptions"
+				)
+				if __mv ~= nil then
+					__mapped.MaxVisible = __mv
+				end
+			end
+			if __auto_flag and __mapped.Flag == nil and __mapped.flag == nil and __mapped.Title ~= nil then
+				__mapped.Flag = __string_format("%s_%s_%s", __flag_prefix, __sec_slug, __slug(__tostring(__mapped.Title)))
+			end
+			return __mapped
+		end
+
+		local __section: { [string]: any } = {
+			Module = __mod,
+			module = __mod,
+		}
+
+		for _, __pair in __ipairs(__section_methods) do
+			local __pascal_name: string = __pair[1]
+			local __snake_name: string = __pair[2]
+			local __target_fn: any = __mod_any[__pascal_name] or __mod_any[__snake_name]
+			if __type(__target_fn) == "function" then
+				local function __wrapper(_sec: any, __cfg_arg: any): any
+					return __target_fn(__mod, __map_cfg(__cfg_arg))
+				end
+				__section[__pascal_name] = __wrapper
+				__section[__snake_name] = __wrapper
+			end
+		end
+
+		local function __sec_label(_sec: any, __text_arg: any): any
+			return __mod:Label(__text_arg)
+		end
+		__section.Label = __sec_label
+		__section.label = __sec_label
+
+		return __section
 	end
 
 	__self.Select = __select_tab
@@ -364,6 +482,8 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	__self.module = __create_module
 	__self.CreateModule = __create_module
 	__self.create_module = __create_module
+	__self.Section = __create_section
+	__self.section = __create_section
 
 	__util.__connect(__button.MouseButton1Click, function()
 		__select_tab(__self)

@@ -26,7 +26,6 @@ local __type = __stdlib.type
 local __typeof = __stdlib.typeof
 local __tostring = __stdlib.tostring
 local __math_floor = __stdlib.math.floor
-local __string_sub = __stdlib.string.sub
 local __string_match = __stdlib.string.match
 local __task_delay = __stdlib.task.delay
 
@@ -127,7 +126,7 @@ local function __save(): ()
 
 	local payload: { [string]: any } = {}
 	for flag, value in __pairs(__zenthra.Flags) do
-		if __type(flag) == "string" and __string_sub(flag, 1, 2) ~= "__" then
+		if __type(flag) == "string" then
 			payload[flag] = __encode_value(value)
 		end
 	end

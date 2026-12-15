@@ -12,6 +12,8 @@ type __layout_metrics = __types.__layout_metrics
 type __runtime = __types.__runtime
 
 local __typeof = typeof
+local __type = type
+local __pcall = pcall
 
 local __exec: __exec_api = {
 	getgenv = (__typeof(getgenv) == "function") and getgenv or nil,
@@ -37,6 +39,9 @@ local __exec: __exec_api = {
 	setfenv = (__typeof(setfenv) == "function") and setfenv or nil,
 	getfenv = (__typeof(getfenv) == "function") and getfenv or nil,
 	newcclosure = (__typeof(newcclosure) == "function") and newcclosure or nil,
+	hookfunction = (__typeof(hookfunction) == "function") and hookfunction or nil,
+	firetouchinterest = (__typeof(firetouchinterest) == "function") and firetouchinterest or nil,
+	drawing = ((__typeof(Drawing) == "table") or (__typeof(Drawing) == "userdata")) and Drawing or nil,
 	setidentity = ((__typeof(setthreadidentity) == "function") and setthreadidentity)
 		or ((__typeof(set_thread_identity) == "function") and set_thread_identity)
 		or ((__typeof(setidentity) == "function") and setidentity)
@@ -47,10 +52,29 @@ local __exec: __exec_api = {
 		or nil,
 }
 
-local __cloneref: <T>(object: T) -> T = (__typeof(cloneref) == "function") and cloneref
-	or function<T>(object: T): T
+local __raw_cloneref: any = (__typeof(cloneref) == "function") and cloneref or nil
+
+local function __has_find_first_child(inst: any): boolean
+	return __type(inst.FindFirstChild) == "function"
+end
+
+local function __safe_clone<T>(object: T): T
+	if object == nil then
 		return object
 	end
+	if __raw_cloneref ~= nil then
+		local ok, cloned = __pcall(__raw_cloneref, object)
+		if ok and __typeof(cloned) == "Instance" then
+			local ok_idx, has_find = __pcall(__has_find_first_child, cloned)
+			if ok_idx and has_find == true then
+				return cloned :: T
+			end
+		end
+	end
+	return object
+end
+
+local __cloneref: <T>(object: T) -> T = __safe_clone
 
 local __vector3 = Vector3
 local __cframe = CFrame
@@ -118,17 +142,48 @@ local __ctor: __ctor_api = {
 }
 
 local __game_inst: any = game
-local __players: any = __cloneref(__game_inst:GetService("Players"))
-local __replicated_storage: any = __cloneref(__game_inst:GetService("ReplicatedStorage"))
-local __collection_service: any = __cloneref(__game_inst:GetService("CollectionService"))
-local __run: any = __cloneref(__game_inst:GetService("RunService"))
-local __tween: any = __cloneref(__game_inst:GetService("TweenService"))
-local __user_input: any = __cloneref(__game_inst:GetService("UserInputService"))
-local __workspace: any = __cloneref(__game_inst:GetService("Workspace"))
-local __gui: any = __cloneref(__game_inst:GetService("GuiService"))
-local __http: any = __cloneref(__game_inst:GetService("HttpService"))
-local __core_gui: any = __cloneref(__game_inst:GetService("CoreGui"))
-local __local_player: any = __players.LocalPlayer
+
+local function __get_service_raw(service_name: string): any
+	return __game_inst:GetService(service_name)
+end
+
+local function __safe_service(service_name: string): any
+	if __game_inst == nil then
+		return nil
+	end
+	local ok, svc = __pcall(__get_service_raw, service_name)
+	if ok and svc ~= nil then
+		return __safe_clone(svc)
+	end
+	return nil
+end
+
+local function __read_local_player(players_svc: any): any
+	return players_svc.LocalPlayer
+end
+
+local function __read_is_mobile(user_input_svc: any): boolean
+	return (user_input_svc.TouchEnabled == true) and (user_input_svc.KeyboardEnabled ~= true)
+end
+
+local __players: any = __safe_service("Players")
+local __replicated_storage: any = __safe_service("ReplicatedStorage")
+local __collection_service: any = __safe_service("CollectionService")
+local __run: any = __safe_service("RunService")
+local __tween: any = __safe_service("TweenService")
+local __user_input: any = __safe_service("UserInputService")
+local __workspace: any = __safe_service("Workspace")
+local __gui: any = __safe_service("GuiService")
+local __http: any = __safe_service("HttpService")
+local __core_gui: any = __safe_service("CoreGui")
+
+local __local_player: any = nil
+if __players ~= nil then
+	local ok_lp, lp = __pcall(__read_local_player, __players)
+	if ok_lp then
+		__local_player = lp
+	end
+end
 
 local __svc: __service_map = {
 	players = __players,
@@ -144,7 +199,13 @@ local __svc: __service_map = {
 	local_player = __local_player,
 }
 
-local __is_mobile: boolean = (__user_input.TouchEnabled == true) and (__user_input.KeyboardEnabled ~= true)
+local __is_mobile: boolean = false
+if __user_input ~= nil then
+	local ok_mob, mob = __pcall(__read_is_mobile, __user_input)
+	if ok_mob and mob == true then
+		__is_mobile = true
+	end
+end
 local __filesystem_ready: boolean = (__exec.writefile ~= nil)
 	and (__exec.readfile ~= nil)
 	and (__exec.isfile ~= nil)
@@ -195,6 +256,8 @@ local __rt: __runtime = {
 	stdlib = __stdlib,
 	svc = __svc,
 	cloneref = __cloneref,
+	safe_clone = __safe_clone,
+	safe_service = __safe_service,
 	game_inst = __game_inst,
 	local_player = __local_player,
 	is_mobile = __is_mobile,

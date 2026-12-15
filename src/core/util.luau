@@ -10,6 +10,7 @@ type __runtime = __types.__runtime
 type __core_bus = __types.__core_bus
 type __util_module = __types.__util_module
 type __tween_presets = __types.__tween_presets
+type __hook_entry = __types.__hook_entry
 
 local __rt: __runtime = __state.rt
 local __core: __core_bus = __state.core
@@ -29,6 +30,8 @@ local __select = __stdlib.select
 local __type = __stdlib.type
 local __typeof = __stdlib.typeof
 local __tostring = __stdlib.tostring
+local __rawget = __stdlib.rawget
+local __rawset = __stdlib.rawset
 local __setmetatable = __stdlib.setmetatable
 local __math_floor = __stdlib.math.floor
 local __string_gsub = __stdlib.string.gsub
@@ -50,6 +53,7 @@ local __ease_out: EnumItem = __rt.ease_out
 local __font_cache: { [any]: Font } = __core.state.font_cache
 local __connections: { RBXScriptConnection } = __core.state.connections
 local __active_tweens: { [Instance]: { [string]: Tween } } = __setmetatable({}, { __mode = "k" })
+local __fallback_hooks: { __hook_entry } = {}
 
 local __preset_out: { [number]: TweenInfo } = {
 	[0.16] = __presets.fast,
@@ -86,6 +90,103 @@ local function __connect(signal: RBXScriptSignal, fn: (...any) -> ()): RBXScript
 	local conn: RBXScriptConnection = signal:Connect(fn)
 	__table_insert(__connections, conn)
 	return conn
+end
+
+local function __hook_registry(): { __hook_entry }
+	local get_genv = __rt.exec.getgenv
+	if get_genv ~= nil then
+		local ok_env, genv = __pcall(get_genv)
+		if ok_env and __type(genv) == "table" then
+			local registry = __rawget(genv, "__ZenthraHooks")
+			if __type(registry) ~= "table" then
+				registry = {}
+				__rawset(genv, "__ZenthraHooks", registry)
+			end
+			return registry :: { __hook_entry }
+		end
+	end
+	return __fallback_hooks
+end
+
+local function __hook_method(
+	target: { [any]: any },
+	key: any,
+	make_replacement: ((...any) -> ...any) -> ((...any) -> ...any)?
+): ((...any) -> ...any)?
+	if __type(target) ~= "table" or __type(make_replacement) ~= "function" then
+		return nil
+	end
+
+	local registry: { __hook_entry } = __hook_registry()
+	local slot: __hook_entry? = nil
+	for _, entry in __ipairs(registry) do
+		if entry.target == target and entry.key == key then
+			slot = entry
+			break
+		end
+	end
+
+	if slot ~= nil then
+		if slot.undo ~= nil then
+			__pcall(slot.undo)
+			slot.undo = nil
+		end
+		if __type(slot.original) == "function" then
+			target[key] = slot.original
+		end
+	end
+
+	local original: any = target[key]
+	if __type(original) ~= "function" then
+		return nil
+	end
+
+	local reach_original: (...any) -> ...any = original
+	local function __call_original(...: any): ...any
+		return reach_original(...)
+	end
+
+	local inner_replacement: any = make_replacement(__call_original)
+	if __type(inner_replacement) ~= "function" then
+		return nil
+	end
+
+	local function __replacement(...: any): ...any
+		return inner_replacement(...)
+	end
+
+	local entry: __hook_entry = slot or {
+		target = target,
+		key = key,
+		original = original,
+		undo = nil,
+	}
+	entry.original = original
+	entry.undo = nil
+
+	local hook_fn = __rt.exec.hookfunction
+	if __type(hook_fn) == "function" then
+		local ok_hook, restored = __pcall(hook_fn, original, __replacement)
+		if ok_hook and __type(restored) == "function" then
+			reach_original = restored
+			entry.undo = function()
+				__pcall(hook_fn, original, restored)
+			end
+			if slot == nil then
+				__table_insert(registry, entry)
+			end
+			return __call_original
+		end
+	end
+
+	target[key] = __replacement
+	entry.undo = function()
+		target[key] = original
+	end
+	if slot == nil then
+		__table_insert(registry, entry)
+	end
+	return __call_original
 end
 
 local function __bind_theme(inst: Instance, prop: string, key: string): Instance
@@ -442,6 +543,8 @@ end
 
 __util.__pick = __pick
 __util.__connect = __connect
+__util.__hook_registry = __hook_registry
+__util.__hook_method = __hook_method
 __util.__bind_theme = __bind_theme
 __util.__bind_theme_dynamic = __bind_theme_dynamic
 __util.__font = __font
@@ -465,6 +568,8 @@ __util.__to_key_code = __to_key_code
 
 __util.pick = __pick
 __util.connect = __connect
+__util.hook_registry = __hook_registry
+__util.hook_method = __hook_method
 __util.bind_theme = __bind_theme
 __util.bind_theme_dynamic = __bind_theme_dynamic
 __util.font = __font

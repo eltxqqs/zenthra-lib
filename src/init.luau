@@ -29,12 +29,14 @@ require("./media/media_manager")
 require("./window/window")
 
 type __core_bus = __types.__core_bus
+type __core_proxy = __types.__core_proxy
 type __zenthra_api = __types.__zenthra_api
 type __window_config = __types.__window_config
 type __window_api = __types.__window_api
 type __theme_overrides = __types.__theme_overrides
 
 local __core: __core_bus = __state.core
+local __core_proxy: __core_proxy = __state.core_proxy
 local __zenthra: __zenthra_api = __state.zenthra
 
 local function __api<R...>(__fn: (...any) -> R...): (...any) -> R...
@@ -99,6 +101,7 @@ local __init_self = __api(function(): __zenthra_api
 	return __zenthra
 end)
 
+__zenthra.Core = __core_proxy
 __zenthra.Window = __window_open
 __zenthra.CreateWindow = __window_open
 __zenthra.Notify = __notify_push
@@ -112,6 +115,7 @@ __zenthra.SaveConfig = __config_save
 __zenthra.GetFlag = __flag_get
 __zenthra.Init = __init_self
 
+__zenthra.core = __core_proxy
 __zenthra.window = __window_open
 __zenthra.create_window = __window_open
 __zenthra.notify = __notify_push

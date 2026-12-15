@@ -191,16 +191,36 @@ for _, __spec in __ipairs(__component_bindings) do
 	__module_proto[__snake] = __method
 end
 
+__module_proto.ColorPicker = __module_proto.Colorpicker
+__module_proto.color_picker = __module_proto.colorpicker
+__module_proto.Textbox = __module_proto.Input
+__module_proto.TextBox = __module_proto.Input
+__module_proto.textbox = __module_proto.input
+__module_proto.text_box = __module_proto.input
+
 local function __label_method(self: __module_api, text: any): __controller
-	local __text_val: any = if __type(text) == "table"
-		then __pick_field(text :: { [string]: any }, "Text", "text", "Content", "content")
-		else text
-	local __rich: any = if __type(text) == "table"
-		then __pick_field(text :: { [string]: any }, "RichText", "rich_text")
-		else nil
+	if __type(text) == "table" then
+		local __tbl: { [string]: any } = text :: { [string]: any }
+		local __text_val: any = __pick_field(__tbl, "Text", "text", "Content", "content", "Description", "description")
+		local __title_val: any = __pick_field(__tbl, "Title", "title", "Name", "name")
+		local __rich: any = __pick_field(__tbl, "RichText", "rich_text")
+		local __color_key: any = __pick_field(__tbl, "ColorKey", "color_key")
+		local __flag_val: any = __pick_field(__tbl, "Flag", "flag")
+		local __para_cfg: { [string]: any } = {
+			Title = if __text_val ~= nil then __title_val else nil,
+			Text = if __text_val ~= nil
+				then __tostring(__text_val)
+				elseif __title_val ~= nil then __tostring(__title_val)
+				else "",
+			RichText = __rich == true,
+			ColorKey = __color_key,
+			Flag = __flag_val,
+		}
+		return self:Paragraph(__para_cfg :: any)
+	end
 	return self:Paragraph({
-		Text = if __text_val ~= nil then __tostring(__text_val) else "",
-		RichText = __rich == true,
+		Text = if text ~= nil then __tostring(text) else "",
+		RichText = false,
 	})
 end
 

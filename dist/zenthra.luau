@@ -26,6 +26,9 @@ type __exec_api = {
 	setfenv: (<T..., R...>(target: ((T...) -> R...) | number, env: { [string]: any }) -> ((T...) -> R...)?)?,
 	getfenv: __exec_fn?,
 	newcclosure: (<T>(fn: T) -> T)?,
+	hookfunction: ((target: any, hook: any) -> any)?,
+	firetouchinterest: __exec_fn?,
+	drawing: any?,
 	setidentity: ((level: number) -> ())?,
 	getidentity: (() -> number)?,
 }
@@ -144,6 +147,8 @@ type __runtime = {
 	stdlib: __stdlib_api,
 	svc: __service_map,
 	cloneref: <T>(object: T) -> T,
+	safe_clone: <T>(object: T) -> T,
+	safe_service: (service_name: string) -> any,
 	game_inst: any,
 	local_player: any,
 	is_mobile: boolean,
@@ -326,19 +331,42 @@ type __window_config = {
 	Title: string?,
 	Name: string?,
 	Subtitle: string?,
+	SubTitle: string?,
 	ToggleKey: EnumItem?,
+	Keybind: EnumItem?,
 	Accent: Color3?,
 	Theme: __theme_overrides?,
+	Icon: string?,
 	ConfigFolder: (string | boolean)?,
 	ConfigName: string?,
+	MediaFolder: string?,
+	SheetApiUrl: string?,
+	CleanupKey: string?,
+	OnDestroy: (() -> ())?,
+	AutoSave: boolean?,
+	OnConfigLoaded: (() -> ())?,
+	SectionFlagPrefix: string?,
+	UnlockFirstPerson: boolean?,
+	BindGameCursor: boolean?,
 	title: string?,
 	name: string?,
 	subtitle: string?,
 	toggle_key: EnumItem?,
+	keybind: EnumItem?,
 	accent: Color3?,
 	theme: __theme_overrides?,
+	icon: string?,
 	config_folder: (string | boolean)?,
 	config_name: string?,
+	media_folder: string?,
+	sheet_api_url: string?,
+	cleanup_key: string?,
+	on_destroy: (() -> ())?,
+	auto_save: boolean?,
+	on_config_loaded: (() -> ())?,
+	section_flag_prefix: string?,
+	unlock_first_person: boolean?,
+	bind_game_cursor: boolean?,
 }
 
 type __tab_config = {
@@ -346,10 +374,12 @@ type __tab_config = {
 	Name: string?,
 	Icon: string?,
 	Internal: boolean?,
+	OnSelect: ((tab: __tab_api) -> ())?,
 	title: string?,
 	name: string?,
 	icon: string?,
 	internal: boolean?,
+	on_select: ((tab: __tab_api) -> ())?,
 }
 
 type __module_config = {
@@ -404,6 +434,7 @@ type __slider_config = {
 	Max: number?,
 	Default: number?,
 	Decimals: number?,
+	Increment: number?,
 	Suffix: string?,
 	Callback: ((value: number) -> ())?,
 	title: string?,
@@ -413,6 +444,7 @@ type __slider_config = {
 	max: number?,
 	default: number?,
 	decimals: number?,
+	increment: number?,
 	suffix: string?,
 	callback: ((value: number) -> ())?,
 }
@@ -425,6 +457,13 @@ type __dropdown_config = {
 	Default: any?,
 	Multi: boolean?,
 	MaxVisible: number?,
+	Maximum_options: number?,
+	MaximumOptions: number?,
+	Search: boolean?,
+	SearchPlaceholder: string?,
+	Lazy: boolean?,
+	MaxRender: number?,
+	OnOpen: ((...any) -> ())?,
 	Keybind: boolean?,
 	Notify: boolean?,
 	Callback: ((value: any) -> ())?,
@@ -435,6 +474,12 @@ type __dropdown_config = {
 	default: any?,
 	multi: boolean?,
 	max_visible: number?,
+	maximum_options: number?,
+	search: boolean?,
+	search_placeholder: string?,
+	lazy: boolean?,
+	max_render: number?,
+	on_open: ((...any) -> ())?,
 	keybind: boolean?,
 	notify: boolean?,
 	callback: ((value: any) -> ())?,
@@ -503,10 +548,16 @@ type __paragraph_config = {
 	Name: string?,
 	Text: string?,
 	RichText: boolean?,
+	ColorKey: string?,
+	Flag: string?,
+	OnResize: (() -> ())?,
 	title: string?,
 	name: string?,
 	text: string?,
 	rich_text: boolean?,
+	color_key: string?,
+	flag: string?,
+	on_resize: (() -> ())?,
 }
 
 type __divider_config = {
@@ -524,6 +575,8 @@ type __controller = {
 	SetOptions: ((self: __controller, options: { string }) -> ())?,
 	SetTitle: ((self: __controller, title: string) -> ())?,
 	SetRainbow: ((self: __controller, state: boolean) -> ())?,
+	IsOpen: ((self: __controller) -> boolean)?,
+	GetOrder: ((self: __controller) -> { any })?,
 	type: string?,
 	value: any?,
 	options: { string }?,
@@ -533,6 +586,8 @@ type __controller = {
 	set_options: ((self: __controller, options: { string }) -> ())?,
 	set_title: ((self: __controller, title: string) -> ())?,
 	set_rainbow: ((self: __controller, state: boolean) -> ())?,
+	is_open: ((self: __controller) -> boolean)?,
+	get_order: ((self: __controller) -> { any })?,
 }
 
 type __media_meta = {
@@ -573,8 +628,14 @@ type __module_api = {
 	Dropdown: (self: __module_api, config: __dropdown_config?) -> __controller,
 	Keybind: (self: __module_api, config: __keybind_config?) -> __controller,
 	Input: (self: __module_api, config: __input_config?) -> __controller,
+	Textbox: ((self: __module_api, config: __input_config?) -> __controller)?,
+	TextBox: ((self: __module_api, config: __input_config?) -> __controller)?,
+	textbox: ((self: __module_api, config: __input_config?) -> __controller)?,
+	text_box: ((self: __module_api, config: __input_config?) -> __controller)?,
 	Button: (self: __module_api, config: __button_config?) -> __controller,
 	Colorpicker: (self: __module_api, config: __colorpicker_config?) -> __controller,
+	ColorPicker: ((self: __module_api, config: __colorpicker_config?) -> __controller)?,
+	color_picker: ((self: __module_api, config: __colorpicker_config?) -> __controller)?,
 	Paragraph: (self: __module_api, config: __paragraph_config?) -> __controller,
 	Divider: (self: __module_api, config: __divider_config?) -> __controller,
 	Label: (self: __module_api, text: string | __paragraph_config) -> __controller,
@@ -598,6 +659,10 @@ type __tab_api = {
 	SyncIndicator: (self: __tab_api, animate: boolean?) -> (),
 	Module: (self: __tab_api, config: __module_config?) -> __module_api,
 	CreateModule: (self: __tab_api, config: __module_config?) -> __module_api,
+	Section: ((self: __tab_api, config: any?) -> any)?,
+	section: ((self: __tab_api, config: any?) -> any)?,
+	OnSelect: ((tab: __tab_api) -> ())?,
+	on_select: ((tab: __tab_api) -> ())?,
 	[string]: any,
 }
 
@@ -606,6 +671,8 @@ type __window_api = {
 	ActiveTab: __tab_api?,
 	Open: boolean,
 	ToggleKey: EnumItem,
+	Keybind: EnumItem?,
+	keybind: EnumItem?,
 	Screen: ScreenGui,
 	Root: Frame,
 	RootScale: UIScale,
@@ -622,6 +689,8 @@ type __window_api = {
 	BgCanvas: GuiObject?,
 	BgVideo: any?,
 	OnDestroy: (() -> ())?,
+	OnConfigLoaded: (() -> ())?,
+	on_config_loaded: (() -> ())?,
 	_destroying: boolean?,
 	CompactPillActive: (self: __window_api) -> boolean,
 	RefreshMinimized: (self: __window_api) -> (),
@@ -630,6 +699,10 @@ type __window_api = {
 	Destroy: (self: __window_api) -> (),
 	Tab: (self: __window_api, config: __tab_config?) -> __tab_api,
 	Notify: (self: __window_api, options: __notify_options | string, text: string?) -> any,
+	Load: ((self: __window_api, opts: any?) -> __window_api)?,
+	load: ((self: __window_api, opts: any?) -> __window_api)?,
+	LoadConfig: ((self: __window_api, opts: any?) -> __window_api)?,
+	load_config: ((self: __window_api, opts: any?) -> __window_api)?,
 	[string]: any,
 }
 
@@ -647,22 +720,38 @@ type __core_state = {
 	pending_config_token: number,
 }
 
+type __hook_entry = {
+	target: { [any]: any },
+	key: any,
+	original: (...any) -> ...any,
+	undo: (() -> ())?,
+}
+
 type __env_module = {
 	clone: <T>(object: T) -> T,
 	filesystem: boolean,
 	mobile: boolean,
+	viewport: Vector2,
 	overlay_display_order: number,
 	gui_display_order: number,
 	notify_display_order: number,
 	notify_gui: ScreenGui?,
+	fire_touch_interest: __exec_fn?,
+	get_genv: (() -> { [string]: any }?)?,
 	safe_parent: (() -> Instance?)?,
 	gui_parent: (() -> Instance?)?,
-	ensure_plugin_cap: ((force_flip: boolean?) -> ())?,
+	player_gui_parent: ((wait_timeout: number?) -> Instance?)?,
+	parent_gui: ((gui: Instance) -> (boolean, Instance?))?,
+	ensure_plugin_cap: ((force_flip: boolean?) -> number?)?,
 	promote_gui: ((gui: Instance, order: number?) -> ())?,
 	random_name: (() -> string)?,
 	registry: (() -> { Instance })?,
-	prune_registry: ((remove_gui: Instance?) -> ())?,
+	prune_registry: ((remove_gui: any?) -> ())?,
 	adopt: ((gui: ScreenGui) -> ScreenGui)?,
+	hide_drawing_host: (() -> boolean)?,
+	guard_drawing: ((force: boolean?) -> ())?,
+	bind_game_cursor: ((screen: ScreenGui) -> ())?,
+	teardown: (() -> ())?,
 	[string]: any,
 }
 
@@ -752,6 +841,12 @@ type __util_module = {
 	round: ((value: number, decimals: number?) -> number)?,
 	key_name: ((keycode: EnumItem?) -> string)?,
 	to_key_code: ((value: any) -> EnumItem?)?,
+	create: ((class_name: string, props: { [string]: any }?, children: { Instance }?) -> any)?,
+	pick: ((cfg: { [string]: any }?, ...string) -> any)?,
+	bind_theme: ((instance: Instance, property: string, key: string) -> Instance)?,
+	bind_theme_dynamic: ((instance: Instance, property: string, resolve: () -> any) -> Instance)?,
+	hook_registry: (() -> { __hook_entry })?,
+	hook_method: ((target: { [any]: any }, key: any, make_replacement: ((...any) -> ...any) -> ((...any) -> ...any)?) -> ((...any) -> ...any)?)?,
 	[string]: any,
 }
 
@@ -803,8 +898,11 @@ type __media_module = {
 type __window_factory = {
 	block_drag: boolean,
 	open: ((config: __window_config?) -> __window_api)?,
+	bind_game_cursor: ((screen: ScreenGui) -> ())?,
 	[string]: any,
 }
+
+type __core_proxy = { [string]: any }
 
 type __core_bus = {
 	assets: __assets_catalog,
@@ -840,6 +938,7 @@ type __zenthra_api = {
 	Assets: __assets_catalog,
 	Icons: { [string]: __icon_entry },
 	Media: __media_module,
+	Core: __core_proxy,
 	version: string,
 	flags: { [string]: any },
 	options: { [string]: __controller },
@@ -853,6 +952,7 @@ type __zenthra_api = {
 	assets: __assets_catalog,
 	icons: { [string]: __icon_entry },
 	media: __media_module,
+	core: __core_proxy,
 	Window: ((...any) -> __window_api)?,
 	CreateWindow: ((...any) -> __window_api)?,
 	Notify: ((...any) -> any)?,
@@ -882,6 +982,7 @@ type __zenthra_api = {
 type __state_bundle = {
 	rt: __runtime,
 	core: __core_bus,
+	core_proxy: __core_proxy,
 	zenthra: __zenthra_api,
 }
 
@@ -968,6 +1069,7 @@ local __icons: { [string]: string } = {
 	download = "rbxassetid://10723344270",
 	droplet = "rbxassetid://10723344432",
 	edit = "rbxassetid://10734883598",
+	egg = "rbxassetid://10723345518",
 	external = "rbxassetid://10723346684",
 	eye = "rbxassetid://10723346959",
 	["eye-off"] = "rbxassetid://10723346871",
@@ -987,6 +1089,7 @@ local __icons: { [string]: string } = {
 	globe = "rbxassetid://10723404337",
 	grab = "rbxassetid://10723404472",
 	grid = "rbxassetid://10723404936",
+	hammer = "rbxassetid://10723405360",
 	hand = "rbxassetid://10723405649",
 	headphones = "rbxassetid://10723406165",
 	heart = "rbxassetid://10723406885",
@@ -1051,6 +1154,7 @@ local __icons: { [string]: string } = {
 	save = "rbxassetid://10734941499",
 	scale = "rbxassetid://10734941912",
 	scan = "rbxassetid://10734942565",
+	scroll = "rbxassetid://10734943448",
 	search = "rbxassetid://10734943674",
 	send = "rbxassetid://10734943902",
 	server = "rbxassetid://10734949856",
@@ -1118,6 +1222,8 @@ local __assets: __assets_catalog = __require("assets/assets")
 
 
 local __typeof = typeof
+local __type = type
+local __pcall = pcall
 
 local __exec: __exec_api = {
 	getgenv = (__typeof(getgenv) == "function") and getgenv or nil,
@@ -1143,6 +1249,9 @@ local __exec: __exec_api = {
 	setfenv = (__typeof(setfenv) == "function") and setfenv or nil,
 	getfenv = (__typeof(getfenv) == "function") and getfenv or nil,
 	newcclosure = (__typeof(newcclosure) == "function") and newcclosure or nil,
+	hookfunction = (__typeof(hookfunction) == "function") and hookfunction or nil,
+	firetouchinterest = (__typeof(firetouchinterest) == "function") and firetouchinterest or nil,
+	drawing = ((__typeof(Drawing) == "table") or (__typeof(Drawing) == "userdata")) and Drawing or nil,
 	setidentity = ((__typeof(setthreadidentity) == "function") and setthreadidentity)
 		or ((__typeof(set_thread_identity) == "function") and set_thread_identity)
 		or ((__typeof(setidentity) == "function") and setidentity)
@@ -1153,10 +1262,29 @@ local __exec: __exec_api = {
 		or nil,
 }
 
-local __cloneref: <T>(object: T) -> T = (__typeof(cloneref) == "function") and cloneref
-	or function<T>(object: T): T
+local __raw_cloneref: any = (__typeof(cloneref) == "function") and cloneref or nil
+
+local function __has_find_first_child(inst: any): boolean
+	return __type(inst.FindFirstChild) == "function"
+end
+
+local function __safe_clone<T>(object: T): T
+	if object == nil then
 		return object
 	end
+	if __raw_cloneref ~= nil then
+		local ok, cloned = __pcall(__raw_cloneref, object)
+		if ok and __typeof(cloned) == "Instance" then
+			local ok_idx, has_find = __pcall(__has_find_first_child, cloned)
+			if ok_idx and has_find == true then
+				return cloned :: T
+			end
+		end
+	end
+	return object
+end
+
+local __cloneref: <T>(object: T) -> T = __safe_clone
 
 local __vector3 = Vector3
 local __cframe = CFrame
@@ -1224,17 +1352,48 @@ local __ctor: __ctor_api = {
 }
 
 local __game_inst: any = game
-local __players: any = __cloneref(__game_inst:GetService("Players"))
-local __replicated_storage: any = __cloneref(__game_inst:GetService("ReplicatedStorage"))
-local __collection_service: any = __cloneref(__game_inst:GetService("CollectionService"))
-local __run: any = __cloneref(__game_inst:GetService("RunService"))
-local __tween: any = __cloneref(__game_inst:GetService("TweenService"))
-local __user_input: any = __cloneref(__game_inst:GetService("UserInputService"))
-local __workspace: any = __cloneref(__game_inst:GetService("Workspace"))
-local __gui: any = __cloneref(__game_inst:GetService("GuiService"))
-local __http: any = __cloneref(__game_inst:GetService("HttpService"))
-local __core_gui: any = __cloneref(__game_inst:GetService("CoreGui"))
-local __local_player: any = __players.LocalPlayer
+
+local function __get_service_raw(service_name: string): any
+	return __game_inst:GetService(service_name)
+end
+
+local function __safe_service(service_name: string): any
+	if __game_inst == nil then
+		return nil
+	end
+	local ok, svc = __pcall(__get_service_raw, service_name)
+	if ok and svc ~= nil then
+		return __safe_clone(svc)
+	end
+	return nil
+end
+
+local function __read_local_player(players_svc: any): any
+	return players_svc.LocalPlayer
+end
+
+local function __read_is_mobile(user_input_svc: any): boolean
+	return (user_input_svc.TouchEnabled == true) and (user_input_svc.KeyboardEnabled ~= true)
+end
+
+local __players: any = __safe_service("Players")
+local __replicated_storage: any = __safe_service("ReplicatedStorage")
+local __collection_service: any = __safe_service("CollectionService")
+local __run: any = __safe_service("RunService")
+local __tween: any = __safe_service("TweenService")
+local __user_input: any = __safe_service("UserInputService")
+local __workspace: any = __safe_service("Workspace")
+local __gui: any = __safe_service("GuiService")
+local __http: any = __safe_service("HttpService")
+local __core_gui: any = __safe_service("CoreGui")
+
+local __local_player: any = nil
+if __players ~= nil then
+	local ok_lp, lp = __pcall(__read_local_player, __players)
+	if ok_lp then
+		__local_player = lp
+	end
+end
 
 local __svc: __service_map = {
 	players = __players,
@@ -1250,7 +1409,13 @@ local __svc: __service_map = {
 	local_player = __local_player,
 }
 
-local __is_mobile: boolean = (__user_input.TouchEnabled == true) and (__user_input.KeyboardEnabled ~= true)
+local __is_mobile: boolean = false
+if __user_input ~= nil then
+	local ok_mob, mob = __pcall(__read_is_mobile, __user_input)
+	if ok_mob and mob == true then
+		__is_mobile = true
+	end
+end
 local __filesystem_ready: boolean = (__exec.writefile ~= nil)
 	and (__exec.readfile ~= nil)
 	and (__exec.isfile ~= nil)
@@ -1301,6 +1466,8 @@ local __rt: __runtime = {
 	stdlib = __stdlib,
 	svc = __svc,
 	cloneref = __cloneref,
+	safe_clone = __safe_clone,
+	safe_service = __safe_service,
 	game_inst = __game_inst,
 	local_player = __local_player,
 	is_mobile = __is_mobile,
@@ -1323,8 +1490,10 @@ local __rt: __runtime = __require("core/runtime")
 
 
 local __c3_rgb = __rt.ctor.c3_rgb
+local __v2 = __rt.ctor.v2
 local __math_random = __rt.stdlib.math.random
 local __table_clone = __rt.stdlib.table.clone
+local __pcall = __rt.stdlib.pcall
 local __rawget = __rt.stdlib.rawget
 local __rawset = __rt.stdlib.rawset
 local __setmetatable = __rt.stdlib.setmetatable
@@ -1465,10 +1634,12 @@ local __core: __core_bus = {
 		clone = __rt.cloneref,
 		filesystem = __rt.filesystem_ready,
 		mobile = __rt.is_mobile,
+		viewport = __v2(1280, 720),
 		overlay_display_order = __math_random(100, 220),
 		gui_display_order = __math_random(230, 360),
 		notify_display_order = __math_random(370, 480),
 		notify_gui = nil,
+		fire_touch_interest = __rt.exec.firetouchinterest,
 	},
 	services = {
 		players = __rt.svc.players,
@@ -1539,6 +1710,336 @@ local __core: __core_bus = {
 	},
 }
 
+local __core_section_aliases: { [string]: string } = {
+	Assets = "assets",
+	Env = "env",
+	Services = "services",
+	State = "state",
+	Icons = "icons",
+	Theme = "theme",
+	Layout = "layout",
+	Config = "config",
+	Notify = "notify",
+	Binds = "binds",
+	Util = "util",
+	Components = "components",
+	Module = "module",
+	Tab = "tab",
+	Page = "page",
+	Media = "media",
+	Window = "window",
+}
+
+local __section_aliases: { [string]: { [string]: string } } = {
+	assets = {
+		Fonts = "fonts",
+		Textures = "textures",
+		Icons = "icons",
+	},
+	env = {
+		Clone = "clone",
+		Filesystem = "filesystem",
+		Mobile = "mobile",
+		Viewport = "viewport",
+		OverlayDisplayOrder = "overlay_display_order",
+		GuiDisplayOrder = "gui_display_order",
+		NotifyDisplayOrder = "notify_display_order",
+		NotifyGui = "notify_gui",
+		SafeParent = "safe_parent",
+		GuiParent = "gui_parent",
+		PlayerGuiParent = "player_gui_parent",
+		ParentGui = "parent_gui",
+		EnsurePluginCap = "ensure_plugin_cap",
+		PromoteGui = "promote_gui",
+		RandomName = "random_name",
+		Registry = "registry",
+		PruneRegistry = "prune_registry",
+		Adopt = "adopt",
+		HideDrawingHost = "hide_drawing_host",
+		GuardDrawing = "guard_drawing",
+		BindGameCursor = "bind_game_cursor",
+		FireTouchInterest = "fire_touch_interest",
+		GetGenv = "get_genv",
+		Teardown = "teardown",
+	},
+	services = {
+		Players = "players",
+		ReplicatedStorage = "replicated_storage",
+		CollectionService = "collection_service",
+		Run = "run",
+		RunService = "run",
+		run_service = "run",
+		Tween = "tween",
+		TweenService = "tween",
+		tween_service = "tween",
+		UserInput = "user_input",
+		UserInputService = "user_input",
+		user_input_service = "user_input",
+		Input = "user_input",
+		input = "user_input",
+		Workspace = "workspace",
+		Gui = "gui",
+		GuiService = "gui",
+		gui_service = "gui",
+		Http = "http",
+		HttpService = "http",
+		http_service = "http",
+		CoreGui = "core_gui",
+		LocalPlayer = "local_player",
+	},
+	state = {
+		Saved = "saved",
+		Connections = "connections",
+		ThemeBindings = "theme_bindings",
+		FontCache = "font_cache",
+		UiCursorUnlocked = "ui_cursor_unlocked",
+		UiOrbitLock = "ui_orbit_lock",
+		ThirdpersonActive = "thirdperson_active",
+		GetShooterMouseLocked = "get_shooter_mouse_locked",
+		UiMouseBind = "ui_mouse_bind",
+		OnDestroy = "on_destroy",
+		PendingConfigToken = "pending_config_token",
+	},
+	icons = {
+		Data = "data",
+		Pending = "pending",
+		AliasMap = "alias_map",
+		Resolve = "resolve",
+		ResolveEntry = "resolve_entry",
+		Absorb = "absorb",
+		Register = "register",
+		Refresh = "refresh",
+	},
+	theme = {
+		Palette = "palette",
+		Defaults = "defaults",
+		KeyAliases = "key_aliases",
+		ResolveKey = "resolve_key",
+		Bind = "bind",
+		BindDynamic = "bind_dynamic",
+		Get = "get",
+		ApplyAll = "apply_all",
+		Set = "set",
+		SetAccent = "set_accent",
+		Reset = "reset",
+	},
+	layout = {
+		FontFamily = "font_family",
+		Weight = "weight",
+		Ease = "ease",
+		EaseIn = "ease_in",
+		EaseOut = "ease_out",
+		Row = "row",
+		OptionH = "option_h",
+		FieldH = "field_h",
+		TabH = "tab_h",
+		TabPad = "tab_pad",
+		TabGap = "tab_gap",
+		TabIndicatorSlide = "tab_indicator_slide",
+		Width = "width",
+		Height = "height",
+		TopbarH = "topbar_h",
+		SidebarW = "sidebar_w",
+		ChipH = "chip_h",
+		HeaderTop = "header_top",
+		ControlH = "control_h",
+	},
+	config = {
+		Folder = "folder",
+		Name = "name",
+		Enabled = "enabled",
+		_queued = "_queued",
+		Queued = "_queued",
+		EncodeValue = "encode_value",
+		DecodeValue = "decode_value",
+		Path = "path",
+		Setup = "setup",
+		Save = "save",
+		Queue = "queue",
+		Load = "load",
+		SetFlag = "set_flag",
+	},
+	notify = {
+		Width = "width",
+		Gap = "gap",
+		Edge = "edge",
+		Position = "position",
+		Active = "active",
+		Profiles = "profiles",
+		Kinds = "kinds",
+		Gui = "gui",
+		Layer = "layer",
+		Scale = "scale",
+		Profile = "profile",
+		BaseOffset = "base_offset",
+		Restack = "restack",
+		SetPosition = "set_position",
+		GetPosition = "get_position",
+		Push = "push",
+	},
+	binds = {
+		List = "list",
+		Listeners = "listeners",
+		Binding = "binding",
+		Changed = "changed",
+		OnChanged = "on_changed",
+		AttachKeybind = "attach_keybind",
+		AttachBell = "attach_bell",
+	},
+	util = {
+		New = "new",
+		Create = "create",
+		Corner = "corner",
+		Stroke = "stroke",
+		Gradient = "gradient",
+		Fade = "fade",
+		Font = "font",
+		Label = "label",
+		Image = "image",
+		Connect = "connect",
+		Tween = "tween",
+		List = "list",
+		Padding = "padding",
+		FlexRow = "flex_row",
+		Grow = "grow",
+		Hover = "hover",
+		Press = "press",
+		Round = "round",
+		KeyName = "key_name",
+		ToKeyCode = "to_key_code",
+		Pick = "pick",
+		BindTheme = "bind_theme",
+		BindThemeDynamic = "bind_theme_dynamic",
+		HookMethod = "hook_method",
+		HookRegistry = "hook_registry",
+	},
+	components = {
+		OptionRoot = "option_root",
+		Toggle = "toggle",
+		Slider = "slider",
+		Dropdown = "dropdown",
+		Keybind = "keybind",
+		Input = "input",
+		Button = "button",
+		Colorpicker = "colorpicker",
+		ColorPicker = "colorpicker",
+		Paragraph = "paragraph",
+		Divider = "divider",
+	},
+	module = {
+		Create = "create",
+	},
+	tab = {
+		IndicatorPosition = "indicator_position",
+		SlideIndicator = "slide_indicator",
+		Create = "create",
+	},
+	page = {
+		Create = "create",
+	},
+	media = {
+		ApiBase = "api_base",
+		Fetch = "fetch",
+		Save = "save",
+		List = "list",
+		Delete = "delete",
+		Stop = "stop",
+		SetOpacity = "set_opacity",
+		ShowStatic = "show_static",
+		PlayPages = "play_pages",
+		Apply = "apply",
+	},
+	window = {
+		BlockDrag = "block_drag",
+		Open = "open",
+		BindGameCursor = "bind_game_cursor",
+	},
+}
+
+local function __read_lp_live(players_svc: any): any
+	return players_svc.LocalPlayer
+end
+
+local function __services_fallback(target: { [any]: any }, canonical: any): any
+	if canonical == "local_player" then
+		local players_svc = target.players
+		if players_svc ~= nil then
+			local ok_lp, lp = __pcall(__read_lp_live, players_svc)
+			if ok_lp and lp ~= nil then
+				target.local_player = lp
+				return lp
+			end
+		end
+	elseif canonical == "core_gui" then
+		local cg = __rt.safe_service("CoreGui")
+		if cg ~= nil then
+			target.core_gui = cg
+			return cg
+		end
+	end
+	return nil
+end
+
+local function __make_section_proxy(
+	section_key: string,
+	aliases: { [string]: string },
+	fallback: ((target: { [any]: any }, canonical: any) -> any)?
+): { [string]: any }
+	return __setmetatable({}, {
+		__index = function(_: any, key: any): any
+			local target: any = (__core :: any)[section_key]
+			if target == nil then
+				return nil
+			end
+			local canonical: any = aliases[key] or key
+			local val: any = target[canonical]
+			if val ~= nil then
+				return val
+			end
+			if fallback ~= nil then
+				return fallback(target, canonical)
+			end
+			return nil
+		end,
+		__newindex = function(_: any, key: any, value: any): ()
+			local target: any = (__core :: any)[section_key]
+			if target == nil then
+				return
+			end
+			local canonical: any = aliases[key] or key
+			target[canonical] = value
+		end,
+	})
+end
+
+local __section_proxies: { [string]: { [string]: any } } = {}
+for section_key, aliases in __rt.stdlib.pairs(__section_aliases) do
+	local fb = (section_key == "services") and __services_fallback or nil
+	__section_proxies[section_key] = __make_section_proxy(section_key, aliases, fb)
+end
+
+local __core_proxy: __core_proxy = __setmetatable({}, {
+	__index = function(_: any, key: any): any
+		local mapped: string? = __core_section_aliases[key]
+		if mapped ~= nil then
+			return __section_proxies[mapped]
+		end
+		local direct_proxy = __section_proxies[key]
+		if direct_proxy ~= nil then
+			return direct_proxy
+		end
+		return (__core :: any)[key]
+	end,
+	__newindex = function(_: any, key: any, value: any): ()
+		local mapped: string? = __core_section_aliases[key]
+		if mapped ~= nil then
+			(__core :: any)[mapped] = value
+			return
+		end
+		(__core :: any)[key] = value
+	end,
+})
+
 local __zenthra: __zenthra_api = {
 	Version = __version,
 	Flags = __flags,
@@ -1553,6 +2054,7 @@ local __zenthra: __zenthra_api = {
 	Assets = __assets,
 	Icons = __icons_data,
 	Media = __media_slot,
+	Core = __core_proxy,
 	version = __version,
 	flags = __flags,
 	options = __options,
@@ -1566,11 +2068,13 @@ local __zenthra: __zenthra_api = {
 	assets = __assets,
 	icons = __icons_data,
 	media = __media_slot,
+	core = __core_proxy,
 }
 
 local __bundle: __state_bundle = {
 	rt = __rt,
 	core = __core,
+	core_proxy = __core_proxy,
 	zenthra = __zenthra,
 }
 
@@ -1587,6 +2091,7 @@ local __zenthra: __zenthra_api = __state.zenthra
 local __env: __env_module = __core.env
 
 local __exec = __rt.exec
+local __ctor = __rt.ctor
 local __stdlib = __rt.stdlib
 local __svc = __core.services
 local __enum = __stdlib.enum
@@ -1594,51 +2099,55 @@ local __enum = __stdlib.enum
 local __pcall = __stdlib.pcall
 local __type = __stdlib.type
 local __typeof = __stdlib.typeof
+local __pairs = __stdlib.pairs
+local __ipairs = __stdlib.ipairs
 local __rawget = __stdlib.rawget
 local __rawset = __stdlib.rawset
-local __ipairs = __stdlib.ipairs
+local __setmetatable = __stdlib.setmetatable
 local __task_spawn = __stdlib.task.spawn
+local __task_wait = __stdlib.task.wait
+local __task_cancel = __stdlib.task.cancel
 local __math_random = __stdlib.math.random
 local __string_sub = __stdlib.string.sub
+local __string_lower = __stdlib.string.lower
+local __string_find = __stdlib.string.find
 local __table_create = __stdlib.table.create
 local __table_concat = __stdlib.table.concat
 local __table_insert = __stdlib.table.insert
 local __table_remove = __stdlib.table.remove
 local __table_clear = __stdlib.table.clear
 
+local __inst = __ctor.inst
+local __v2 = __ctor.v2
+local __u2_off = __ctor.u2_off
+local __u2_scl = __ctor.u2_scl
+local __clock = __ctor.clock
+
 local __fallback_registry: { Instance } = {}
 local __cap_ready: boolean = false
+local __last_identity: number? = nil
 local __gui_chars: string = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 local __gui_chars_len: number = #__gui_chars
 
-local function __is_player_gui_or_descendant(inst: any, player_gui: Instance?): boolean
-	if not player_gui or __typeof(inst) ~= "Instance" then
-		return false
-	end
-	if inst == player_gui then
-		return true
-	end
-	local ok_check, is_descendant = __pcall(inst.IsDescendantOf, inst, player_gui)
-	return ok_check and is_descendant == true
-end
+local __drawing_host_hints: { string } = { "drawing", "dxdraw", "render", "overlay", "espgui" }
+local __drawing_hosts: { [Instance]: boolean } = __setmetatable({}, { __mode = "k" })
+local __drawing_host_probe_done: boolean = false
+local __last_drawing_guard: number = 0
 
-local function __is_usable_hidden_container(hidden: any, player_gui: Instance?): boolean
-	if __typeof(hidden) ~= "Instance" or __is_player_gui_or_descendant(hidden, player_gui) then
-		return false
+local __viewport_alive: boolean = false
+local __viewport_token: number = 0
+local __viewport_thread: thread? = nil
+
+local function __get_genv(): { [string]: any }?
+	local fn = __exec.getgenv
+	if fn == nil then
+		return nil
 	end
-	if hidden.Name == "RobloxGui" then
-		return false
+	local ok, env_tbl = __pcall(fn)
+	if ok and __type(env_tbl) == "table" then
+		return env_tbl :: { [string]: any }
 	end
-	local ok_layer, is_layer = __pcall(hidden.IsA, hidden, "LayerCollector")
-	if ok_layer and is_layer then
-		return false
-	end
-	local ok_screen, is_screen = __pcall(hidden.IsA, hidden, "ScreenGui")
-	if ok_screen and is_screen then
-		return false
-	end
-	local ok_kids = __pcall(hidden.GetChildren, hidden)
-	return ok_kids == true
+	return nil
 end
 
 local function __read_name(inst: any): string
@@ -1661,61 +2170,155 @@ local function __disconnect_conn(conn: RBXScriptConnection): ()
 	conn:Disconnect()
 end
 
-local function __safe_parent(): Instance?
-	local lp = __svc.local_player
-	local player_gui: Instance? = lp and lp:FindFirstChild("PlayerGui") or nil
+local function __read_local_player(players_svc: any): any
+	return players_svc.LocalPlayer
+end
 
-	if __exec.gethui then
-		local ok_h, hidden = __pcall(__exec.gethui)
-		if ok_h and __is_usable_hidden_container(hidden, player_gui) then
-			return hidden :: Instance
+local function __get_local_player(): any
+	local lp = __svc.local_player
+	if lp ~= nil then
+		return lp
+	end
+	local players_svc = __svc.players
+	if players_svc ~= nil then
+		local ok_lp, found = __pcall(__read_local_player, players_svc)
+		if ok_lp and found ~= nil then
+			__svc.local_player = found
+			return found
 		end
 	end
-
-	local cg = __svc.core_gui
-	local ok_core = __typeof(cg) == "Instance" and __pcall(__read_name, cg)
-	if ok_core then
-		return cg :: Instance
-	end
-
 	return nil
 end
 
-local function __gui_parent(): Instance?
-	local lp = __svc.local_player
-	local player_gui: Instance? = lp and lp:FindFirstChild("PlayerGui") or nil
+local function __find_player_gui_raw(lp: any): any
+	return lp:FindFirstChildOfClass("PlayerGui") or lp:FindFirstChild("PlayerGui")
+end
 
-	if __exec.gethui then
-		local ok_h, hidden = __pcall(__exec.gethui)
-		if ok_h and __is_usable_hidden_container(hidden, player_gui) then
-			return hidden :: Instance
-		end
+local function __wait_player_gui_raw(lp: any, timeout: number): any
+	return lp:WaitForChild("PlayerGui", timeout)
+end
+
+local function __find_player_gui_no_wait(): Instance?
+	local lp = __get_local_player()
+	if not lp then
+		return nil
 	end
-
-	local cg = __svc.core_gui
-	local ok_core = __typeof(cg) == "Instance" and __pcall(__read_name, cg)
-	if ok_core then
-		return cg :: Instance
+	local ok_find, pg = __pcall(__find_player_gui_raw, lp)
+	if ok_find and __typeof(pg) == "Instance" then
+		return pg :: Instance
 	end
-
 	return nil
 end
 
-local function __ensure_plugin_cap(force_flip: boolean?): ()
+local function __wait_player_gui(timeout: number?): Instance?
+	local lp = __get_local_player()
+	if not lp then
+		return nil
+	end
+	local ok_wait, pg = __pcall(__wait_player_gui_raw, lp, timeout or 5)
+	if ok_wait and __typeof(pg) == "Instance" then
+		return pg :: Instance
+	end
+	return nil
+end
+
+local function __player_gui_parent(wait_timeout: number?): Instance?
+	local pg = __find_player_gui_no_wait()
+	if pg ~= nil then
+		return pg
+	end
+	if __type(wait_timeout) == "number" and (wait_timeout :: number) > 0 then
+		return __wait_player_gui(wait_timeout)
+	end
+	return nil
+end
+
+local function __get_core_gui(): Instance?
+	local cg = __svc.core_gui
+	if __typeof(cg) == "Instance" then
+		return cg :: Instance
+	end
+	local fetched = __rt.safe_service("CoreGui")
+	if __typeof(fetched) == "Instance" then
+		__svc.core_gui = fetched
+		return fetched :: Instance
+	end
+	return nil
+end
+
+local function __is_same_instance(a: any, b: any): boolean
+	if a == b then
+		return true
+	end
+	if __exec.compareinstances ~= nil then
+		local ok_cmp, same = __pcall(__exec.compareinstances, a, b)
+		if ok_cmp and same == true then
+			return true
+		end
+	end
+	return false
+end
+
+local function __is_player_gui_or_descendant(inst: any, player_gui: Instance?): boolean
+	if not player_gui or __typeof(inst) ~= "Instance" then
+		return false
+	end
+	if __is_same_instance(inst, player_gui) then
+		return true
+	end
+	local ok_check, is_descendant = __pcall(inst.IsDescendantOf, inst, player_gui)
+	return ok_check and is_descendant == true
+end
+
+local function __is_usable_hidden_container(hidden: any, player_gui: Instance?): boolean
+	if __typeof(hidden) ~= "Instance" or __is_player_gui_or_descendant(hidden, player_gui) then
+		return false
+	end
+	local ok_name, name_val = __pcall(__read_name, hidden)
+	if not ok_name or name_val == "RobloxGui" then
+		return false
+	end
+	local ok_layer, is_layer = __pcall(hidden.IsA, hidden, "LayerCollector")
+	if not ok_layer or is_layer then
+		return false
+	end
+	local ok_screen, is_screen = __pcall(hidden.IsA, hidden, "ScreenGui")
+	if ok_screen and is_screen then
+		return false
+	end
+	local ok_kids = __pcall(hidden.GetChildren, hidden)
+	return ok_kids == true
+end
+
+local function __try_parent_gui(gui: any, container: any): boolean
+	if __typeof(gui) ~= "Instance" or __typeof(container) ~= "Instance" then
+		return false
+	end
+	local ok_set = __pcall(__write_parent, gui, container)
+	if not ok_set then
+		return false
+	end
+	local ok_check, parent_now = __pcall(__read_parent, gui)
+	return ok_check and parent_now ~= nil
+end
+
+local function __ensure_plugin_cap(force_flip: boolean?): number?
 	local set_id = __exec.setidentity
 	if not set_id then
-		return
+		return nil
 	end
 	if not force_flip and __cap_ready then
-		return
+		return __last_identity
 	end
 	local get_id = __exec.getidentity
-	local ok_cur: boolean = false
-	local cur: any = 8
+	local prev: number? = nil
 	if get_id then
-		ok_cur, cur = __pcall(get_id)
+		local ok_cur, cur = __pcall(get_id)
+		if ok_cur and __type(cur) == "number" then
+			prev = cur :: number
+		end
 	end
-	local cur_num: number = (ok_cur and __type(cur) == "number") and (cur :: number) or 8
+	local cur_num: number = prev or 8
 	local target: number = (cur_num >= 7) and cur_num or 8
 	if force_flip or cur_num < 7 then
 		if force_flip then
@@ -1723,7 +2326,94 @@ local function __ensure_plugin_cap(force_flip: boolean?): ()
 		end
 		__pcall(set_id, target)
 	end
+	__last_identity = prev
 	__cap_ready = true
+	return prev
+end
+
+local function __parent_gui(gui: Instance): (boolean, Instance?)
+	if __typeof(gui) ~= "Instance" then
+		return false, nil
+	end
+	local player_gui: Instance? = __find_player_gui_no_wait()
+
+	if __exec.gethui then
+		local ok_h, hidden = __pcall(__exec.gethui)
+		if ok_h and __is_usable_hidden_container(hidden, player_gui) then
+			if __try_parent_gui(gui, hidden) then
+				return true, hidden :: Instance
+			end
+		end
+	end
+
+	local prev_id: number? = __ensure_plugin_cap(true)
+	local cg = __get_core_gui()
+	if __typeof(cg) == "Instance" then
+		local ok_parent = __try_parent_gui(gui, cg)
+		if __exec.setidentity and __type(prev_id) == "number" then
+			__pcall(__exec.setidentity, prev_id :: number)
+		end
+		if ok_parent then
+			return true, cg :: Instance
+		end
+	elseif __exec.setidentity and __type(prev_id) == "number" then
+		__pcall(__exec.setidentity, prev_id :: number)
+	end
+
+	local pg = player_gui or __wait_player_gui(5)
+	if __typeof(pg) == "Instance" then
+		if __try_parent_gui(gui, pg) then
+			return true, pg :: Instance
+		end
+	end
+
+	return false, nil
+end
+
+local function __safe_parent(): Instance?
+	local player_gui: Instance? = __find_player_gui_no_wait()
+
+	if __exec.gethui then
+		local ok_h, hidden = __pcall(__exec.gethui)
+		if ok_h and __is_usable_hidden_container(hidden, player_gui) then
+			return hidden :: Instance
+		end
+	end
+
+	local cg = __get_core_gui()
+	local ok_core: boolean = __typeof(cg) == "Instance" and __pcall(__read_name, cg)
+	if not ok_core then
+		local prev_id: number? = __ensure_plugin_cap(true)
+		cg = __get_core_gui()
+		ok_core = __typeof(cg) == "Instance" and __pcall(__read_name, cg)
+		if __exec.setidentity and __type(prev_id) == "number" then
+			__pcall(__exec.setidentity, prev_id :: number)
+		end
+	end
+	if ok_core then
+		return cg :: Instance
+	end
+
+	return player_gui or __wait_player_gui(5) or cg
+end
+
+local function __gui_parent(): Instance?
+	local player_gui: Instance? = __find_player_gui_no_wait()
+
+	if __exec.gethui then
+		local ok_h, hidden = __pcall(__exec.gethui)
+		if ok_h and __is_usable_hidden_container(hidden, player_gui) then
+			return hidden :: Instance
+		end
+	end
+
+	local cg = __get_core_gui()
+	local ok_core = __typeof(cg) == "Instance" and __pcall(__read_name, cg)
+	if ok_core then
+		return cg :: Instance
+	end
+
+	return player_gui or __wait_player_gui(5)
 end
 
 local function __apply_screen_props(gui: any, order: number, check_diff: boolean): ()
@@ -1784,6 +2474,7 @@ local function __promote_gui(gui: ScreenGui, order: number?): ()
 
 	local target_parent: Instance? = __gui_parent()
 	if not target_parent then
+		__parent_gui(gui)
 		return
 	end
 
@@ -1792,10 +2483,7 @@ local function __promote_gui(gui: ScreenGui, order: number?): ()
 		if not ok_p or not parent_now then
 			return false
 		end
-		if __exec.compareinstances and __exec.compareinstances(parent_now, target_parent) then
-			return true
-		end
-		if parent_now == target_parent then
+		if __is_same_instance(parent_now, target_parent) then
 			return true
 		end
 		local ok_is, is_core = __pcall(parent_now.IsA, parent_now, "CoreGui")
@@ -1803,15 +2491,18 @@ local function __promote_gui(gui: ScreenGui, order: number?): ()
 	end
 
 	if not __in_target_parent() then
-		local ok_set = __pcall(__write_parent, gui, target_parent)
+		local ok_set = __try_parent_gui(gui, target_parent)
 		if not ok_set or not __in_target_parent() then
-			__task_spawn(function()
-				__ensure_plugin_cap(true)
-				local ok_alive, parent_now = __pcall(__read_parent, gui)
-				if ok_alive and parent_now ~= target_parent then
-					__pcall(__write_parent, gui, target_parent)
-				end
-			end)
+			local ok_fallback = __parent_gui(gui)
+			if not ok_fallback then
+				__task_spawn(function()
+					__ensure_plugin_cap(true)
+					local ok_alive, parent_now = __pcall(__read_parent, gui)
+					if ok_alive and parent_now == nil then
+						__parent_gui(gui)
+					end
+				end)
+			end
 		end
 	end
 end
@@ -1827,7 +2518,7 @@ local function __random_name(): string
 end
 
 local function __registry(): { Instance }
-	local genv = __exec.getgenv and __exec.getgenv() or nil
+	local genv = __get_genv()
 	if genv then
 		local registry = __rawget(genv, "__ZenthraGuis")
 		if __type(registry) ~= "table" then
@@ -1861,11 +2552,8 @@ local function __prune_registry(remove_gui: any?): ()
 	end
 end
 
-local function __adopt(gui: ScreenGui): ScreenGui
-	if __typeof(gui) ~= "Instance" then
-		return gui
-	end
-	local genv = __exec.getgenv and __exec.getgenv() or nil
+local function __protect_gui_instance(gui: any): ()
+	local genv = __get_genv()
 	local protect: any = genv and __rawget(genv, "protectgui") or nil
 	if __typeof(protect) ~= "function" then
 		local syn_tbl = (genv and __rawget(genv, "syn")) or __exec.syn
@@ -1874,6 +2562,13 @@ local function __adopt(gui: ScreenGui): ScreenGui
 	if __typeof(protect) == "function" then
 		__pcall(protect, gui)
 	end
+end
+
+local function __adopt(gui: ScreenGui): ScreenGui
+	if __typeof(gui) ~= "Instance" then
+		return gui
+	end
+	__protect_gui_instance(gui)
 
 	local registry: { Instance } = __registry()
 	for index = #registry, 1, -1 do
@@ -1887,8 +2582,466 @@ local function __adopt(gui: ScreenGui): ScreenGui
 	return gui
 end
 
+local function __read_drawing_new(drawing_lib: any): boolean
+	return __type(drawing_lib.new) == "function"
+end
+
+local function __get_drawing_lib(): any
+	local drawing_lib: any = __exec.drawing
+	if drawing_lib == nil then
+		local genv = __get_genv()
+		if genv ~= nil then
+			drawing_lib = __rawget(genv, "Drawing")
+		end
+	end
+	if drawing_lib == nil then
+		return nil
+	end
+	local ok_new, has_new = __pcall(__read_drawing_new, drawing_lib)
+	if ok_new and has_new == true then
+		return drawing_lib
+	end
+	return nil
+end
+
+local function __drawing_relocation_target(): Instance?
+	local hidden = __safe_parent()
+	local player_gui = __find_player_gui_no_wait()
+	if hidden == nil or __is_player_gui_or_descendant(hidden, player_gui) then
+		return nil
+	end
+	return hidden
+end
+
+local function __conceal_drawing_host(gui: any, hidden: Instance?): boolean
+	if __typeof(gui) ~= "Instance" then
+		return false
+	end
+	local changed: boolean = false
+	__protect_gui_instance(gui)
+
+	local ok_name, raw_name = __pcall(__read_name, gui)
+	if ok_name and __type(raw_name) == "string" then
+		local lowered: string = __string_lower(raw_name)
+		for _, hint in __ipairs(__drawing_host_hints) do
+			if __string_find(lowered, hint, 1, true) ~= nil then
+				__pcall(function()
+					gui.Name = __random_name()
+				end)
+				changed = true
+				break
+			end
+		end
+	end
+
+	__pcall(function()
+		if gui:IsA("ScreenGui") and gui.ResetOnSpawn then
+			gui.ResetOnSpawn = false
+			changed = true
+		end
+	end)
+
+	if hidden ~= nil then
+		local ok_parent, parent_now = __pcall(__read_parent, gui)
+		if ok_parent and not __is_same_instance(parent_now, hidden) then
+			if __try_parent_gui(gui, hidden) then
+				changed = true
+			end
+		end
+	end
+
+	return changed
+end
+
+local function __remove_probe_drawing(probe: any): ()
+	if __type(probe.Remove) == "function" then
+		probe:Remove()
+	elseif __type(probe.Destroy) == "function" then
+		probe:Destroy()
+	end
+end
+
+local function __hide_drawing_host(): boolean
+	local drawing_lib = __get_drawing_lib()
+	if drawing_lib == nil then
+		return false
+	end
+
+	local hidden: Instance? = __drawing_relocation_target()
+	local touched: number = 0
+	local has_live_host: boolean = false
+
+	for gui in __pairs(__drawing_hosts) do
+		local ok_p, parent_now = __pcall(__read_parent, gui)
+		if ok_p and parent_now ~= nil then
+			has_live_host = true
+			if __conceal_drawing_host(gui, hidden) then
+				touched += 1
+			end
+		end
+	end
+
+	if has_live_host and __drawing_host_probe_done then
+		return touched > 0
+	end
+
+	local roots: { Instance } = {}
+	local player_gui = __find_player_gui_no_wait()
+	if player_gui ~= nil then
+		__table_insert(roots, player_gui)
+	end
+	local cg = __get_core_gui()
+	if cg ~= nil then
+		__table_insert(roots, cg)
+	end
+	if #roots == 0 then
+		return touched > 0
+	end
+
+	local ours: { [Instance]: boolean } = {}
+	for _, gui in __ipairs(__registry()) do
+		ours[gui] = true
+	end
+
+	local before: { [Instance]: boolean } = {}
+	for _, root in __ipairs(roots) do
+		local ok_ch, children = __pcall(root.GetChildren, root)
+		if ok_ch and __type(children) == "table" then
+			for _, child in __ipairs(children :: { Instance }) do
+				before[child] = true
+				local ok_is, is_layer = __pcall(child.IsA, child, "LayerCollector")
+				if ok_is and is_layer and not ours[child] and not __drawing_hosts[child] then
+					local ok_nm, child_name = __pcall(__read_name, child)
+					if ok_nm and __type(child_name) == "string" then
+						local lowered: string = __string_lower(child_name)
+						for _, hint in __ipairs(__drawing_host_hints) do
+							if __string_find(lowered, hint, 1, true) ~= nil then
+								__drawing_hosts[child] = true
+								has_live_host = true
+								if __conceal_drawing_host(child, hidden) then
+									touched += 1
+								end
+								break
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	if not __drawing_host_probe_done then
+		__drawing_host_probe_done = true
+		if not has_live_host then
+			local ok_probe, probe = __pcall(drawing_lib.new, "Square")
+			if ok_probe and probe ~= nil then
+				for _, root in __ipairs(roots) do
+					local ok_ch2, children2 = __pcall(root.GetChildren, root)
+					if ok_ch2 and __type(children2) == "table" then
+						for _, child in __ipairs(children2 :: { Instance }) do
+							local ok_is2, is_layer2 = __pcall(child.IsA, child, "LayerCollector")
+							if not before[child] and ok_is2 and is_layer2 and not ours[child] then
+								__drawing_hosts[child] = true
+								has_live_host = true
+								if __conceal_drawing_host(child, hidden) then
+									touched += 1
+								end
+							end
+						end
+					end
+				end
+				__pcall(__remove_probe_drawing, probe)
+			end
+		end
+	end
+
+	return touched > 0
+end
+
+local function __guard_drawing(force: boolean?): ()
+	if not force and __drawing_host_probe_done then
+		for gui in __pairs(__drawing_hosts) do
+			local ok_p, parent_now = __pcall(__read_parent, gui)
+			if ok_p and parent_now ~= nil then
+				return
+			end
+		end
+	end
+	local now: number = __clock()
+	if not force and (now - __last_drawing_guard) < 3 then
+		return
+	end
+	__last_drawing_guard = now
+	__pcall(__hide_drawing_host)
+end
+
+local function __is_valid_cursor_source(candidate: any): boolean
+	if __typeof(candidate) ~= "Instance" then
+		return false
+	end
+	local ok_p, parent_now = __pcall(__read_parent, candidate)
+	if not ok_p or parent_now == nil then
+		return false
+	end
+	local ok_dmg, anc_dmg = __pcall(candidate.FindFirstAncestor, candidate, "DamageGraph")
+	if ok_dmg and anc_dmg ~= nil then
+		return false
+	end
+	local ok_cat, anc_cat = __pcall(candidate.FindFirstAncestor, candidate, "GUI_Catalog")
+	if ok_cat and anc_cat ~= nil then
+		return false
+	end
+	local ok_txt, is_txt = __pcall(candidate.IsA, candidate, "TextLabel")
+	if ok_txt and is_txt then
+		return false
+	end
+	local ok_sub, sub_txt = __pcall(candidate.FindFirstChildWhichIsA, candidate, "TextLabel", true)
+	if ok_sub and sub_txt ~= nil then
+		return false
+	end
+	return true
+end
+
+local function __sync_cursor_prop(to: any, from: any, prop: string): ()
+	local value = from[prop]
+	if to[prop] ~= value then
+		to[prop] = value
+	end
+end
+
+local function __paint_cursor(from: any, to: any, is_root: boolean): ()
+	if __typeof(from) ~= "Instance" or __typeof(to) ~= "Instance" then
+		return
+	end
+	if from:IsA("GuiObject") and to:IsA("GuiObject") then
+		__sync_cursor_prop(to, from, "Visible")
+		__sync_cursor_prop(to, from, "AnchorPoint")
+		__sync_cursor_prop(to, from, "Rotation")
+		if is_root then
+			local abs = from.AbsolutePosition
+			local size = from.AbsoluteSize
+			local anc = from.AnchorPoint
+			local parent = to.Parent
+			local origin = (parent and parent:IsA("GuiObject")) and parent.AbsolutePosition or __v2(0, 0)
+			local want_size = __u2_off(size.X, size.Y)
+			local want_pos = __u2_off(
+				abs.X + size.X * anc.X - origin.X,
+				abs.Y + size.Y * anc.Y - origin.Y
+			)
+			if to.Size ~= want_size then
+				to.Size = want_size
+			end
+			if to.Position ~= want_pos then
+				to.Position = want_pos
+			end
+		else
+			__sync_cursor_prop(to, from, "Size")
+			__sync_cursor_prop(to, from, "Position")
+		end
+	end
+	if from:IsA("ImageLabel") and to:IsA("ImageLabel") then
+		__sync_cursor_prop(to, from, "Image")
+		__sync_cursor_prop(to, from, "ImageColor3")
+		__sync_cursor_prop(to, from, "ImageTransparency")
+		__sync_cursor_prop(to, from, "ImageRectOffset")
+		__sync_cursor_prop(to, from, "ImageRectSize")
+		__sync_cursor_prop(to, from, "ScaleType")
+	end
+	if from:IsA("TextLabel") and to:IsA("TextLabel") then
+		__sync_cursor_prop(to, from, "Text")
+		__sync_cursor_prop(to, from, "TextColor3")
+		__sync_cursor_prop(to, from, "TextTransparency")
+		__sync_cursor_prop(to, from, "TextStrokeTransparency")
+		__sync_cursor_prop(to, from, "TextSize")
+	end
+	for _, child in __ipairs(from:GetChildren()) do
+		local copy = to:FindFirstChild(child.Name)
+		if copy ~= nil then
+			__paint_cursor(child, copy, false)
+		end
+	end
+end
+
+local function __bind_game_cursor(screen: ScreenGui): ()
+	if __typeof(screen) ~= "Instance" or __svc.run == nil then
+		return
+	end
+	local ok_existing, existing = __pcall(screen.FindFirstChild, screen, "GameCursor")
+	if ok_existing and existing ~= nil then
+		return
+	end
+
+	local overlay = __inst("Frame") :: Frame
+	overlay.Name = "GameCursor"
+	overlay.BackgroundTransparency = 1
+	overlay.BorderSizePixel = 0
+	overlay.Size = __u2_scl(1, 1)
+	overlay.Visible = false
+	overlay.Active = false
+	overlay.ZIndex = 100000
+	local ok_overlay = __pcall(__write_parent, overlay, screen)
+	if not ok_overlay then
+		__ensure_plugin_cap(true)
+		__pcall(__write_parent, overlay, screen)
+	end
+
+	local source: any = nil
+	local clone: any = nil
+	local locate_at: number = -1
+
+	local function __destroy_clone(): ()
+		if clone ~= nil then
+			__pcall(__destroy_instance, clone)
+			clone = nil
+		end
+	end
+
+	local function __locate(): any
+		if source ~= nil then
+			if __is_valid_cursor_source(source) then
+				if clone ~= nil and clone.Parent == overlay then
+					return source
+				end
+			else
+				source = nil
+				__destroy_clone()
+			end
+		end
+
+		if source == nil then
+			local now: number = __clock()
+			if now - locate_at < 1 then
+				return nil
+			end
+			locate_at = now
+			local player_gui = __find_player_gui_no_wait()
+			local iface = player_gui and player_gui:FindFirstChild("Interface") or nil
+			local candidate: any = iface and iface:FindFirstChild("Cursor") or nil
+			if not __is_valid_cursor_source(candidate) and player_gui ~= nil then
+				candidate = player_gui:FindFirstChild("Cursor", true)
+			end
+			if not __is_valid_cursor_source(candidate) then
+				source = nil
+				__destroy_clone()
+				return nil
+			end
+			source = candidate
+		end
+
+		if source ~= nil and (clone == nil or clone.Parent ~= overlay) then
+			__destroy_clone()
+			local ok_clone, cloned = __pcall(source.Clone, source)
+			if ok_clone and cloned ~= nil then
+				clone = cloned
+				clone.Name = "Cursor"
+				if clone:IsA("GuiObject") then
+					clone.ZIndex = 100001
+					clone.Active = false
+				end
+				local ok_parent = __pcall(__write_parent, clone, overlay)
+				if not ok_parent then
+					__ensure_plugin_cap(true)
+					ok_parent = __pcall(__write_parent, clone, overlay)
+				end
+				if not ok_parent or clone.Parent ~= overlay then
+					__destroy_clone()
+				end
+			end
+		end
+
+		return source
+	end
+
+	local ok_conn, conn = __pcall(function(): RBXScriptConnection
+		return __svc.run.RenderStepped:Connect(function()
+			__ensure_plugin_cap(false)
+			if not overlay or not overlay.Parent then
+				__destroy_clone()
+				source = nil
+				return
+			end
+			local ok_loc, src = __pcall(__locate)
+			local resolved_src = ok_loc and src or nil
+			if resolved_src ~= nil and clone ~= nil and clone.Parent == overlay then
+				__pcall(__paint_cursor, resolved_src, clone, true)
+				if not overlay.Visible then
+					__pcall(function()
+						overlay.Visible = true
+					end)
+				end
+			else
+				__destroy_clone()
+				if overlay.Visible then
+					__pcall(function()
+						overlay.Visible = false
+					end)
+				end
+			end
+		end)
+	end)
+	if ok_conn and conn ~= nil then
+		__table_insert(__core.state.connections, conn)
+	end
+end
+
+local function __read_camera_viewport(): Vector2?
+	local ws = __svc.workspace
+	if ws == nil then
+		return nil
+	end
+	local cam = ws.CurrentCamera
+	if cam ~= nil then
+		local sz = cam.ViewportSize
+		if __typeof(sz) == "Vector2" and sz.X > 0 and sz.Y > 0 then
+			return sz
+		end
+	end
+	return nil
+end
+
+local function __stop_viewport_poller(): ()
+	__viewport_alive = false
+	__viewport_token += 1
+	local thr = __viewport_thread
+	__viewport_thread = nil
+	if thr ~= nil and __task_cancel ~= nil then
+		__pcall(__task_cancel, thr)
+	end
+end
+
+local function __start_viewport_poller(): ()
+	__stop_viewport_poller()
+	if __svc.workspace == nil then
+		return
+	end
+	__viewport_alive = true
+	__viewport_token += 1
+	local token: number = __viewport_token
+	__viewport_thread = __task_spawn(function()
+		local ok_first, first_vp = __pcall(__read_camera_viewport)
+		if ok_first and first_vp ~= nil then
+			__env.viewport = first_vp
+		end
+		while __viewport_alive and __viewport_token == token do
+			__task_wait(0.3)
+			if not __viewport_alive or __viewport_token ~= token then
+				break
+			end
+			local ok_vp, vp = __pcall(__read_camera_viewport)
+			if ok_vp and vp ~= nil then
+				__env.viewport = vp
+			end
+		end
+	end)
+end
+
 local function __teardown(): ()
-	local genv = __exec.getgenv and __exec.getgenv() or nil
+	local genv = __get_genv()
+	__stop_viewport_poller()
+	__drawing_host_probe_done = false
+	__last_drawing_guard = 0
+	__table_clear(__drawing_hosts)
+
 	__core.state.pending_config_token = (__core.state.pending_config_token or 0) + 1
 	__core.config._queued = false
 
@@ -1908,7 +3061,7 @@ local function __teardown(): ()
 
 	local bind_name = __core.state.ui_mouse_bind
 	__core.state.ui_mouse_bind = nil
-	if bind_name then
+	if bind_name and __svc.run ~= nil then
 		__pcall(function()
 			__svc.run:UnbindFromRenderStep(bind_name)
 		end)
@@ -1942,28 +3095,44 @@ local function __teardown(): ()
 	end
 end
 
+__env.__get_genv = __get_genv
 __env.__safe_parent = __safe_parent
 __env.__gui_parent = __gui_parent
+__env.__player_gui_parent = __player_gui_parent
+__env.__parent_gui = __parent_gui
 __env.__ensure_plugin_cap = __ensure_plugin_cap
 __env.__promote_gui = __promote_gui
 __env.__random_name = __random_name
 __env.__registry = __registry
 __env.__prune_registry = __prune_registry
 __env.__adopt = __adopt
+__env.__hide_drawing_host = __hide_drawing_host
+__env.__guard_drawing = __guard_drawing
+__env.__bind_game_cursor = __bind_game_cursor
 __env.__teardown = __teardown
 
+__env.get_genv = __get_genv
 __env.safe_parent = __safe_parent
 __env.gui_parent = __gui_parent
+__env.player_gui_parent = __player_gui_parent
+__env.parent_gui = __parent_gui
 __env.ensure_plugin_cap = __ensure_plugin_cap
 __env.promote_gui = __promote_gui :: any
 __env.random_name = __random_name
 __env.registry = __registry
 __env.prune_registry = __prune_registry :: any
 __env.adopt = __adopt
+__env.hide_drawing_host = __hide_drawing_host
+__env.guard_drawing = __guard_drawing
+__env.bind_game_cursor = __bind_game_cursor
+__env.teardown = __teardown
+
+__core.window.__bind_game_cursor = __bind_game_cursor
+__core.window.bind_game_cursor = __bind_game_cursor
 
 do
 	__ensure_plugin_cap(false)
-	local genv = __exec.getgenv and __exec.getgenv() or nil
+	local genv = __get_genv()
 	local previous = genv and __rawget(genv, "__ZenthraTeardown") or nil
 	if __type(previous) == "function" then
 		__pcall(previous)
@@ -1980,6 +3149,7 @@ do
 	if genv then
 		__rawset(genv, "__ZenthraTeardown", __teardown)
 	end
+	__start_viewport_poller()
 end
 
 return __env
@@ -2230,6 +3400,8 @@ local __select = __stdlib.select
 local __type = __stdlib.type
 local __typeof = __stdlib.typeof
 local __tostring = __stdlib.tostring
+local __rawget = __stdlib.rawget
+local __rawset = __stdlib.rawset
 local __setmetatable = __stdlib.setmetatable
 local __math_floor = __stdlib.math.floor
 local __string_gsub = __stdlib.string.gsub
@@ -2251,6 +3423,7 @@ local __ease_out: EnumItem = __rt.ease_out
 local __font_cache: { [any]: Font } = __core.state.font_cache
 local __connections: { RBXScriptConnection } = __core.state.connections
 local __active_tweens: { [Instance]: { [string]: Tween } } = __setmetatable({}, { __mode = "k" })
+local __fallback_hooks: { __hook_entry } = {}
 
 local __preset_out: { [number]: TweenInfo } = {
 	[0.16] = __presets.fast,
@@ -2287,6 +3460,103 @@ local function __connect(signal: RBXScriptSignal, fn: (...any) -> ()): RBXScript
 	local conn: RBXScriptConnection = signal:Connect(fn)
 	__table_insert(__connections, conn)
 	return conn
+end
+
+local function __hook_registry(): { __hook_entry }
+	local get_genv = __rt.exec.getgenv
+	if get_genv ~= nil then
+		local ok_env, genv = __pcall(get_genv)
+		if ok_env and __type(genv) == "table" then
+			local registry = __rawget(genv, "__ZenthraHooks")
+			if __type(registry) ~= "table" then
+				registry = {}
+				__rawset(genv, "__ZenthraHooks", registry)
+			end
+			return registry :: { __hook_entry }
+		end
+	end
+	return __fallback_hooks
+end
+
+local function __hook_method(
+	target: { [any]: any },
+	key: any,
+	make_replacement: ((...any) -> ...any) -> ((...any) -> ...any)?
+): ((...any) -> ...any)?
+	if __type(target) ~= "table" or __type(make_replacement) ~= "function" then
+		return nil
+	end
+
+	local registry: { __hook_entry } = __hook_registry()
+	local slot: __hook_entry? = nil
+	for _, entry in __ipairs(registry) do
+		if entry.target == target and entry.key == key then
+			slot = entry
+			break
+		end
+	end
+
+	if slot ~= nil then
+		if slot.undo ~= nil then
+			__pcall(slot.undo)
+			slot.undo = nil
+		end
+		if __type(slot.original) == "function" then
+			target[key] = slot.original
+		end
+	end
+
+	local original: any = target[key]
+	if __type(original) ~= "function" then
+		return nil
+	end
+
+	local reach_original: (...any) -> ...any = original
+	local function __call_original(...: any): ...any
+		return reach_original(...)
+	end
+
+	local inner_replacement: any = make_replacement(__call_original)
+	if __type(inner_replacement) ~= "function" then
+		return nil
+	end
+
+	local function __replacement(...: any): ...any
+		return inner_replacement(...)
+	end
+
+	local entry: __hook_entry = slot or {
+		target = target,
+		key = key,
+		original = original,
+		undo = nil,
+	}
+	entry.original = original
+	entry.undo = nil
+
+	local hook_fn = __rt.exec.hookfunction
+	if __type(hook_fn) == "function" then
+		local ok_hook, restored = __pcall(hook_fn, original, __replacement)
+		if ok_hook and __type(restored) == "function" then
+			reach_original = restored
+			entry.undo = function()
+				__pcall(hook_fn, original, restored)
+			end
+			if slot == nil then
+				__table_insert(registry, entry)
+			end
+			return __call_original
+		end
+	end
+
+	target[key] = __replacement
+	entry.undo = function()
+		target[key] = original
+	end
+	if slot == nil then
+		__table_insert(registry, entry)
+	end
+	return __call_original
 end
 
 local function __bind_theme(inst: Instance, prop: string, key: string): Instance
@@ -2643,6 +3913,8 @@ end
 
 __util.__pick = __pick
 __util.__connect = __connect
+__util.__hook_registry = __hook_registry
+__util.__hook_method = __hook_method
 __util.__bind_theme = __bind_theme
 __util.__bind_theme_dynamic = __bind_theme_dynamic
 __util.__font = __font
@@ -2666,6 +3938,8 @@ __util.__to_key_code = __to_key_code
 
 __util.pick = __pick
 __util.connect = __connect
+__util.hook_registry = __hook_registry
+__util.hook_method = __hook_method
 __util.bind_theme = __bind_theme
 __util.bind_theme_dynamic = __bind_theme_dynamic
 __util.font = __font
@@ -2868,7 +4142,6 @@ local __type = __stdlib.type
 local __typeof = __stdlib.typeof
 local __tostring = __stdlib.tostring
 local __math_floor = __stdlib.math.floor
-local __string_sub = __stdlib.string.sub
 local __string_match = __stdlib.string.match
 local __task_delay = __stdlib.task.delay
 
@@ -2969,7 +4242,7 @@ local function __save(): ()
 
 	local payload: { [string]: any } = {}
 	for flag, value in __pairs(__zenthra.Flags) do
-		if __type(flag) == "string" and __string_sub(flag, 1, 2) ~= "__" then
+		if __type(flag) == "string" then
 			payload[flag] = __encode_value(value)
 		end
 	end
@@ -4047,6 +5320,10 @@ local __color_kp = __ctor.color_sequence_keypoint
 
 local __stdlib = __rt.stdlib
 local __math_clamp = __stdlib.math.clamp
+local __math_floor = __stdlib.math.floor
+local __math_huge = __stdlib.math.huge
+local __math_min = __stdlib.math.min
+local __string_match = __stdlib.string.match
 local __task_spawn = __stdlib.task.spawn
 local __type = __stdlib.type
 local __tostring = __stdlib.tostring
@@ -4055,6 +5332,17 @@ local __enum_align_right = __stdlib.enum.TextXAlignment.Right
 local __enum_input_mb1 = __stdlib.enum.UserInputType.MouseButton1
 local __enum_input_move = __stdlib.enum.UserInputType.MouseMovement
 local __enum_input_touch = __stdlib.enum.UserInputType.Touch
+
+local function __infer_decimals(__step: number): number
+	if __step % 1 == 0 then
+		return 0
+	end
+	local __frac: string? = __string_match(__tostring(__step), "%.(%d+)")
+	if __frac ~= nil then
+		return __math_min(#__frac, 6)
+	end
+	return 2
+end
 
 local function __pill_corner(): UICorner
 	return __core.util.__create("UICorner", {
@@ -4072,17 +5360,34 @@ local function __slider(__parent: Instance, __config: __slider_config?, __order:
 	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
 	local __min_val: number = __util.__pick(__cfg, "Min", "min") or 0
 	local __max_val: number = __util.__pick(__cfg, "Max", "max") or 100
-	local __decimals: number = __util.__pick(__cfg, "Decimals", "decimals") or 0
+	local __inc_num: number? = __tonumber(__util.__pick(__cfg, "Increment", "increment"))
+	local __increment: number? = if __inc_num ~= nil and __inc_num > 0 and __inc_num < __math_huge and __inc_num == __inc_num
+		then __inc_num
+		else nil
+	local __dec_raw: any = __util.__pick(__cfg, "Decimals", "decimals")
+	local __decimals: number = if __dec_raw ~= nil
+		then (__tonumber(__dec_raw) or 0)
+		elseif __increment ~= nil then __infer_decimals(__increment)
+		else 0
 	local __suffix: string = __util.__pick(__cfg, "Suffix", "suffix") or ""
 	local __default_raw: any = __util.__pick(__cfg, "Default", "default")
 	local __callback: ((value: number) -> ())? = __util.__pick(__cfg, "Callback", "callback")
+
+	local function __snap_value(__raw_num: number): number
+		local __n: number = __raw_num
+		if __increment ~= nil then
+			local __steps: number = __math_floor((__n - __min_val) / __increment + 0.5)
+			__n = __min_val + __steps * __increment
+		end
+		return __math_clamp(__util.__round(__n, __decimals), __min_val, __max_val)
+	end
 
 	local __has_flag: boolean = __type(__flag) == "string" and __flag ~= ""
 	local __value: number = if __type(__default_raw) == "number" then (__default_raw :: number) else __min_val
 	if __has_flag and __type(__core.state.saved[__flag :: string]) == "number" then
 		__value = __core.state.saved[__flag :: string] :: number
 	end
-	__value = __math_clamp(__util.__round(__value, __decimals), __min_val, __max_val)
+	__value = __snap_value(__value)
 
 	local __root: Frame = __core.components.__option_root(__parent, __core.env.mobile and 38 or 32, __order)
 
@@ -4172,7 +5477,7 @@ local function __slider(__parent: Instance, __config: __slider_config?, __order:
 		__instant: boolean?
 	): ()
 		local __parsed: number = __tonumber(__new_raw) or __min_val
-		local __clamped: number = __math_clamp(__util.__round(__parsed, __decimals), __min_val, __max_val)
+		local __clamped: number = __snap_value(__parsed)
 		__self.Value = __clamped
 		__self.value = __clamped
 		if __has_flag then
@@ -4293,53 +5598,81 @@ local __core: __core_bus = __state.core
 local __zenthra: __zenthra_api = __state.zenthra
 
 local __ctor = __rt.ctor
-local __u2 = __ctor.u2
-local __u2_off = __ctor.u2_off
-local __u2_scl = __ctor.u2_scl
-local __v2 = __ctor.v2
-
 local __stdlib = __rt.stdlib
-local __math_min = __stdlib.math.min
-local __table_insert = __stdlib.table.insert
-local __table_concat = __stdlib.table.concat
-local __table_clone = __stdlib.table.clone
-local __task_spawn = __stdlib.task.spawn
-local __pairs = __stdlib.pairs
-local __ipairs = __stdlib.ipairs
-local __type = __stdlib.type
-local __tostring = __stdlib.tostring
-local __pcall = __stdlib.pcall
-
 local __enum = __stdlib.enum
-local __enum_auto_y = __enum.AutomaticSize.Y
-local __enum_truncate_end = __enum.TextTruncate.AtEnd
-local __enum_scroll_y = __enum.ScrollingDirection.Y
-local __enum_input_mb1 = __enum.UserInputType.MouseButton1
-local __enum_input_touch = __enum.UserInputType.Touch
 
-local function __normalize_multi(__raw: any): { [string]: boolean }
+local function __normalize_multi(
+	__raw: any,
+	__prev_order: { string }?,
+	__options: { string }?
+): ({ [string]: boolean }, { string })
 	local __set: { [string]: boolean } = {}
-	if __type(__raw) == "table" then
+	local __order: { string } = {}
+	local __raw_type: string = __stdlib.type(__raw)
+	if __raw_type == "string" then
+		if __raw ~= "" then
+			__set[__raw] = true
+			__order[1] = __raw
+		end
+	elseif __raw_type == "table" then
 		local __tbl: { [any]: any } = __raw
 		if #__tbl > 0 then
-			for _, __item in __ipairs(__tbl) do
-				__set[__item] = true
+			for _, __item in __stdlib.ipairs(__tbl) do
+				if __item ~= nil and not __set[__item] then
+					__set[__item] = true
+					__stdlib.table.insert(__order, __item)
+				end
 			end
 		else
-			for __item, __on in __pairs(__tbl) do
-				if __on then
+			if __prev_order ~= nil then
+				for _, __existing in __stdlib.ipairs(__prev_order) do
+					if __tbl[__existing] and not __set[__existing] then
+						__set[__existing] = true
+						__stdlib.table.insert(__order, __existing)
+					end
+				end
+			end
+			if __options ~= nil then
+				for _, __opt in __stdlib.ipairs(__options) do
+					if __tbl[__opt] and not __set[__opt] then
+						__set[__opt] = true
+						__stdlib.table.insert(__order, __opt)
+					end
+				end
+			end
+			for __item, __on in __stdlib.pairs(__tbl) do
+				if __on and not __set[__item] then
 					__set[__item] = true
+					__stdlib.table.insert(__order, __item)
 				end
 			end
 		end
 	end
-	return __set
+	return __set, __order
 end
 
 local function __ensure_cap(): ()
 	local __fn = __core.env.__ensure_plugin_cap
 	if __fn ~= nil then
 		__fn(false)
+	end
+end
+
+local function __disconnect_list(__conns: { RBXScriptConnection }): ()
+	if #__conns == 0 then
+		return
+	end
+	local __drop: { [RBXScriptConnection]: boolean } = {}
+	for _, __conn in __stdlib.ipairs(__conns) do
+		__drop[__conn] = true
+		__stdlib.pcall(__conn.Disconnect, __conn)
+	end
+	__stdlib.table.clear(__conns)
+	local __all_conns: { RBXScriptConnection } = __core.state.connections
+	for __idx = #__all_conns, 1, -1 do
+		if __drop[__all_conns[__idx]] then
+			__stdlib.table.remove(__all_conns, __idx)
+		end
 	end
 end
 
@@ -4354,24 +5687,54 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
 	local __multi: boolean = __util.__pick(__cfg, "Multi", "multi") == true
 	local __options: { string } = __util.__pick(__cfg, "Options", "options", "Values", "values") or {}
-	local __max_visible: number = __util.__pick(__cfg, "MaxVisible", "max_visible") or 6
+	local __max_visible_raw: any = __util.__pick(
+		__cfg,
+		"MaxVisible",
+		"max_visible",
+		"Maximum_options",
+		"maximum_options",
+		"MaximumOptions"
+	)
+	local __max_visible: number = __stdlib.tonumber(__max_visible_raw) or 6
+	local __has_search: boolean = __util.__pick(__cfg, "Search", "search") == true
+	local __search_ph_raw: any = __util.__pick(__cfg, "SearchPlaceholder", "search_placeholder")
+	local __search_placeholder: string = if __stdlib.type(__search_ph_raw) == "string" and __search_ph_raw ~= ""
+		then __search_ph_raw
+		else "Search..."
+	local __lazy: boolean = __util.__pick(__cfg, "Lazy", "lazy") == true
+	local __max_render_num: number? = __stdlib.tonumber(__util.__pick(__cfg, "MaxRender", "max_render"))
+	local __max_render: number? = if __max_render_num ~= nil and __max_render_num > 0
+		then __max_render_num
+		else nil
+	local __on_open_raw: any = __util.__pick(__cfg, "OnOpen", "on_open")
+	local __on_open: (() -> ())? = if __stdlib.type(__on_open_raw) == "function" then __on_open_raw else nil
 	local __default_raw: any = __util.__pick(__cfg, "Default", "default")
 	local __keybind_opt: any = __util.__pick(__cfg, "Keybind", "keybind")
 	local __notify_opt: any = __util.__pick(__cfg, "Notify", "notify")
 	local __callback: ((value: any) -> ())? = __util.__pick(__cfg, "Callback", "callback")
 	local __on_resize: (() -> ())? = __util.__pick(__cfg, "OnResize", "on_resize")
 
-	local __has_flag: boolean = __type(__flag) == "string" and __flag ~= ""
-	local __selection: any = if __multi then __normalize_multi(__default_raw) else __default_raw
+	local __has_flag: boolean = __stdlib.type(__flag) == "string" and __flag ~= ""
+	local __selection: any
+	local __selection_order: { string } = {}
+	if __multi then
+		__selection, __selection_order = __normalize_multi(__default_raw, nil, __options)
+	else
+		__selection = __default_raw
+	end
 	if __has_flag and __core.state.saved[__flag :: string] ~= nil then
 		local __saved_val: any = __core.state.saved[__flag :: string]
-		__selection = if __multi then __normalize_multi(__saved_val) else __saved_val
+		if __multi then
+			__selection, __selection_order = __normalize_multi(__saved_val, nil, __options)
+		else
+			__selection = __saved_val
+		end
 	end
 
 	local __root: Frame = __util.__create("Frame", {
 		Name = "Option",
-		Size = __u2(1, 0, 0, 0),
-		AutomaticSize = __enum_auto_y,
+		Size = __ctor.u2(1, 0, 0, 0),
+		AutomaticSize = __enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		LayoutOrder = __order or 0,
 		Parent = __parent,
@@ -4380,7 +5743,7 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 	})
 
 	local __title_row: Frame = __util.__create("Frame", {
-		Size = __u2(1, 0, 0, 14),
+		Size = __ctor.u2(1, 0, 0, 14),
 		BackgroundTransparency = 1,
 		Parent = __root,
 	}, {
@@ -4391,8 +5754,8 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 		Text = __title_text,
 		TextSize = 12,
 		ColorKey = "sub_text",
-		TextTruncate = __enum_truncate_end,
-		Size = __u2(0, 0, 1, 0),
+		TextTruncate = __enum.TextTruncate.AtEnd,
+		Size = __ctor.u2(0, 0, 1, 0),
 		LayoutOrder = 1,
 		Parent = __title_row,
 	}, {
@@ -4411,7 +5774,7 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 	local __box: TextButton = __util.__create("TextButton", {
 		Text = "",
 		AutoButtonColor = false,
-		Size = __u2(1, 0, 0, __core.layout.field_h),
+		Size = __ctor.u2(1, 0, 0, __core.layout.field_h),
 		BackgroundTransparency = 0.35,
 		BorderSizePixel = 0,
 		Parent = __root,
@@ -4427,36 +5790,80 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 		Text = "None",
 		TextSize = 12,
 		ColorKey = "text",
-		TextTruncate = __enum_truncate_end,
-		Size = __u2(1, -18, 1, 0),
+		TextTruncate = __enum.TextTruncate.AtEnd,
+		Size = __ctor.u2(1, -18, 1, 0),
 		Parent = __box,
 	})
 
 	local __arrow: ImageLabel = __util.__image({
 		Image = "chevronDown",
-		Size = __u2_off(12, 12),
-		AnchorPoint = __v2(1, 0.5),
-		Position = __u2(1, 0, 0.5, 0),
+		Size = __ctor.u2_off(12, 12),
+		AnchorPoint = __ctor.v2(1, 0.5),
+		Position = __ctor.u2(1, 0, 0.5, 0),
 		ColorKey = "muted",
 		Parent = __box,
 	})
 
 	local __drawer: Frame = __util.__create("Frame", {
-		Size = __u2(1, 0, 0, 0),
+		Size = __ctor.u2(1, 0, 0, 0),
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
 		Parent = __root,
 	})
 
+	local __search_box: TextBox? = nil
+	if __has_search then
+		local __search_wrap: Frame = __util.__create("Frame", {
+			Size = __ctor.u2(1, 0, 0, 24),
+			BackgroundTransparency = 0.25,
+			BorderSizePixel = 0,
+			Parent = __drawer,
+		}, {
+			__util.__corner(6),
+			__util.__stroke("border", 1, 0.3),
+		})
+		__util.__bind_theme(__search_wrap, "BackgroundColor3", "surface_alt")
+
+		__util.__image({
+			Image = "search",
+			Size = __ctor.u2_off(11, 11),
+			AnchorPoint = __ctor.v2(0, 0.5),
+			Position = __ctor.u2(0, 8, 0.5, 0),
+			ImageTransparency = 0.2,
+			ColorKey = "muted",
+			Parent = __search_wrap,
+		})
+
+		local __sb: TextBox = __util.__create("TextBox", {
+			Text = "",
+			PlaceholderText = __search_placeholder,
+			ClearTextOnFocus = false,
+			BackgroundTransparency = 1,
+			ClipsDescendants = true,
+			TextWrapped = false,
+			TextTruncate = __enum.TextTruncate.AtEnd,
+			FontFace = __util.__font(__core.layout.weight.Medium),
+			TextSize = 11,
+			TextXAlignment = __enum.TextXAlignment.Left,
+			Position = __ctor.u2(0, 24, 0, 0),
+			Size = __ctor.u2(1, -30, 1, 0),
+			Parent = __search_wrap,
+		})
+		__util.__bind_theme(__sb, "TextColor3", "text")
+		__util.__bind_theme(__sb, "PlaceholderColor3", "muted")
+		__search_box = __sb
+	end
+
 	local __scroller: ScrollingFrame = __util.__create("ScrollingFrame", {
-		Size = __u2_scl(1, 1),
+		Position = __ctor.u2_off(0, if __has_search then 28 else 0),
+		Size = __ctor.u2(1, 0, 1, if __has_search then -28 else 0),
 		BackgroundTransparency = 0.35,
 		BorderSizePixel = 0,
 		ScrollBarThickness = 2,
 		ScrollBarImageTransparency = 0.4,
-		AutomaticCanvasSize = __enum_auto_y,
-		CanvasSize = __u2(),
-		ScrollingDirection = __enum_scroll_y,
+		AutomaticCanvasSize = __enum.AutomaticSize.Y,
+		CanvasSize = __ctor.u2(),
+		ScrollingDirection = __enum.ScrollingDirection.Y,
 		Parent = __drawer,
 	}, {
 		__util.__corner(7),
@@ -4468,7 +5875,12 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 	__util.__bind_theme(__scroller, "ScrollBarImageColor3", "muted")
 
 	local __rows: { [any]: __dropdown_row } = {}
+	local __row_conns: { RBXScriptConnection } = {}
+	local __option_set: { [any]: boolean } = {}
+	local __search_query: string = ""
 	local __open: boolean = false
+	local __rows_dirty: boolean = true
+	local __rendered_count: number = 0
 	local __scroll_dragging: boolean = false
 
 	local __controller: __controller = {
@@ -4485,52 +5897,286 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 	local function __is_picked(__item: any): boolean
 		if __multi then
 			local __map: any = __controller.Value
-			return __type(__map) == "table" and __map[__item] == true
+			return __stdlib.type(__map) == "table" and __map[__item] == true
 		end
 		return __controller.Value == __item
 	end
 
-	local function __refresh_display(): ()
+	local function __visible_count(): number
+		if __max_render ~= nil then
+			return __rendered_count
+		end
+		if not __has_search or __search_query == "" then
+			return #(__controller.Options or {})
+		end
+		local __count: number = 0
+		for _, __row in __stdlib.pairs(__rows) do
+			if __row.frame.Visible then
+				__count += 1
+			end
+		end
+		return __count
+	end
+
+	local function __refresh_display(__animate: boolean?): ()
 		__ensure_cap()
 		local __opts: { string } = __controller.Options or {}
 		if __multi then
 			local __picked: { string } = {}
 			local __map: any = __controller.Value
-			for _, __item in __ipairs(__opts) do
-				if __type(__map) == "table" and __map[__item] then
-					__table_insert(__picked, __tostring(__item))
+			if #__selection_order > 0 then
+				for _, __item in __stdlib.ipairs(__selection_order) do
+					if __stdlib.type(__map) == "table" and __map[__item] then
+						__stdlib.table.insert(__picked, __stdlib.tostring(__item))
+					end
+				end
+			else
+				for _, __item in __stdlib.ipairs(__opts) do
+					if __stdlib.type(__map) == "table" and __map[__item] then
+						__stdlib.table.insert(__picked, __stdlib.tostring(__item))
+					end
 				end
 			end
-			__display.Text = if #__picked > 0 then __table_concat(__picked, ", ") else "None"
+			__display.Text = if #__picked > 0 then __stdlib.table.concat(__picked, ", ") else "None"
 			__display.TextColor3 = if #__picked > 0 then __theme.__get("text") else __theme.__get("muted")
 		else
-			__display.Text = if __controller.Value ~= nil then __tostring(__controller.Value) else "None"
+			__display.Text = if __controller.Value ~= nil then __stdlib.tostring(__controller.Value) else "None"
 			__display.TextColor3 = if __controller.Value ~= nil then __theme.__get("text") else __theme.__get("muted")
 		end
 
 		local __text_col: Color3 = __theme.__get("text")
 		local __sub_col: Color3 = __theme.__get("sub_text")
-		for __item, __row in __pairs(__rows) do
+		local __accent_col: Color3 = __theme.__get("accent")
+		local __use_tween: boolean = (__animate ~= false) and __open
+		for __item, __row in __stdlib.pairs(__rows) do
 			local __picked: boolean = __is_picked(__item)
-			__util.__tween(__row.text, { TextColor3 = if __picked then __text_col else __sub_col }, 0.16)
-			__util.__tween(__row.frame, { BackgroundTransparency = if __picked then 0.86 else 1 }, 0.16)
-			__util.__tween(__row.tick, { ImageTransparency = if __picked then 0 else 1 }, 0.16)
+			local __t_col: Color3 = if __picked then __text_col else __sub_col
+			local __bg_tr: number = if __picked then 0.86 else 1
+			local __tk_tr: number = if __picked then 0 else 1
+			__row.frame.BackgroundColor3 = __accent_col
+			__row.tick.ImageColor3 = __accent_col
+			if __use_tween and __row.frame.Visible then
+				__util.__tween(__row.text, { TextColor3 = __t_col }, 0.16)
+				__util.__tween(__row.frame, { BackgroundTransparency = __bg_tr }, 0.16)
+				__util.__tween(__row.tick, { ImageTransparency = __tk_tr }, 0.16)
+			else
+				__row.text.TextColor3 = __t_col
+				__row.frame.BackgroundTransparency = __bg_tr
+				__row.tick.ImageTransparency = __tk_tr
+			end
 		end
 	end
 
 	local function __drawer_height(): number
-		local __opts: { string } = __controller.Options or {}
-		local __count: number = __math_min(#__opts, __max_visible)
-		if __count == 0 then
-			return 30
+		local __count: number = __stdlib.math.min(__visible_count(), __max_visible)
+		local __list_h: number = if __count == 0
+			then 30
+			else (__count * __core.layout.option_h + (__count - 1) * 2 + 8)
+		return __list_h + (if __has_search then 28 else 0)
+	end
+
+	local function __clear_rows(): ()
+		__disconnect_list(__row_conns)
+		for _, __row in __stdlib.pairs(__rows) do
+			if __row ~= nil and __row.frame ~= nil then
+				__stdlib.pcall(__row.frame.Destroy, __row.frame)
+			end
 		end
-		return __count * __core.layout.option_h + (__count - 1) * 2 + 8
+		__stdlib.table.clear(__rows)
+		__rendered_count = 0
+	end
+
+	local __choose: (__item: any) -> ()
+
+	local function __build_rows(): ()
+		__ensure_cap()
+		__clear_rows()
+		local __opts: { string } = __controller.Options or {}
+		local __q: string = if __has_search then __stdlib.string.lower(__search_query) else ""
+		local __limit: number = __max_render or __stdlib.math.huge
+		local __built: number = 0
+		local __text_col: Color3 = __theme.__get("text")
+		local __sub_col: Color3 = __theme.__get("sub_text")
+		local __accent_col: Color3 = __theme.__get("accent")
+		local __bind_each: boolean = __max_render == nil
+
+		for _, __item in __stdlib.ipairs(__opts) do
+			local __item_str: string = __stdlib.tostring(__item)
+			local __matched: boolean = __q == ""
+				or __stdlib.string.find(__stdlib.string.lower(__item_str), __q, 1, true) ~= nil
+			if __matched or __max_render == nil then
+				if __built >= __limit then
+					break
+				end
+				__built += 1
+				local __picked: boolean = __is_picked(__item)
+				local __row_btn: TextButton = __util.__create("TextButton", {
+					Text = "",
+					AutoButtonColor = false,
+					Size = __ctor.u2(1, 0, 0, __core.layout.option_h),
+					BackgroundColor3 = __accent_col,
+					BackgroundTransparency = if __picked then 0.86 else 1,
+					BorderSizePixel = 0,
+					Visible = __matched,
+					LayoutOrder = __built,
+					Parent = __scroller,
+				}, {
+					__util.__corner(5),
+					__util.__padding(0, 0, 8, 8),
+					__util.__flex_row(6),
+				})
+				if __bind_each then
+					__util.__bind_theme(__row_btn, "BackgroundColor3", "accent")
+				end
+
+				local __text: TextLabel
+				if __bind_each then
+					__text = __util.__label({
+						Text = __item_str,
+						TextSize = 11.5,
+						ColorKey = "sub_text",
+						TextTruncate = __enum.TextTruncate.AtEnd,
+						Size = __ctor.u2(0, 0, 1, 0),
+						LayoutOrder = 1,
+						Parent = __row_btn,
+					}, {
+						__util.__grow(),
+					})
+					if __picked then
+						__text.TextColor3 = __text_col
+					end
+				else
+					__text = __util.__create("TextLabel", {
+						Text = __item_str,
+						TextSize = 11.5,
+						FontFace = __util.__font(__core.layout.weight.Medium),
+						TextXAlignment = __enum.TextXAlignment.Left,
+						AutoLocalize = false,
+						BackgroundTransparency = 1,
+						TextColor3 = if __picked then __text_col else __sub_col,
+						TextTruncate = __enum.TextTruncate.AtEnd,
+						Size = __ctor.u2(0, 0, 1, 0),
+						LayoutOrder = 1,
+						Parent = __row_btn,
+					}, {
+						__util.__grow(),
+					})
+				end
+
+				if __keybind_opt == true and __has_flag then
+					__binds.__attach_keybind({
+						parent = __row_btn,
+						host = __row_btn,
+						layout_order = 2,
+						flag = (__flag :: string) .. "__" .. __item_str,
+						label = __title_text .. ": " .. __item_str,
+						max_width = 50,
+						on_press = function(): ()
+							__choose(__item)
+						end,
+					})
+				end
+
+				local __check_icon: ImageLabel = __util.__image({
+					Image = "check",
+					Size = __ctor.u2_off(11, 11),
+					ImageTransparency = if __picked then 0 else 1,
+					ColorKey = if __bind_each then "accent" else nil,
+					LayoutOrder = 3,
+					Parent = __row_btn,
+				})
+				if not __bind_each then
+					__check_icon.ImageColor3 = __accent_col
+				end
+
+				__rows[__item] = {
+					frame = __row_btn,
+					text = __text,
+					tick = __check_icon,
+				}
+
+				__stdlib.table.insert(__row_conns, __util.__connect(__row_btn.MouseButton1Click, function(): ()
+					__choose(__item)
+				end))
+				__stdlib.table.insert(__row_conns, __util.__connect(__row_btn.MouseEnter, function(): ()
+					if not __is_picked(__item) then
+						__util.__tween(__row_btn, { BackgroundTransparency = 0.93 }, 0.14)
+					end
+				end))
+				__stdlib.table.insert(__row_conns, __util.__connect(__row_btn.MouseLeave, function(): ()
+					if not __is_picked(__item) then
+						__util.__tween(__row_btn, { BackgroundTransparency = 1 }, 0.18)
+					end
+				end))
+			end
+		end
+
+		__rendered_count = __built
+		__rows_dirty = false
+	end
+
+	local function __apply_search_filter(): ()
+		if not __has_search then
+			return
+		end
+		if __max_render ~= nil then
+			if __open then
+				__build_rows()
+				__util.__tween(__drawer, { Size = __ctor.u2(1, 0, 0, __drawer_height()) }, 0.18)
+				if __on_resize ~= nil then
+					__stdlib.pcall(__on_resize)
+				end
+			else
+				__rows_dirty = true
+			end
+			return
+		end
+
+		local __q: string = __stdlib.string.lower(__search_query)
+		for __item, __row in __stdlib.pairs(__rows) do
+			local __item_l: string = __stdlib.string.lower(__stdlib.tostring(__item))
+			__row.frame.Visible = (__q == "" or __stdlib.string.find(__item_l, __q, 1, true) ~= nil)
+		end
+		if __open then
+			__util.__tween(__drawer, { Size = __ctor.u2(1, 0, 0, __drawer_height()) }, 0.16)
+			if __on_resize ~= nil then
+				__stdlib.pcall(__on_resize)
+			end
+		end
+	end
+
+	if __search_box ~= nil then
+		local __sb_ref: TextBox = __search_box
+		__util.__connect(__sb_ref:GetPropertyChangedSignal("Text"), function(): ()
+			__search_query = __sb_ref.Text or ""
+			__apply_search_filter()
+		end)
 	end
 
 	local function __set_open(__next_open: boolean): ()
 		__ensure_cap()
 		__open = __next_open == true
-		__util.__tween(__drawer, { Size = __u2(1, 0, 0, if __open then __drawer_height() else 0) }, 0.28)
+		if __open then
+			if __on_open ~= nil then
+				__stdlib.pcall(__on_open)
+			end
+			if __rows_dirty or (__lazy and __rendered_count == 0 and #(__controller.Options or {}) > 0) then
+				__build_rows()
+			end
+		else
+			if __has_search and __search_box ~= nil and __search_box.Text ~= "" then
+				__search_query = ""
+				__search_box.Text = ""
+				if __max_render ~= nil then
+					__rows_dirty = true
+				else
+					for _, __row in __stdlib.pairs(__rows) do
+						__row.frame.Visible = true
+					end
+				end
+			end
+		end
+		__util.__tween(__drawer, { Size = __ctor.u2(1, 0, 0, if __open then __drawer_height() else 0) }, 0.28)
 		__util.__tween(__arrow, { Rotation = if __open then 180 else 0 }, 0.28)
 		if __box_stroke ~= nil then
 			__util.__tween(__box_stroke, {
@@ -4539,24 +6185,47 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 			}, 0.22)
 		end
 		if __on_resize ~= nil then
-			__pcall(__on_resize)
+			__stdlib.pcall(__on_resize)
 		end
 	end
 
 	local __set_value: (__self: __controller, __value: any, __skip_callback: boolean?) -> ()
 
-	local function __choose(__item: any): ()
+	__choose = function(__item: any): ()
 		if __multi then
 			local __current = __controller.Value
-			local __next_set: { [string]: boolean } = if __type(__current) == "table"
-				then __table_clone(__current)
+			local __next_set: { [string]: boolean } = if __stdlib.type(__current) == "table"
+				then __stdlib.table.clone(__current)
 				else {}
 			if __next_set[__item] then
 				__next_set[__item] = nil
+				for __idx, __existing in __stdlib.ipairs(__selection_order) do
+					if __existing == __item then
+						__stdlib.table.remove(__selection_order, __idx)
+						break
+					end
+				end
+				__set_value(__controller, __next_set)
 			else
-				__next_set[__item] = true
+				local __ordered: { string } = {}
+				local __seen: { [string]: boolean } = {}
+				for _, __existing in __stdlib.ipairs(__selection_order) do
+					if __next_set[__existing] and not __seen[__existing] then
+						__seen[__existing] = true
+						__stdlib.table.insert(__ordered, __existing)
+					end
+				end
+				for __existing, __on in __stdlib.pairs(__next_set) do
+					if __on and not __seen[__existing] then
+						__seen[__existing] = true
+						__stdlib.table.insert(__ordered, __existing)
+					end
+				end
+				if not __seen[__item] then
+					__stdlib.table.insert(__ordered, __item)
+				end
+				__set_value(__controller, __ordered)
 			end
-			__set_value(__controller, __next_set)
 		else
 			__set_value(__controller, __item)
 			__set_open(false)
@@ -4565,16 +6234,23 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 
 	__set_value = function(__self: __controller, __value: any, __skip_callback: boolean?): ()
 		__ensure_cap()
-		local __resolved: any = if __multi then __normalize_multi(__value) else __value
+		local __resolved: any
+		if __multi then
+			local __next_map, __next_order = __normalize_multi(__value, __selection_order, __self.Options)
+			__selection_order = __next_order
+			__resolved = __next_map
+		else
+			__resolved = __value
+		end
 		__self.Value = __resolved
 		__self.value = __resolved
 		if __has_flag then
 			__cfg_mod.__set_flag(__flag, __resolved)
 		end
-		__refresh_display()
+		__refresh_display(not __skip_callback)
 		if not __skip_callback then
 			if __callback ~= nil then
-				__task_spawn(__callback, __resolved)
+				__stdlib.task.spawn(__callback, __resolved)
 			end
 			if __bell ~= nil then
 				local __announce = __bell.announce or __bell.Announce
@@ -4589,125 +6265,97 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 		return __self.Value
 	end
 
+	local function __is_open(_self: __controller): boolean
+		return __open
+	end
+
+	local function __get_order(__self: __controller): { any }
+		if not __multi then
+			if __self.Value ~= nil then
+				return { __self.Value }
+			end
+			return {}
+		end
+		local __ordered: { any } = {}
+		local __map: any = __self.Value
+		if __stdlib.type(__map) == "table" then
+			for _, __item in __stdlib.ipairs(__selection_order) do
+				if __map[__item] then
+					__stdlib.table.insert(__ordered, __item)
+				end
+			end
+		end
+		return __ordered
+	end
+
 	local function __set_options(__self: __controller, __new_options: { string }): ()
 		__ensure_cap()
 		local __opts: { string } = __new_options or {}
 		__self.Options = __opts
 		__self.options = __opts
 
-		for _, __row in __pairs(__rows) do
-			if __row ~= nil and __row.frame ~= nil then
-				__pcall(function(): ()
-					__row.frame:Destroy()
-				end)
-			end
-		end
-		__rows = {}
-
-		for __index, __item in __ipairs(__opts) do
-			local __row_btn: TextButton = __util.__create("TextButton", {
-				Text = "",
-				AutoButtonColor = false,
-				Size = __u2(1, 0, 0, __core.layout.option_h),
-				BackgroundTransparency = 1,
-				BorderSizePixel = 0,
-				LayoutOrder = __index,
-				Parent = __scroller,
-			}, {
-				__util.__corner(5),
-				__util.__padding(0, 0, 8, 8),
-				__util.__flex_row(6),
-			})
-			__util.__bind_theme(__row_btn, "BackgroundColor3", "accent")
-
-			local __text: TextLabel = __util.__label({
-				Text = __tostring(__item),
-				TextSize = 11.5,
-				ColorKey = "sub_text",
-				TextTruncate = __enum_truncate_end,
-				Size = __u2(0, 0, 1, 0),
-				LayoutOrder = 1,
-				Parent = __row_btn,
-			}, {
-				__util.__grow(),
-			})
-
-			if __keybind_opt == true and __has_flag then
-				__binds.__attach_keybind({
-					parent = __row_btn,
-					host = __row_btn,
-					layout_order = 2,
-					flag = (__flag :: string) .. "__" .. __tostring(__item),
-					label = __title_text .. ": " .. __tostring(__item),
-					max_width = 50,
-					on_press = function(): ()
-						__choose(__item)
-					end,
-				})
-			end
-
-			local __check_icon: ImageLabel = __util.__image({
-				Image = "check",
-				Size = __u2_off(11, 11),
-				ImageTransparency = 1,
-				ColorKey = "accent",
-				LayoutOrder = 3,
-				Parent = __row_btn,
-			})
-
-			__rows[__item] = {
-				frame = __row_btn,
-				text = __text,
-				tick = __check_icon,
-			}
-
-			__util.__connect(__row_btn.MouseButton1Click, function(): ()
-				__choose(__item)
-			end)
-
-			__util.__hover(__row_btn, function(): ()
-				if not __is_picked(__item) then
-					__util.__tween(__row_btn, { BackgroundTransparency = 0.93 }, 0.14)
-				end
-			end, function(): ()
-				if not __is_picked(__item) then
-					__util.__tween(__row_btn, { BackgroundTransparency = 1 }, 0.18)
-				end
-			end)
+		__stdlib.table.clear(__option_set)
+		for _, __item in __stdlib.ipairs(__opts) do
+			__option_set[__item] = true
 		end
 
 		if __multi then
 			local __filtered: { [string]: boolean } = {}
-			if __type(__self.Value) == "table" then
-				for __item, __on in __pairs(__self.Value) do
-					if __on and __rows[__item] ~= nil then
+			local __next_order: { string } = {}
+			local __map: any = __self.Value
+			if __stdlib.type(__map) == "table" then
+				for _, __existing in __stdlib.ipairs(__selection_order) do
+					if __map[__existing] and __option_set[__existing] and not __filtered[__existing] then
+						__filtered[__existing] = true
+						__stdlib.table.insert(__next_order, __existing)
+					end
+				end
+				for __item, __on in __stdlib.pairs(__map) do
+					if __on and __option_set[__item] and not __filtered[__item] then
 						__filtered[__item] = true
+						__stdlib.table.insert(__next_order, __item)
 					end
 				end
 			end
+			__selection_order = __next_order
 			__self.Value = __filtered
 			__self.value = __filtered
-		elseif __self.Value ~= nil and __rows[__self.Value] == nil then
+		elseif __self.Value ~= nil and not __option_set[__self.Value] then
 			__self.Value = nil
 			__self.value = nil
 		end
 
-		__refresh_display()
+		if __lazy and not __open then
+			__rows_dirty = true
+			__refresh_display(false)
+			return
+		end
+
+		__build_rows()
+		__refresh_display(false)
 		if __open then
-			__set_open(true)
+			__util.__tween(__drawer, { Size = __ctor.u2(1, 0, 0, __drawer_height()) }, 0.18)
+			if __on_resize ~= nil then
+				__stdlib.pcall(__on_resize)
+			end
 		end
 	end
 
-	__controller.Set = __set_value
-	__controller.set = __set_value
-	__controller.Get = __get_value
-	__controller.get = __get_value
-	__controller.SetOptions = __set_options
-	__controller.set_options = __set_options
+	local __ctrl_any: any = __controller
+	__ctrl_any.Set = __set_value
+	__ctrl_any.set = __set_value
+	__ctrl_any.Get = __get_value
+	__ctrl_any.get = __get_value
+	__ctrl_any.SetOptions = __set_options
+	__ctrl_any.set_options = __set_options
+	__ctrl_any.IsOpen = __is_open
+	__ctrl_any.is_open = __is_open
+	__ctrl_any.GetOrder = __get_order
+	__ctrl_any.get_order = __get_order
 
 	__util.__connect(__scroller.InputBegan, function(__input: InputObject): ()
 		local __kind = __input.UserInputType
-		if __kind ~= __enum_input_mb1 and __kind ~= __enum_input_touch then
+		if __kind ~= __enum.UserInputType.MouseButton1 and __kind ~= __enum.UserInputType.Touch then
 			return
 		end
 		__scroll_dragging = true
@@ -4719,7 +6367,7 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 			return
 		end
 		local __kind = __input.UserInputType
-		if __kind ~= __enum_input_mb1 and __kind ~= __enum_input_touch then
+		if __kind ~= __enum.UserInputType.MouseButton1 and __kind ~= __enum.UserInputType.Touch then
 			return
 		end
 		__scroll_dragging = false
@@ -4744,10 +6392,18 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 		__zenthra.Options[__flag :: string] = __controller
 	end
 
-	__set_options(__controller, __options)
-	__set_value(__controller, __controller.Value, true)
+	if not (__lazy and #__options == 0) then
+		__set_options(__controller, __options)
+		__set_value(__controller, __controller.Value, true)
+	else
+		__rows_dirty = true
+		if __has_flag then
+			__cfg_mod.__set_flag(__flag, __controller.Value)
+		end
+		__refresh_display(false)
+	end
 	if __callback ~= nil then
-		__task_spawn(__callback, __controller.Value)
+		__stdlib.task.spawn(__callback, __controller.Value)
 	end
 
 	return __controller
@@ -5788,6 +7444,10 @@ local function __paragraph(__parent: Instance, __config: __paragraph_config?, __
 	local __body_raw: any = __util.__pick(__cfg, "Text", "text", "Content", "content", "Description", "description")
 	local __body_text: string = if __body_raw ~= nil then __tostring(__body_raw) else ""
 	local __rich_text: boolean = __util.__pick(__cfg, "RichText", "rich_text") == true
+	local __color_key_raw: any = __util.__pick(__cfg, "ColorKey", "color_key")
+	local __color_key: string = if __type(__color_key_raw) == "string" and __color_key_raw ~= ""
+		then __color_key_raw
+		else "sub_text"
 	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
 	local __on_resize: (() -> ())? = __util.__pick(__cfg, "OnResize", "on_resize")
 
@@ -5816,7 +7476,7 @@ local function __paragraph(__parent: Instance, __config: __paragraph_config?, __
 	local __body_label: TextLabel = __util.__label({
 		Text = __body_text,
 		TextSize = 11.5,
-		ColorKey = "sub_text",
+		ColorKey = __color_key,
 		TextWrapped = true,
 		RichText = __rich_text,
 		AutomaticSize = __enum_auto_y,
@@ -6086,16 +7746,36 @@ for _, __spec in __ipairs(__component_bindings) do
 	__module_proto[__snake] = __method
 end
 
+__module_proto.ColorPicker = __module_proto.Colorpicker
+__module_proto.color_picker = __module_proto.colorpicker
+__module_proto.Textbox = __module_proto.Input
+__module_proto.TextBox = __module_proto.Input
+__module_proto.textbox = __module_proto.input
+__module_proto.text_box = __module_proto.input
+
 local function __label_method(self: __module_api, text: any): __controller
-	local __text_val: any = if __type(text) == "table"
-		then __pick_field(text :: { [string]: any }, "Text", "text", "Content", "content")
-		else text
-	local __rich: any = if __type(text) == "table"
-		then __pick_field(text :: { [string]: any }, "RichText", "rich_text")
-		else nil
+	if __type(text) == "table" then
+		local __tbl: { [string]: any } = text :: { [string]: any }
+		local __text_val: any = __pick_field(__tbl, "Text", "text", "Content", "content", "Description", "description")
+		local __title_val: any = __pick_field(__tbl, "Title", "title", "Name", "name")
+		local __rich: any = __pick_field(__tbl, "RichText", "rich_text")
+		local __color_key: any = __pick_field(__tbl, "ColorKey", "color_key")
+		local __flag_val: any = __pick_field(__tbl, "Flag", "flag")
+		local __para_cfg: { [string]: any } = {
+			Title = if __text_val ~= nil then __title_val else nil,
+			Text = if __text_val ~= nil
+				then __tostring(__text_val)
+				elseif __title_val ~= nil then __tostring(__title_val)
+				else "",
+			RichText = __rich == true,
+			ColorKey = __color_key,
+			Flag = __flag_val,
+		}
+		return self:Paragraph(__para_cfg :: any)
+	end
 	return self:Paragraph({
-		Text = if __text_val ~= nil then __tostring(__text_val) else "",
-		RichText = __rich == true,
+		Text = if text ~= nil then __tostring(text) else "",
+		RichText = false,
 	})
 end
 
@@ -6884,12 +8564,36 @@ local __u2_scl = __ctor.u2_scl
 local __enum = __stdlib.enum
 local __ipairs = __stdlib.ipairs
 local __pcall = __stdlib.pcall
+local __string_format = __stdlib.string.format
+local __string_gsub = __stdlib.string.gsub
+local __string_lower = __stdlib.string.lower
+local __table_clone = __stdlib.table.clone
 local __table_insert = __stdlib.table.insert
 local __table_sort = __stdlib.table.sort
 local __task_delay = __stdlib.task.delay
 local __task_defer = __stdlib.task.defer
 local __tostring = __stdlib.tostring
 local __type = __stdlib.type
+
+local __section_methods: { { string } } = {
+	{ "Toggle", "toggle" },
+	{ "Slider", "slider" },
+	{ "Dropdown", "dropdown" },
+	{ "Keybind", "keybind" },
+	{ "Input", "input" },
+	{ "Textbox", "textbox" },
+	{ "TextBox", "text_box" },
+	{ "Button", "button" },
+	{ "Colorpicker", "colorpicker" },
+	{ "ColorPicker", "color_picker" },
+	{ "Paragraph", "paragraph" },
+	{ "Divider", "divider" },
+}
+
+local function __slug(__raw: string): string
+	local __out: string = __string_gsub(__string_lower(__raw), "[^%w_]", "_")
+	return __out
+end
 
 local function __theme_get(key: string): Color3
 	local __theme: any = __core.theme
@@ -7025,6 +8729,10 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	local __title: string = if __title_raw ~= nil then __tostring(__title_raw) else "Tab"
 	local __icon: any = __pick_field(__cfg, "Icon", "icon")
 	local __internal: boolean = __pick_field(__cfg, "Internal", "internal") == true
+	local __on_select_raw: any = __pick_field(__cfg, "OnSelect", "on_select")
+	local __on_select: ((tab: __tab_api) -> ())? = if __type(__on_select_raw) == "function"
+		then __on_select_raw
+		else nil
 	local __index: number = #__tabs + 1
 	local __modules: { __module_api } = {}
 
@@ -7093,6 +8801,8 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 		index = __index,
 		Internal = __internal,
 		internal = __internal,
+		OnSelect = __on_select,
+		on_select = __on_select,
 		Button = __button,
 		button = __button,
 		Glyph = __glyph,
@@ -7207,12 +8917,100 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 				end
 			end
 		end
+		local __select_cb: any = __self.OnSelect or __self.on_select or __on_select
+		if __type(__select_cb) == "function" then
+			__pcall(__select_cb, self)
+		end
 	end
 
 	local function __create_module(self: __tab_api, mod_config: __module_config?): __module_api
 		local __mod_factory: any = __core.module
 		local __ctor_fn: any = __mod_factory.__create or __mod_factory.create
 		return __ctor_fn(self, mod_config or {})
+	end
+
+	local function __create_section(self: __tab_api, section_options: { [string]: any }?): { [string]: any }
+		local __opts: { [string]: any } = if __type(section_options) == "table"
+			then (section_options :: { [string]: any })
+			else {}
+		local __sec_title_raw: any = __pick_field(__opts, "Title", "title", "Name", "name")
+		local __sec_title: string = if __sec_title_raw ~= nil then __tostring(__sec_title_raw) else "Section"
+		local __sec_side: any = __pick_field(__opts, "Side", "side") or "Left"
+		local __sec_col: any = __pick_field(__opts, "Column", "column")
+		local __sec_toggleable: boolean = __pick_field(__opts, "Toggleable", "toggleable") == true
+		local __sec_always_open: boolean = __pick_field(__opts, "AlwaysOpen", "always_open") ~= false
+		local __auto_flag: boolean = __pick_field(__opts, "AutoFlag", "auto_flag") ~= false
+		local __prefix_raw: any = __pick_field(__opts, "FlagPrefix", "flag_prefix")
+			or __win.SectionFlagPrefix
+			or __win.section_flag_prefix
+		local __flag_prefix: string = if __type(__prefix_raw) == "string" and __prefix_raw ~= ""
+			then __prefix_raw
+			else "sec"
+		local __sec_slug: string = __slug(__sec_title)
+
+		local __mod_cfg: { [string]: any } = {
+			Title = __sec_title,
+			Side = __sec_side,
+			Column = __sec_col,
+			Toggleable = __sec_toggleable,
+			AlwaysOpen = __sec_always_open,
+		}
+		local __mod: __module_api = __create_module(self, __mod_cfg :: any)
+		local __mod_any: any = __mod
+
+		local function __map_cfg(__raw_cfg: any): { [string]: any }
+			local __mapped: { [string]: any } = if __type(__raw_cfg) == "table"
+				then __table_clone(__raw_cfg)
+				else {}
+			if __mapped.Title == nil then
+				local __n: any = __pick_field(__mapped, "title", "Name", "name")
+				if __n ~= nil then
+					__mapped.Title = __n
+				end
+			end
+			if __mapped.MaxVisible == nil then
+				local __mv: any = __pick_field(
+					__mapped,
+					"max_visible",
+					"Maximum_options",
+					"maximum_options",
+					"MaximumOptions"
+				)
+				if __mv ~= nil then
+					__mapped.MaxVisible = __mv
+				end
+			end
+			if __auto_flag and __mapped.Flag == nil and __mapped.flag == nil and __mapped.Title ~= nil then
+				__mapped.Flag = __string_format("%s_%s_%s", __flag_prefix, __sec_slug, __slug(__tostring(__mapped.Title)))
+			end
+			return __mapped
+		end
+
+		local __section: { [string]: any } = {
+			Module = __mod,
+			module = __mod,
+		}
+
+		for _, __pair in __ipairs(__section_methods) do
+			local __pascal_name: string = __pair[1]
+			local __snake_name: string = __pair[2]
+			local __target_fn: any = __mod_any[__pascal_name] or __mod_any[__snake_name]
+			if __type(__target_fn) == "function" then
+				local function __wrapper(_sec: any, __cfg_arg: any): any
+					return __target_fn(__mod, __map_cfg(__cfg_arg))
+				end
+				__section[__pascal_name] = __wrapper
+				__section[__snake_name] = __wrapper
+			end
+		end
+
+		local function __sec_label(_sec: any, __text_arg: any): any
+			return __mod:Label(__text_arg)
+		end
+		__section.Label = __sec_label
+		__section.label = __sec_label
+
+		return __section
 	end
 
 	__self.Select = __select_tab
@@ -7223,6 +9021,8 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	__self.module = __create_module
 	__self.CreateModule = __create_module
 	__self.create_module = __create_module
+	__self.Section = __create_section
+	__self.section = __create_section
 
 	__util.__connect(__button.MouseButton1Click, function()
 		__select_tab(__self)
@@ -8634,6 +10434,76 @@ function __h.call_media(__method_internal: string, __method_pascal: string, ...:
 	return nil
 end
 
+function __h.bind_game_cursor(__screen: ScreenGui): ()
+	local __env: any = __core.env
+	if __env == nil then
+		return
+	end
+	local __fn: any = __env.__bind_game_cursor or __env.bind_game_cursor or __env.BindGameCursor
+	if __rt.stdlib.type(__fn) == "function" then
+		__rt.stdlib.pcall(__fn, __screen)
+	end
+end
+
+function __h.is_pointer_over(__holder: Frame, __pos: any): boolean
+	if __holder.Parent == nil or not __holder.Visible or __pos == nil then
+		return false
+	end
+	local __p: Vector2 = __holder.AbsolutePosition
+	local __s: Vector2 = __holder.AbsoluteSize
+	return __pos.X >= __p.X
+		and __pos.X <= (__p.X + __s.X)
+		and __pos.Y >= __p.Y
+		and __pos.Y <= (__p.Y + __s.Y)
+end
+
+function __h.disconnect_list(__conns: { RBXScriptConnection }): ()
+	for __idx = #__conns, 1, -1 do
+		local __c: RBXScriptConnection = __conns[__idx]
+		__rt.stdlib.pcall(__c.Disconnect, __c)
+		__conns[__idx] = nil :: any
+	end
+end
+
+function __h.load_window_config(__win: any, _opts: any?): any
+	local __st = __rt.stdlib
+	__win._ConfigLoading = true
+	for __flag: string, __val: any in __st.pairs(__core.state.saved) do
+		__zenthra.Flags[__flag] = __val
+		local __ctrl: any = __zenthra.Options[__flag]
+		if __ctrl ~= nil then
+			local __set_fn: any = __ctrl.Set or __ctrl.set
+			if __st.type(__set_fn) == "function" then
+				__st.pcall(__set_fn, __ctrl, __val, false)
+			end
+		end
+	end
+	if __st.type(__win.Tabs) == "table" then
+		for _, __tab_entry: any in __st.ipairs(__win.Tabs) do
+			local __mods: any = __tab_entry.Modules or __tab_entry.modules
+			if __st.type(__mods) == "table" then
+				for _, __mod: any in __st.ipairs(__mods) do
+					local __mod_flag: any = __mod.Flag or __mod.flag
+					local __set_en: any = __mod.SetEnabled or __mod.set_enabled
+					if
+						__st.type(__mod_flag) == "string"
+						and __st.type(__set_en) == "function"
+						and __core.state.saved[__mod_flag] ~= nil
+					then
+						__st.pcall(__set_en, __mod, __core.state.saved[__mod_flag] == true, false, true)
+					end
+				end
+			end
+		end
+	end
+	__win._ConfigLoading = false
+	local __on_loaded: any = __win.OnConfigLoaded or __win.on_config_loaded
+	if __st.type(__on_loaded) == "function" then
+		__st.pcall(__on_loaded)
+	end
+	return __win
+end
+
 local function __open(__raw_config: __window_config?): __window_api
 	local __ctor = __rt.ctor
 	local __stdlib = __rt.stdlib
@@ -8700,7 +10570,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.Open = true
 	__win.open = true
 
-	local __raw_toggle_key: any = __h.pick(__cfg, "ToggleKey", "toggle_key")
+	local __raw_toggle_key: any = __h.pick(__cfg, "ToggleKey", "toggle_key", "Keybind", "keybind")
 	local __resolved_toggle_key: EnumItem? = nil
 	if __stdlib.typeof(__raw_toggle_key) == "EnumItem" then
 		__resolved_toggle_key = __raw_toggle_key
@@ -8710,15 +10580,40 @@ local function __open(__raw_config: __window_config?): __window_api
 	local __tracked_toggle_key: EnumItem = __resolved_toggle_key or __enum.KeyCode.RightShift
 	__win.ToggleKey = __tracked_toggle_key
 	__win.toggle_key = __tracked_toggle_key
+	__win.Keybind = __tracked_toggle_key
+	__win.keybind = __tracked_toggle_key
+
+	local __cfg_auto_save: boolean = __h.pick(__cfg, "AutoSave", "auto_save") ~= false
+	__win.AutoSave = __cfg_auto_save
+	__win.auto_save = __cfg_auto_save
+	__win._ConfigLoading = false
+	local __cfg_on_loaded: any = __h.pick(__cfg, "OnConfigLoaded", "on_config_loaded")
+	local __initial_on_loaded: (() -> ())? = if __stdlib.type(__cfg_on_loaded) == "function"
+		then __cfg_on_loaded
+		else nil
+	__win.OnConfigLoaded = __initial_on_loaded
+	__win.on_config_loaded = __initial_on_loaded
+	local __cfg_sec_prefix: any = __h.pick(__cfg, "SectionFlagPrefix", "section_flag_prefix")
+	local __initial_sec_prefix: string? = if __stdlib.type(__cfg_sec_prefix) == "string" and __cfg_sec_prefix ~= ""
+		then __cfg_sec_prefix
+		else nil
+	__win.SectionFlagPrefix = __initial_sec_prefix
+	__win.section_flag_prefix = __initial_sec_prefix
 
 	local function __sync_toggle_key(): EnumItem
 		if __win.toggle_key ~= __tracked_toggle_key then
 			__tracked_toggle_key = __win.toggle_key
-			__win.ToggleKey = __tracked_toggle_key
 		elseif __win.ToggleKey ~= __tracked_toggle_key then
 			__tracked_toggle_key = __win.ToggleKey
-			__win.toggle_key = __tracked_toggle_key
+		elseif __win.keybind ~= __tracked_toggle_key then
+			__tracked_toggle_key = __win.keybind
+		elseif __win.Keybind ~= __tracked_toggle_key then
+			__tracked_toggle_key = __win.Keybind
 		end
+		__win.ToggleKey = __tracked_toggle_key
+		__win.toggle_key = __tracked_toggle_key
+		__win.Keybind = __tracked_toggle_key
+		__win.keybind = __tracked_toggle_key
 		return __tracked_toggle_key
 	end
 
@@ -8729,6 +10624,8 @@ local function __open(__raw_config: __window_config?): __window_api
 		__tracked_toggle_key = __kc
 		__win.ToggleKey = __kc
 		__win.toggle_key = __kc
+		__win.Keybind = __kc
+		__win.keybind = __kc
 	end
 
 	local __cfg_cleanup_key: any = __h.pick(__cfg, "CleanupKey", "cleanup_key")
@@ -8770,6 +10667,9 @@ local function __open(__raw_config: __window_config?): __window_api
 	end
 
 	local function __teardown_bridge(): ()
+		if __stdlib.type(__win._mouse_conns) == "table" then
+			__h.disconnect_list(__win._mouse_conns)
+		end
 		local __fn: (() -> ())? = __resolve_on_destroy()
 		local __key: string? = __resolve_cleanup_key()
 		__win.OnDestroy = nil
@@ -8825,6 +10725,9 @@ local function __open(__raw_config: __window_config?): __window_api
 	end)
 	__win.Screen = __screen
 	__win.screen = __screen
+	if __h.pick(__cfg, "BindGameCursor", "bind_game_cursor") ~= false then
+		__h.bind_game_cursor(__screen)
+	end
 
 	local __layer: Frame = __util.__create("Frame", {
 		Name = "Layer",
@@ -8841,9 +10744,19 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.scale = __scaler
 
 	local __viewport_conn: RBXScriptConnection? = nil
+	local __last_fit_scale: number = 0
 	local function __fit_scale()
-		local __cam: Camera? = __svc.workspace.CurrentCamera
-		local __viewport: Vector2 = if __cam ~= nil then __cam.ViewportSize else __ctor.v2(1280, 720)
+		if __win._destroying then
+			return
+		end
+		local __env_vp: any = __core.env.viewport
+		local __viewport: Vector2
+		if __stdlib.typeof(__env_vp) == "Vector2" then
+			__viewport = __env_vp :: Vector2
+		else
+			local __cam: Camera? = __svc.workspace.CurrentCamera
+			__viewport = if __cam ~= nil then __cam.ViewportSize else __ctor.v2(1280, 720)
+		end
 		local __margin: number = if __core.env.mobile then 30 else 90
 		local __next_scale: number = __stdlib.math.clamp(
 			__stdlib.math.min(
@@ -8853,11 +10766,17 @@ local function __open(__raw_config: __window_config?): __window_api
 			0.4,
 			1
 		)
-		__scaler.Scale = __next_scale
-		local __n_scale: UIScale? = __h.get_notify_scale()
-		if __n_scale ~= nil then
-			__n_scale.Scale = __next_scale
+		if __stdlib.math.abs(__next_scale - __last_fit_scale) < 0.001 then
+			return
 		end
+		__last_fit_scale = __next_scale
+		__stdlib.pcall(function()
+			__scaler.Scale = __next_scale
+			local __n_scale: UIScale? = __h.get_notify_scale()
+			if __n_scale ~= nil then
+				__n_scale.Scale = __next_scale
+			end
+		end)
 	end
 
 	local function __bind_viewport_scale(): ()
@@ -8873,8 +10792,13 @@ local function __open(__raw_config: __window_config?): __window_api
 		end
 		__fit_scale()
 	end
-	__bind_viewport_scale()
-	__util.__connect(__svc.workspace:GetPropertyChangedSignal("CurrentCamera"), __bind_viewport_scale)
+	if __stdlib.typeof(__core.env.viewport) == "Vector2" then
+		__fit_scale()
+		__util.__connect(__svc.run.Heartbeat, __fit_scale)
+	else
+		__bind_viewport_scale()
+		__util.__connect(__svc.workspace:GetPropertyChangedSignal("CurrentCamera"), __bind_viewport_scale)
+	end
 
 	local __root_scale: UIScale = __util.__create("UIScale", { Scale = __REST_SCALE })
 	local __holder: Frame = __util.__create("Frame", {
@@ -9356,9 +11280,23 @@ local function __open(__raw_config: __window_config?): __window_api
 		__title_group.Position = if __compact then __ctor.u2_scl(0.5, 0.5) else __ctor.u2(0, 18, 0.5, 0)
 	end
 
-	local __mouse_unlock_bind: string = __h.random_name()
-	__core.state.ui_mouse_bind = __mouse_unlock_bind
-	local __mouse_unlock_bound: boolean = false
+	local __mu: {
+		bind: string,
+		bound: boolean,
+		syncing: boolean,
+		rmb_drag: boolean,
+		conns: { RBXScriptConnection },
+		unlock_fp: boolean,
+	} = {
+		bind = __h.random_name(),
+		bound = false,
+		syncing = false,
+		rmb_drag = false,
+		conns = {},
+		unlock_fp = __h.pick(__cfg, "UnlockFirstPerson", "unlock_first_person") == true,
+	}
+	__core.state.ui_mouse_bind = __mu.bind
+	__win._mouse_conns = __mu.conns
 
 	local function __is_first_person_camera(): boolean
 		if __core.state.thirdperson_active == true then
@@ -9376,10 +11314,19 @@ local function __open(__raw_config: __window_config?): __window_api
 	end
 
 	local function __unbind_mouse_unlock(): ()
-		if __mouse_unlock_bound then
-			__mouse_unlock_bound = false
+		__mu.rmb_drag = false
+		__mu.syncing = false
+		__h.disconnect_list(__mu.conns)
+		if __mu.bound then
+			__mu.bound = false
 			__stdlib.pcall(function()
-				__svc.run:UnbindFromRenderStep(__mouse_unlock_bind)
+				__svc.run:UnbindFromRenderStep(__mu.bind)
+			end)
+		end
+		local __uis = __svc.user_input
+		if __uis ~= nil and __uis.MouseBehavior == __enum.MouseBehavior.LockCurrentPosition then
+			__stdlib.pcall(function()
+				__uis.MouseBehavior = __enum.MouseBehavior.Default
 			end)
 		end
 		__core.state.ui_cursor_unlocked = false
@@ -9387,12 +11334,19 @@ local function __open(__raw_config: __window_config?): __window_api
 	end
 
 	local function __step_mouse_unlock()
-		if not (__win.Open == true and __holder.Visible and not __minimized) then
+		if __mu.syncing then
+			return
+		end
+		if not (__win.Open == true and __holder.Parent ~= nil and __holder.Visible and not __minimized) then
 			__unbind_mouse_unlock()
 			return
 		end
 		local __uis = __svc.user_input
-		local __rmb: boolean = __uis:IsMouseButtonPressed(__enum.UserInputType.MouseButton2)
+		local __rmb_pressed: boolean = __uis:IsMouseButtonPressed(__enum.UserInputType.MouseButton2)
+		local __rmb_drag: boolean = __mu.rmb_drag and (not __binds_mod.binding) and __rmb_pressed
+		if not __rmb_drag then
+			__mu.rmb_drag = false
+		end
 		local __alt: boolean = __uis:IsKeyDown(__enum.KeyCode.LeftAlt)
 			or __uis:IsKeyDown(__enum.KeyCode.RightAlt)
 
@@ -9406,48 +11360,123 @@ local function __open(__raw_config: __window_config?): __window_api
 		end
 
 		local __want_behavior: EnumItem
+		local __want_icon: boolean = false
 		if __shooter_locked ~= nil then
 			if not __shooter_locked then
 				__core.state.ui_cursor_unlocked = true
 				__core.state.ui_orbit_lock = false
 				__want_behavior = __enum.MouseBehavior.Default
+				__want_icon = true
 			else
 				__core.state.ui_cursor_unlocked = __alt
 				__core.state.ui_orbit_lock = false
 				__want_behavior = if __alt then __enum.MouseBehavior.Default else __enum.MouseBehavior.LockCenter
+				__want_icon = __alt
 			end
 		else
 			local __fp: boolean = __is_first_person_camera()
-			__core.state.ui_cursor_unlocked = (__fp and __alt) or (not __fp and not __rmb)
-			__core.state.ui_orbit_lock = (not __fp) and __rmb
-			if __fp then
-				__want_behavior = if __alt then __enum.MouseBehavior.Default else __enum.MouseBehavior.LockCenter
-			elseif __rmb then
-				__want_behavior = __enum.MouseBehavior.LockCurrentPosition
+			if __mu.unlock_fp then
+				__core.state.ui_cursor_unlocked = not __rmb_drag
+				__core.state.ui_orbit_lock = (not __fp) and __rmb_drag
+				if __rmb_drag then
+					__want_behavior = if __fp
+						then __enum.MouseBehavior.LockCenter
+						else __enum.MouseBehavior.LockCurrentPosition
+					__want_icon = false
+				else
+					__want_behavior = __enum.MouseBehavior.Default
+					__want_icon = true
+				end
 			else
-				__want_behavior = __enum.MouseBehavior.Default
+				__core.state.ui_cursor_unlocked = (__fp and __alt) or (not __fp and not __rmb_drag)
+				__core.state.ui_orbit_lock = (not __fp) and __rmb_drag
+				if __fp then
+					__want_behavior = if __alt then __enum.MouseBehavior.Default else __enum.MouseBehavior.LockCenter
+					__want_icon = __alt
+				elseif __rmb_drag then
+					__want_behavior = __enum.MouseBehavior.LockCurrentPosition
+					__want_icon = false
+				else
+					__want_behavior = __enum.MouseBehavior.Default
+					__want_icon = true
+				end
 			end
 		end
 
+		__mu.syncing = true
 		if __uis.MouseBehavior ~= __want_behavior then
 			__uis.MouseBehavior = __want_behavior
 		end
+		if __want_icon and __uis.MouseIconEnabled == false then
+			__stdlib.pcall(function()
+				__uis.MouseIconEnabled = true
+			end)
+		end
+		__mu.syncing = false
 	end
 
 	local function __sync_mouse_unlock(): ()
 		local __want: boolean = __win.Open == true and __holder.Visible and not __minimized
 		if __want then
-			if __mouse_unlock_bound then
+			if __mu.bound then
 				__step_mouse_unlock()
 				return
 			end
-			__mouse_unlock_bound = true
+			__mu.bound = true
+			__mu.rmb_drag = false
+			local __uis = __svc.user_input
+			if #__mu.conns == 0 and __uis ~= nil then
+				__stdlib.pcall(function()
+					__stdlib.table.insert(
+						__mu.conns,
+						__uis:GetPropertyChangedSignal("MouseBehavior"):Connect(__step_mouse_unlock)
+					)
+				end)
+				__stdlib.pcall(function()
+					__stdlib.table.insert(
+						__mu.conns,
+						__uis:GetPropertyChangedSignal("MouseIconEnabled"):Connect(__step_mouse_unlock)
+					)
+				end)
+				__stdlib.pcall(function()
+					__stdlib.table.insert(
+						__mu.conns,
+						__uis.InputBegan:Connect(function(__input: InputObject, __processed: boolean)
+							if
+								not __processed
+								and __input.UserInputType == __enum.UserInputType.MouseButton2
+								and not __h.is_pointer_over(__holder, __input.Position)
+							then
+								__mu.rmb_drag = true
+							end
+						end)
+					)
+				end)
+				__stdlib.pcall(function()
+					__stdlib.table.insert(
+						__mu.conns,
+						__uis.InputEnded:Connect(function(__input: InputObject)
+							if __input.UserInputType == __enum.UserInputType.MouseButton2 then
+								__mu.rmb_drag = false
+							end
+						end)
+					)
+				end)
+				__stdlib.pcall(function()
+					__stdlib.table.insert(
+						__mu.conns,
+						__uis.WindowFocusReleased:Connect(function()
+							__mu.rmb_drag = false
+						end)
+					)
+				end)
+			end
 			__stdlib.pcall(function()
-				__svc.run:UnbindFromRenderStep(__mouse_unlock_bind)
+				__svc.run:UnbindFromRenderStep(__mu.bind)
 			end)
 			__step_mouse_unlock()
 			__svc.run:BindToRenderStep(
-				__mouse_unlock_bind,
+				__mu.bind,
 				__enum.RenderPriority.Camera.Value + 2,
 				__step_mouse_unlock
 			)
@@ -9485,6 +11514,9 @@ local function __open(__raw_config: __window_config?): __window_api
 	local __scale_tween: Tween? = nil
 
 	local function __set_visible(__first: any, __second: any?): ()
+		if __win._destroying then
+			return
+		end
 		local __next_state: boolean = if __first == __win then (__second == true) else (__first == true)
 		__win.Open = __next_state
 		__win.open = __next_state
@@ -9689,6 +11721,10 @@ local function __open(__raw_config: __window_config?): __window_api
 		return __notify_mod.__push(__first, ...)
 	end
 
+	local function __load(_self: any?, __opts: any?): __window_api
+		return __h.load_window_config(__win, __opts)
+	end
+
 	__win.CompactPillActive = __compact_pill_active
 	__win.compact_pill_active = __compact_pill_active
 	__win.RefreshMinimized = __refresh_minimized
@@ -9705,6 +11741,10 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.create_tab = __tab
 	__win.Notify = __notify
 	__win.notify = __notify
+	__win.Load = __load
+	__win.load = __load
+	__win.LoadConfig = __load
+	__win.load_config = __load
 
 	__util.__connect(__minimize_button.MouseButton1Click, function()
 		__toggle(__win)
@@ -10366,6 +12406,9 @@ local function __open(__raw_config: __window_config?): __window_api
 
 	local __start_hidden: boolean = __core.state.saved.zenthra_start_minimized == true
 	__stdlib.task.defer(function()
+		if __win._destroying then
+			return
+		end
 		if __start_hidden then
 			__win.Open = false
 			__win.open = false
@@ -10382,6 +12425,9 @@ end
 
 __core.window.__open = __open
 __core.window.open = __open
+__core.window.__bind_game_cursor = __h.bind_game_cursor
+__core.window.bind_game_cursor = __h.bind_game_cursor
+__core.window.BindGameCursor = __h.bind_game_cursor
 
 return __core.window
 end
@@ -10415,6 +12461,7 @@ __require("window/window")
 
 
 local __core: __core_bus = __state.core
+local __core_proxy: __core_proxy = __state.core_proxy
 local __zenthra: __zenthra_api = __state.zenthra
 
 local function __api<R...>(__fn: (...any) -> R...): (...any) -> R...
@@ -10479,6 +12526,7 @@ local __init_self = __api(function(): __zenthra_api
 	return __zenthra
 end)
 
+__zenthra.Core = __core_proxy
 __zenthra.Window = __window_open
 __zenthra.CreateWindow = __window_open
 __zenthra.Notify = __notify_push
@@ -10492,6 +12540,7 @@ __zenthra.SaveConfig = __config_save
 __zenthra.GetFlag = __flag_get
 __zenthra.Init = __init_self
 
+__zenthra.core = __core_proxy
 __zenthra.window = __window_open
 __zenthra.create_window = __window_open
 __zenthra.notify = __notify_push

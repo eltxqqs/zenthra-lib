@@ -25,6 +25,10 @@ local __color_kp = __ctor.color_sequence_keypoint
 
 local __stdlib = __rt.stdlib
 local __math_clamp = __stdlib.math.clamp
+local __math_floor = __stdlib.math.floor
+local __math_huge = __stdlib.math.huge
+local __math_min = __stdlib.math.min
+local __string_match = __stdlib.string.match
 local __task_spawn = __stdlib.task.spawn
 local __type = __stdlib.type
 local __tostring = __stdlib.tostring
@@ -33,6 +37,17 @@ local __enum_align_right = __stdlib.enum.TextXAlignment.Right
 local __enum_input_mb1 = __stdlib.enum.UserInputType.MouseButton1
 local __enum_input_move = __stdlib.enum.UserInputType.MouseMovement
 local __enum_input_touch = __stdlib.enum.UserInputType.Touch
+
+local function __infer_decimals(__step: number): number
+	if __step % 1 == 0 then
+		return 0
+	end
+	local __frac: string? = __string_match(__tostring(__step), "%.(%d+)")
+	if __frac ~= nil then
+		return __math_min(#__frac, 6)
+	end
+	return 2
+end
 
 local function __pill_corner(): UICorner
 	return __core.util.__create("UICorner", {
@@ -50,17 +65,34 @@ local function __slider(__parent: Instance, __config: __slider_config?, __order:
 	local __flag: string? = __util.__pick(__cfg, "Flag", "flag")
 	local __min_val: number = __util.__pick(__cfg, "Min", "min") or 0
 	local __max_val: number = __util.__pick(__cfg, "Max", "max") or 100
-	local __decimals: number = __util.__pick(__cfg, "Decimals", "decimals") or 0
+	local __inc_num: number? = __tonumber(__util.__pick(__cfg, "Increment", "increment"))
+	local __increment: number? = if __inc_num ~= nil and __inc_num > 0 and __inc_num < __math_huge and __inc_num == __inc_num
+		then __inc_num
+		else nil
+	local __dec_raw: any = __util.__pick(__cfg, "Decimals", "decimals")
+	local __decimals: number = if __dec_raw ~= nil
+		then (__tonumber(__dec_raw) or 0)
+		elseif __increment ~= nil then __infer_decimals(__increment)
+		else 0
 	local __suffix: string = __util.__pick(__cfg, "Suffix", "suffix") or ""
 	local __default_raw: any = __util.__pick(__cfg, "Default", "default")
 	local __callback: ((value: number) -> ())? = __util.__pick(__cfg, "Callback", "callback")
+
+	local function __snap_value(__raw_num: number): number
+		local __n: number = __raw_num
+		if __increment ~= nil then
+			local __steps: number = __math_floor((__n - __min_val) / __increment + 0.5)
+			__n = __min_val + __steps * __increment
+		end
+		return __math_clamp(__util.__round(__n, __decimals), __min_val, __max_val)
+	end
 
 	local __has_flag: boolean = __type(__flag) == "string" and __flag ~= ""
 	local __value: number = if __type(__default_raw) == "number" then (__default_raw :: number) else __min_val
 	if __has_flag and __type(__core.state.saved[__flag :: string]) == "number" then
 		__value = __core.state.saved[__flag :: string] :: number
 	end
-	__value = __math_clamp(__util.__round(__value, __decimals), __min_val, __max_val)
+	__value = __snap_value(__value)
 
 	local __root: Frame = __core.components.__option_root(__parent, __core.env.mobile and 38 or 32, __order)
 
@@ -150,7 +182,7 @@ local function __slider(__parent: Instance, __config: __slider_config?, __order:
 		__instant: boolean?
 	): ()
 		local __parsed: number = __tonumber(__new_raw) or __min_val
-		local __clamped: number = __math_clamp(__util.__round(__parsed, __decimals), __min_val, __max_val)
+		local __clamped: number = __snap_value(__parsed)
 		__self.Value = __clamped
 		__self.value = __clamped
 		if __has_flag then

@@ -5,7 +5,7 @@ Standalone, modular Luau UI library for Roblox built with `--!strict` typing, `s
 ## Quick Load
 
 ```lua
-local zenthra = loadstring(game:HttpGet("https://raw.githubusercontent.com/eltxqs/zenthra-lib/main/dist/zenthra.luau"))()
+local zenthra = loadstring(game:HttpGet("https://raw.githubusercontent.com/eltxqqs/zenthra-lib/main/dist/zenthra.luau"))()
 ```
 
 ## Quickstart
@@ -13,7 +13,7 @@ local zenthra = loadstring(game:HttpGet("https://raw.githubusercontent.com/eltxq
 ### Modern `snake_case` API
 
 ```lua
-local zenthra = loadstring(game:HttpGet("https://raw.githubusercontent.com/eltxqs/zenthra-lib/main/dist/zenthra.luau"))()
+local zenthra = loadstring(game:HttpGet("https://raw.githubusercontent.com/eltxqqs/zenthra-lib/main/dist/zenthra.luau"))()
 
 local win = zenthra.window({
 	title = "My Hub",
@@ -77,7 +77,7 @@ zenthra.notify({
 ### Backwards-Compatible `PascalCase` API
 
 ```lua
-local Zenthra = loadstring(game:HttpGet("https://raw.githubusercontent.com/eltxqs/zenthra-lib/main/dist/zenthra.luau"))()
+local Zenthra = loadstring(game:HttpGet("https://raw.githubusercontent.com/eltxqqs/zenthra-lib/main/dist/zenthra.luau"))()
 
 local Window = Zenthra:CreateWindow({
 	Title = "My Hub",

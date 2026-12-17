@@ -70,8 +70,17 @@ local __media: __media_module = __core.media
 local __media_any: any = __media
 local __media_proxy: any = (__state.core_proxy :: any).Media
 local __preloads: { [Instance]: Instance } = __st.setmetatable({}, { __mode = "k" })
+local __internal_paused_wins: { [any]: boolean } = __st.setmetatable({}, { __mode = "k" })
 local __dirty_files: { [string]: boolean } = {}
 local __local_applied_cache: { [string]: any } = {}
+local __active_resume: (() -> ())? = nil
+
+local function __wake_playback(): ()
+	local __fn: (() -> ())? = __active_resume
+	if __fn ~= nil then
+		__st.pcall(__fn)
+	end
+end
 
 local __ms: {
 	seq: number,
@@ -89,12 +98,32 @@ __media_any.Seq = __ms.seq
 __media_any.seq = __ms.seq
 __media_any.Active = __ms.active
 __media_any.active = __ms.active
-__media_any.Paused = __ms.paused
-__media_any.paused = __ms.paused
 __media_any.Opacity = __ms.opacity
 __media_any.opacity = __ms.opacity
 __media_any.Preloads = __preloads
 __media_any.preloads = __preloads
+
+__st.setmetatable(__media_any, {
+	__index = function(_self_tbl: any, __key: any): any
+		if __key == "Paused" or __key == "paused" then
+			return __ms.paused
+		end
+		return nil
+	end,
+	__newindex = function(__self_tbl: any, __key: any, __val: any): ()
+		if __key == "Paused" or __key == "paused" then
+			local __flag: boolean = __val == true
+			if __ms.paused ~= __flag then
+				__ms.paused = __flag
+				if not __flag then
+					__wake_playback()
+				end
+			end
+			return
+		end
+		__st.rawset(__self_tbl, __key, __val)
+	end,
+})
 
 local function __get_genv(): { [string]: any }?
 	if __exec.getgenv ~= nil then
@@ -154,18 +183,12 @@ end
 local function __set_paused(__state_val: boolean): ()
 	local __flag: boolean = __state_val == true
 	__ms.paused = __flag
-	__media_any.Paused = __flag
-	__media_any.paused = __flag
+	if not __flag then
+		__wake_playback()
+	end
 end
 
 local function __is_paused(): boolean
-	local __p: any = __media_any.Paused
-	local __s: any = __media_any.paused
-	if __st.type(__p) == "boolean" and __p ~= __ms.paused then
-		__set_paused(__p)
-	elseif __st.type(__s) == "boolean" and __s ~= __ms.paused then
-		__set_paused(__s)
-	end
 	return __ms.paused
 end
 
@@ -1181,9 +1204,24 @@ local function __window_media(__window: __window_api?): (any, any, any)
 		(__win.BgVideo or __win.bg_video)
 end
 
+local function __set_internal_paused(__state_val: boolean, __window: __window_api?): ()
+	local __win: any = __resolve_window(__window)
+	if __win ~= nil then
+		__internal_paused_wins[__win] = if __state_val == true then true else nil
+	end
+	if __state_val ~= true then
+		__wake_playback()
+	end
+end
+
 local function __stop_media(__window: __window_api?): ()
 	__bump_seq()
+	__active_resume = nil
 	__set_active(false)
+	local __win: any = __resolve_window(__window)
+	if __win ~= nil then
+		__internal_paused_wins[__win] = nil
+	end
 	local __canvas: any, __image: any, __video: any = __window_media(__window)
 	if __video ~= nil then
 		__st.pcall(function()
@@ -1223,7 +1261,9 @@ local function __set_opacity(__value: number, __window: __window_api?): ()
 	if __image ~= nil and __image.Image ~= "" then
 		__image.ImageTransparency = 1 - __opacity
 	end
-	__canvas.GroupTransparency = (__video ~= nil and __video.Visible) and (1 - __opacity) or 0
+	if __canvas:IsA("CanvasGroup") then
+		__canvas.GroupTransparency = (__video ~= nil and __video.Visible) and (1 - __opacity) or 0
+	end
 	if __ms.active then
 		__canvas.Visible = __opacity > 0.004
 	end
@@ -1331,6 +1371,78 @@ local function __play_pages(__assets: { string }, __meta: __media_meta, __window
 	local __frame_delay: number = __st.math.max(1 / 60, __raw_delay_ms / 1000)
 	local __holder_ref: GuiObject? = if __win ~= nil then (__win.Holder or __win.holder) else nil
 
+	local function __destroy_preload(): ()
+		if __preload ~= nil then
+			if __preloads[__image] == __preload then
+				__preloads[__image] = nil
+			end
+			__st.pcall(__preload.Destroy, __preload)
+			__preload = nil
+		end
+		__st.table.clear(__proxies)
+	end
+
+	local function __should_pause(): boolean
+		if __is_paused() then
+			return true
+		end
+		if __core.window.dragging == true then
+			return true
+		end
+		if __win ~= nil and __internal_paused_wins[__win] == true then
+			return true
+		end
+		if __holder_ref ~= nil and not __holder_ref.Visible then
+			return true
+		end
+		return false
+	end
+
+	local __index: number = 1
+	local __current: string = __frames[1][1]
+	local __running: boolean = false
+
+	local function __step_loop(): ()
+		if __running then
+			return
+		end
+		if __seq ~= __current_seq() or __image.Parent == nil or __should_pause() then
+			return
+		end
+		__running = true
+		__st.task.spawn(function()
+			while __seq == __current_seq() and __image.Parent ~= nil do
+				if __should_pause() then
+					break
+				end
+				__st.task.wait(__frame_delay)
+				if __seq ~= __current_seq() or __image.Parent == nil then
+					break
+				end
+				if __should_pause() then
+					break
+				end
+				local __next_index: number = (__index % __written) + 1
+				local __frame: __frame_entry = __frames[__next_index]
+				local __frame_asset: string = __frame[1]
+				__index = __next_index
+				if __frame_asset ~= __current then
+					__current = __frame_asset
+					__image.Image = __current
+				end
+				__image.ImageRectOffset = __frame[2]
+			end
+			__running = false
+			if __seq ~= __current_seq() or __image.Parent == nil then
+				__destroy_preload()
+				return
+			end
+			if not __should_pause() then
+				__step_loop()
+			end
+		end)
+	end
+
 	__st.task.spawn(function()
 		local __deadline: number = __ctor.clock() + 2
 		while __seq == __current_seq() and __image.Parent ~= nil and __ctor.clock() < __deadline do
@@ -1347,52 +1459,14 @@ local function __play_pages(__assets: { string }, __meta: __media_meta, __window
 			__st.task.wait(0.05)
 		end
 
+		__destroy_preload()
 		if __seq ~= __current_seq() or __image.Parent == nil then
-			if __preload ~= nil and __preloads[__image] == __preload then
-				__st.pcall(__preload.Destroy, __preload)
-				__preloads[__image] = nil
-			end
 			return
 		end
 
-		local __guard: number = __ctor.clock() + 3
-		local __index: number = 1
-		local __current: string = __frames[1][1]
-		while __seq == __current_seq() and __image.Parent ~= nil do
-			while
-				(__is_paused() or (__holder_ref ~= nil and not __holder_ref.Visible))
-				and __seq == __current_seq()
-				and __image.Parent ~= nil
-			do
-				__st.task.wait(0.1)
-			end
-			if __seq ~= __current_seq() or __image.Parent == nil then
-				break
-			end
-			__st.task.wait(__frame_delay)
-			if __seq ~= __current_seq() or __image.Parent == nil then
-				break
-			end
-			if __is_paused() or (__holder_ref ~= nil and not __holder_ref.Visible) then
-				continue
-			end
-			local __next_index: number = (__index % __written) + 1
-			local __frame: __frame_entry = __frames[__next_index]
-			local __frame_asset: string = __frame[1]
-			local __proxy: ImageLabel? = __proxies[__frame_asset]
-			if not (__frame_asset ~= __current and __proxy ~= nil and not __proxy.IsLoaded and __ctor.clock() < __guard) then
-				__index = __next_index
-				if __frame_asset ~= __current then
-					__current = __frame_asset
-					__image.Image = __current
-				end
-				__image.ImageRectOffset = __frame[2]
-			end
-		end
-
-		if __preload ~= nil and __preloads[__image] == __preload then
-			__st.pcall(__preload.Destroy, __preload)
-			__preloads[__image] = nil
+		__active_resume = __step_loop
+		if not __should_pause() then
+			__step_loop()
 		end
 	end)
 end
@@ -1491,6 +1565,8 @@ local __pub_stop = __bind_api(__stop_media)
 local __pub_set_opacity = __bind_api(__set_opacity)
 local __pub_set_paused = __bind_api(__set_paused)
 local __pub_is_paused = __bind_api(__is_paused)
+local __pub_set_internal_paused = __bind_api(__set_internal_paused)
+local __pub_notify_resume = __bind_api(__wake_playback)
 local __pub_show_static = __bind_api(__show_static)
 local __pub_play_pages = __bind_api(__play_pages)
 local __pub_apply = __bind_api(__apply_media)
@@ -1534,6 +1610,9 @@ __media_any.SetPaused = __pub_set_paused
 __media_any.__is_paused = __pub_is_paused
 __media_any.is_paused = __pub_is_paused
 __media_any.IsPaused = __pub_is_paused
+
+__media_any.__set_internal_paused = __pub_set_internal_paused
+__media_any.__notify_resume = __pub_notify_resume
 
 __media_any.__show_static = __pub_show_static
 __media_any.show_static = __pub_show_static

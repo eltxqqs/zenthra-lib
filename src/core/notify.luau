@@ -358,6 +358,9 @@ local function __push(options: any, text: string?): __notify_entry
 		}, 0.28, __layout.ease :: any, __layout.ease_in :: any)
 		__util.__tween(card, { GroupTransparency = 1 }, 0.24, __enum.EasingStyle.Quad, __layout.ease_in :: any)
 		__task_delay(0.3, function()
+			if __theme.__unbind ~= nil then
+				__pcall(__theme.__unbind, card)
+			end
 			__pcall(__destroy_card, card)
 		end)
 	end

@@ -5,6 +5,7 @@ local __state: __types.__state_bundle = require("../core/state")
 require("../core/util")
 require("../core/theme")
 require("../core/config")
+require("./option_root")
 
 type __input_config = __types.__input_config
 type __controller = __types.__controller
@@ -18,7 +19,6 @@ local __stdlib = __rt.stdlib
 local __task_spawn = __stdlib.task.spawn
 local __type = __stdlib.type
 local __tostring = __stdlib.tostring
-local __enum_auto_y = __stdlib.enum.AutomaticSize.Y
 local __enum_truncate_end = __stdlib.enum.TextTruncate.AtEnd
 local __enum_align_left = __stdlib.enum.TextXAlignment.Left
 
@@ -41,29 +41,26 @@ local function __input(__parent: Instance, __config: __input_config?, __order: n
 		__value = __core.state.saved[__flag :: string] :: string
 	end
 
-	local __root: Frame = __util.__create("Frame", {
-		Name = "Option",
-		Size = __u2(1, 0, 0, 0),
-		AutomaticSize = __enum_auto_y,
-		BackgroundTransparency = 1,
-		LayoutOrder = __order or 0,
-		Parent = __parent,
-	}, {
-		__util.__list(5),
-	})
+	local __has_title: boolean = __title_text ~= nil and __title_text ~= ""
+	local __field_h: number = __core.layout.field_h - 2
+	local __total_h: number = if __has_title then (19 + __field_h) else __field_h
 
-	if __title_text ~= nil and __title_text ~= "" then
+	local __root: Frame = __core.components.__option_root(__parent, __total_h, __order)
+
+	if __has_title then
 		__util.__label({
 			Text = __title_text,
 			TextSize = 12,
 			ColorKey = "sub_text",
+			Position = __u2(0, 0, 0, 0),
 			Size = __u2(1, 0, 0, 14),
 			Parent = __root,
 		})
 	end
 
 	local __field: Frame = __util.__create("Frame", {
-		Size = __u2(1, 0, 0, __core.layout.field_h - 2),
+		Position = __u2(0, 0, 0, if __has_title then 19 else 0),
+		Size = __u2(1, 0, 0, __field_h),
 		BackgroundTransparency = 0.35,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,

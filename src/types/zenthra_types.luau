@@ -320,8 +320,10 @@ export type __bell_attach_settings = {
 export type __keybind_handle = {
 	chip: TextButton,
 	get: () -> EnumItem?,
+	disconnect: (() -> ())?,
 	Chip: TextButton?,
 	Get: (() -> EnumItem?)?,
+	Disconnect: (() -> ())?,
 }
 
 export type __bell_handle = {
@@ -690,7 +692,7 @@ export type __tab_api = {
 	Button: TextButton,
 	Glyph: ImageLabel?,
 	Text: TextLabel,
-	Page: CanvasGroup,
+	Page: Frame,
 	Scroller: ScrollingFrame,
 	Left: Frame,
 	Right: Frame,
@@ -801,6 +803,8 @@ export type __env_module = {
 	hide_drawing_host: (() -> boolean)?,
 	guard_drawing: ((force: boolean?) -> ())?,
 	bind_game_cursor: ((screen: ScreenGui) -> ())?,
+	set_cursor_active: ((active: boolean) -> ())?,
+	__set_cursor_active: ((active: boolean) -> ())?,
 	teardown: (() -> ())?,
 	[string]: any,
 }
@@ -818,6 +822,14 @@ export type __theme_module = {
 	resolve_key: ((key: string) -> string?)?,
 	bind: ((instance: Instance, property: string, key: string) -> Instance)?,
 	bind_dynamic: ((instance: Instance, property: string, resolve: () -> any) -> Instance)?,
+	unbind: ((instance: Instance) -> ())?,
+	prune_roots: ((roots: { Instance }) -> ())?,
+	set_batching: ((enabled: boolean) -> ())?,
+	clear: (() -> ())?,
+	__unbind: ((instance: Instance) -> ())?,
+	__prune_roots: ((roots: { Instance }) -> ())?,
+	__set_batching: ((enabled: boolean) -> ())?,
+	__clear: (() -> ())?,
 	set: ((overrides: __theme_overrides?) -> ())?,
 	set_accent: ((color: Color3) -> ())?,
 	reset: (() -> ())?,
@@ -892,12 +904,32 @@ export type __binds_module = {
 	on_changed: ((listener: () -> ()) -> ())?,
 	attach_keybind: ((settings: __keybind_attach_settings) -> __keybind_handle?)?,
 	attach_bell: ((settings: __bell_attach_settings) -> __bell_handle)?,
+	reset: (() -> ())?,
+	__reset: (() -> ())?,
+	set_batching: ((enabled: boolean) -> ())?,
+	__set_batching: ((enabled: boolean) -> ())?,
+	register_trigger: ((key: EnumItem?, callback: () -> ()) -> any)?,
+	__register_trigger: ((key: EnumItem?, callback: () -> ()) -> any)?,
+	update_trigger: ((handle: any, key: EnumItem?) -> ())?,
+	__update_trigger: ((handle: any, key: EnumItem?) -> ())?,
+	unregister_trigger: ((handle: any) -> ())?,
+	__unregister_trigger: ((handle: any) -> ())?,
+	begin_capture: ((callback: (input: InputObject) -> boolean) -> ())?,
+	__begin_capture: ((callback: (input: InputObject) -> boolean) -> ())?,
+	cancel_capture: ((callback: ((input: InputObject) -> boolean)?) -> ())?,
+	__cancel_capture: ((callback: ((input: InputObject) -> boolean)?) -> ())?,
 	[string]: any,
 }
 
 export type __util_module = {
 	font: ((weight: EnumItem?) -> Font)?,
 	connect: ((signal: RBXScriptSignal, callback: (...any) -> ...any) -> RBXScriptConnection)?,
+	disconnect: ((conn: RBXScriptConnection?) -> ())?,
+	__disconnect: ((conn: RBXScriptConnection?) -> ())?,
+	begin_drag: ((on_move: ((position: Vector3) -> ())?, on_end: (() -> ())?) -> ())?,
+	__begin_drag: ((on_move: ((position: Vector3) -> ())?, on_end: (() -> ())?) -> ())?,
+	end_drag: ((silent: boolean?) -> ())?,
+	__end_drag: ((silent: boolean?) -> ())?,
 	new: ((class_name: string, props: { [string]: any }?, children: { Instance }?) -> any)?,
 	tween: ((instance: Instance, props: { [string]: any }, duration: number?, style: EnumItem?, direction: EnumItem?) -> Tween?)?,
 	corner: ((radius: number?) -> UICorner)?,
@@ -951,7 +983,7 @@ export type __tab_factory = {
 }
 
 export type __page_factory = {
-	create: ((parent: Instance) -> (CanvasGroup, ScrollingFrame, Frame, Frame))?,
+	create: ((parent: Instance?) -> (Frame, ScrollingFrame, Frame, Frame))?,
 	[string]: any,
 }
 
@@ -974,6 +1006,7 @@ export type __media_module = {
 
 export type __window_factory = {
 	block_drag: boolean,
+	dragging: boolean,
 	open: ((config: __window_config?) -> __window_api)?,
 	bind_game_cursor: ((screen: ScreenGui) -> ())?,
 	mount_config_tab: ((win: __window_api, preloaded_autoload: string?) -> __tab_api?)?,

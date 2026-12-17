@@ -8,12 +8,14 @@ local __theme: __types.__theme_module = require("./theme")
 
 type __runtime = __types.__runtime
 type __core_bus = __types.__core_bus
+type __zenthra_api = __types.__zenthra_api
 type __util_module = __types.__util_module
 type __tween_presets = __types.__tween_presets
 type __hook_entry = __types.__hook_entry
 
 local __rt: __runtime = __state.rt
 local __core: __core_bus = __state.core
+local __zenthra: __zenthra_api = __state.zenthra
 local __util: __util_module = __core.util
 
 local __ctor = __rt.ctor
@@ -49,24 +51,38 @@ local __num_seq_kp = __ctor.number_sequence_keypoint
 local __ease: EnumItem = __rt.ease
 local __ease_in: EnumItem = __rt.ease_in
 local __ease_out: EnumItem = __rt.ease_out
+local __enum_mb1: EnumItem = __enum.UserInputType.MouseButton1
+local __enum_touch: EnumItem = __enum.UserInputType.Touch
+local __enum_move: EnumItem = __enum.UserInputType.MouseMovement
+local __enum_playing: EnumItem = __enum.PlaybackState.Playing
 
 local __font_cache: { [any]: Font } = __core.state.font_cache
 local __connections: { RBXScriptConnection } = __core.state.connections
+local __conn_idx: { [RBXScriptConnection]: number } = __setmetatable({}, { __mode = "k" })
 local __active_tweens: { [Instance]: { [string]: Tween } } = __setmetatable({}, { __mode = "k" })
 local __fallback_hooks: { __hook_entry } = {}
 
-local __preset_out: { [number]: TweenInfo } = {
-	[0.16] = __presets.fast,
-	[0.18] = __presets.hover,
-	[0.22] = __presets.normal,
-	[0.28] = __presets.smooth,
-	[0.34] = __presets.notify,
+local __tween_info_cache: { [any]: { [any]: { [number]: TweenInfo } } } = {
+	[__ease] = {
+		[__ease_out] = {
+			[0.16] = __presets.fast,
+			[0.18] = __presets.hover,
+			[0.22] = __presets.normal,
+			[0.28] = __presets.smooth,
+			[0.34] = __presets.notify,
+		},
+		[__ease_in] = {
+			[0.18] = __presets.exit_fast,
+			[0.22] = __presets.exit_normal,
+		},
+	},
 }
 
-local __preset_in: { [number]: TweenInfo } = {
-	[0.18] = __presets.exit_fast,
-	[0.22] = __presets.exit_normal,
-}
+local __drag_active: boolean = false
+local __drag_move_cb: ((position: Vector3) -> ())? = nil
+local __drag_end_cb: (() -> ())? = nil
+local __drag_move_conn: RBXScriptConnection? = nil
+local __drag_end_conn: RBXScriptConnection? = nil
 
 local function __pick(cfg: { [string]: any }?, ...: string): any
 	if __type(cfg) ~= "table" then
@@ -88,8 +104,102 @@ end
 
 local function __connect(signal: RBXScriptSignal, fn: (...any) -> ()): RBXScriptConnection
 	local conn: RBXScriptConnection = signal:Connect(fn)
-	__table_insert(__connections, conn)
+	local next_idx: number = #__connections + 1
+	__connections[next_idx] = conn
+	__conn_idx[conn] = next_idx
 	return conn
+end
+
+local function __disconnect(conn: RBXScriptConnection?): ()
+	if conn == nil then
+		return
+	end
+	local c: RBXScriptConnection = conn :: RBXScriptConnection
+	__pcall((c :: any).Disconnect, c)
+	local idx: number? = __conn_idx[c]
+	__conn_idx[c] = nil
+	local count: number = #__connections
+	if idx ~= nil and idx >= 1 and idx <= count and __connections[idx] == c then
+		local last: RBXScriptConnection = __connections[count]
+		__connections[count] = nil :: any
+		if idx < count and last ~= nil then
+			__connections[idx] = last
+			__conn_idx[last] = idx
+		end
+		return
+	end
+	for scan = count, 1, -1 do
+		if __connections[scan] == c then
+			local last: RBXScriptConnection = __connections[count]
+			__connections[count] = nil :: any
+			if scan < count and last ~= nil then
+				__connections[scan] = last
+				__conn_idx[last] = scan
+			end
+			break
+		end
+	end
+end
+
+local function __end_drag(silent: boolean?): ()
+	local was_active: boolean = __drag_active
+	local end_cb = __drag_end_cb
+	__drag_active = false
+	__drag_move_cb = nil
+	__drag_end_cb = nil
+	if __drag_move_conn ~= nil then
+		local move_c = __drag_move_conn
+		__drag_move_conn = nil
+		__disconnect(move_c)
+	end
+	if __drag_end_conn ~= nil then
+		local end_c = __drag_end_conn
+		__drag_end_conn = nil
+		__disconnect(end_c)
+	end
+	if was_active then
+		__core.window.block_drag = false
+		if silent ~= true and end_cb ~= nil then
+			__pcall(end_cb)
+		end
+	end
+end
+
+local function __begin_drag(on_move: ((position: Vector3) -> ())?, on_end: (() -> ())?): ()
+	if __drag_active then
+		__end_drag(false)
+	end
+	__drag_active = true
+	__drag_move_cb = on_move
+	__drag_end_cb = on_end
+	__core.window.block_drag = true
+	local uis = __svc.user_input
+	if uis == nil then
+		return
+	end
+	if on_move ~= nil then
+		__drag_move_conn = __connect(uis.InputChanged, function(input: InputObject)
+			if not __drag_active then
+				return
+			end
+			local kind = input.UserInputType
+			if kind == __enum_move or kind == __enum_touch then
+				local move_cb = __drag_move_cb
+				if move_cb ~= nil then
+					move_cb(input.Position)
+				end
+			end
+		end)
+	end
+	__drag_end_conn = __connect(uis.InputEnded, function(input: InputObject)
+		if not __drag_active then
+			return
+		end
+		local kind = input.UserInputType
+		if kind == __enum_mb1 or kind == __enum_touch then
+			__end_drag(false)
+		end
+	end)
 end
 
 local function __hook_registry(): { __hook_entry }
@@ -251,20 +361,74 @@ local function __create_tween_direct(svc: any, inst: Instance, info: TweenInfo, 
 end
 
 local function __resolve_tween_info(duration: number, style: EnumItem, direction: EnumItem): TweenInfo
-	if style == __ease then
-		if direction == __ease_out then
-			local preset = __preset_out[duration]
-			if preset ~= nil then
-				return preset
-			end
-		elseif direction == __ease_in then
-			local preset = __preset_in[duration]
-			if preset ~= nil then
-				return preset
-			end
+	local by_style = __tween_info_cache[style]
+	if by_style == nil then
+		by_style = {}
+		__tween_info_cache[style] = by_style
+	end
+	local by_dir = by_style[direction]
+	if by_dir == nil then
+		by_dir = {}
+		by_style[direction] = by_dir
+	end
+	local cached = by_dir[duration]
+	if cached ~= nil then
+		return cached
+	end
+	local created: TweenInfo = __tween_info(duration, style, direction)
+	by_dir[duration] = created
+	return created
+end
+
+local function __is_notify_descendant(inst: Instance): boolean
+	local ng = __core.notify.gui
+	if ng == nil then
+		return false
+	end
+	if inst == ng then
+		return true
+	end
+	local ok, is_d = __pcall(inst.IsDescendantOf, inst, ng)
+	return ok and is_d == true
+end
+
+local function __should_instant_tween(inst: Instance, eff_duration: number): boolean
+	if eff_duration <= 0 then
+		return true
+	end
+	local z_any: any = __zenthra
+	if z_any._applying_config_payload ~= nil or z_any._applyingConfigPayload ~= nil then
+		return not __is_notify_descendant(inst)
+	end
+	local windows = __zenthra.Windows
+	local win_count: number = #windows
+	if win_count == 0 then
+		return false
+	end
+	local any_visible: boolean = false
+	for idx = 1, win_count do
+		local win: any = windows[idx]
+		if win._ConfigLoading == true then
+			return not __is_notify_descendant(inst)
+		end
+		local holder = win.Holder
+		if win.Open == true or (holder ~= nil and holder.Visible == true) then
+			any_visible = true
 		end
 	end
-	return __tween_info(duration, style, direction)
+	if not any_visible then
+		return not __is_notify_descendant(inst)
+	end
+	return false
+end
+
+local function __apply_props_direct(inst: Instance, props: { [string]: any }): ()
+	local target: any = inst
+	for prop, val in __pairs(props) do
+		if target[prop] ~= val then
+			target[prop] = val
+		end
+	end
 end
 
 local function __tween(
@@ -283,13 +447,25 @@ local function __tween(
 		for prop in __pairs(props) do
 			local prev = inst_map[prop]
 			if prev ~= nil then
-				__pcall(prev.Cancel, prev)
+				local prev_state = (prev :: any).PlaybackState
+				if prev_state == nil or prev_state == __enum_playing then
+					__pcall(prev.Cancel, prev)
+				end
 				inst_map[prop] = nil
 			end
 		end
 	end
 
 	local eff_duration: number = duration or 0.22
+	if __should_instant_tween(inst, eff_duration) then
+		local ok_dir = __pcall(__apply_props_direct, inst, props)
+		if not ok_dir then
+			__env.__ensure_plugin_cap(true)
+			__pcall(__apply_props_direct, inst, props)
+		end
+		return nil
+	end
+
 	local eff_style: EnumItem = (style :: any) or __ease
 	local eff_direction: EnumItem = (direction :: any) or __ease_out
 	local info: TweenInfo = __resolve_tween_info(eff_duration, eff_style, eff_direction)
@@ -475,9 +651,26 @@ local function __image(props: { [string]: any }?, children: { Instance }?): Imag
 	return picture
 end
 
-local function __hover(button: GuiButton, on_enter: () -> (), on_leave: () -> ()): ()
-	__connect(button.MouseEnter, on_enter)
-	__connect(button.MouseLeave, on_leave)
+local function __hover(button: GuiButton, on_enter: () -> (), on_leave: () -> ()): (RBXScriptConnection, RBXScriptConnection)
+	local hovered: boolean = false
+	local c_enter: RBXScriptConnection = __connect(button.MouseEnter, function()
+		if __core.window.dragging or __core.window.block_drag then
+			return
+		end
+		hovered = true
+		on_enter()
+	end)
+	local c_leave: RBXScriptConnection = __connect(button.MouseLeave, function()
+		if not hovered then
+			return
+		end
+		hovered = false
+		if __core.window.dragging then
+			return
+		end
+		on_leave()
+	end)
+	return c_enter, c_leave
 end
 
 local function __press(button: GuiButton, scaler: UIScale?): ()
@@ -485,13 +678,23 @@ local function __press(button: GuiButton, scaler: UIScale?): ()
 		return
 	end
 	local target_scaler: UIScale = scaler
+	local pressed: boolean = false
 	__connect(button.MouseButton1Down, function()
+		pressed = true
 		__tween(target_scaler, { Scale = 0.97 }, 0.09)
 	end)
 	__connect(button.MouseButton1Up, function()
+		if not pressed then
+			return
+		end
+		pressed = false
 		__tween(target_scaler, { Scale = 1 }, 0.28, __enum.EasingStyle.Back)
 	end)
 	__connect(button.MouseLeave, function()
+		if not pressed then
+			return
+		end
+		pressed = false
 		__tween(target_scaler, { Scale = 1 }, 0.2)
 	end)
 end
@@ -543,6 +746,9 @@ end
 
 __util.__pick = __pick
 __util.__connect = __connect
+__util.__disconnect = __disconnect
+__util.__begin_drag = __begin_drag
+__util.__end_drag = __end_drag
 __util.__hook_registry = __hook_registry
 __util.__hook_method = __hook_method
 __util.__bind_theme = __bind_theme
@@ -568,6 +774,9 @@ __util.__to_key_code = __to_key_code
 
 __util.pick = __pick
 __util.connect = __connect
+__util.disconnect = __disconnect
+__util.begin_drag = __begin_drag
+__util.end_drag = __end_drag
 __util.hook_registry = __hook_registry
 __util.hook_method = __hook_method
 __util.bind_theme = __bind_theme

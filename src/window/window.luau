@@ -19,8 +19,6 @@ local __zenthra: __zenthra_api = __state.zenthra
 
 local __GUI_CHARS: string = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 local __REST_SCALE: number = 0.94
-local __OPEN_SCALE: number = 0.78
-local __CLOSE_SCALE: number = 0.86
 local __KEYBIND_LIST_W: number = 194
 local __MODULE_BASE_TRANSPARENCY: number = 0.15
 local __SIDEBAR_BASE_TRANSPARENCY: number = 0.35
@@ -209,6 +207,50 @@ function __h.bind_game_cursor(__screen: ScreenGui): ()
 	end
 end
 
+function __h.set_cursor_active(__active: boolean): ()
+	local __env: any = __core.env
+	if __env == nil then
+		return
+	end
+	local __fn: any = __env.__set_cursor_active or __env.set_cursor_active
+	if __rt.stdlib.type(__fn) == "function" then
+		__rt.stdlib.pcall(__fn, __active)
+	end
+end
+
+function __h.prune_theme_roots(__roots: { Instance }): ()
+	local __st = __rt.stdlib
+	local __theme_mod: any = __core.theme
+	if __theme_mod and __st.type(__theme_mod.__prune_roots) == "function" then
+		__st.pcall(__theme_mod.__prune_roots, __roots)
+		return
+	end
+	local __bindings = __core.state.theme_bindings
+	for __idx = #__bindings, 1, -1 do
+		local __entry = __bindings[__idx]
+		local __inst: any = __entry and __entry.instance
+		if __st.typeof(__inst) ~= "Instance" then
+			__st.table.remove(__bindings, __idx)
+		else
+			local __matched: boolean = false
+			for _, __root_inst: Instance in __st.ipairs(__roots) do
+				if __inst == __root_inst then
+					__matched = true
+					break
+				end
+				local __ok_d: boolean, __is_d: any = __st.pcall(__inst.IsDescendantOf, __inst, __root_inst)
+				if __ok_d and __is_d == true then
+					__matched = true
+					break
+				end
+			end
+			if __matched then
+				__st.table.remove(__bindings, __idx)
+			end
+		end
+	end
+end
+
 function __h.is_pointer_over(__holder: Frame, __pos: any): boolean
 	if __holder.Parent == nil or not __holder.Visible or __pos == nil then
 		return false
@@ -238,7 +280,7 @@ function __h.load_window_config(__win: any, _opts: any?): any
 		if __ctrl ~= nil then
 			local __set_fn: any = __ctrl.Set or __ctrl.set
 			if __st.type(__set_fn) == "function" then
-				__st.pcall(__set_fn, __ctrl, __val, false)
+				__st.pcall(__set_fn, __ctrl, __val, false, true)
 			end
 			local __ctrl_type: any = __ctrl.Type or __ctrl.type
 			if __ctrl_type == "Colorpicker" then
@@ -469,9 +511,24 @@ local function __open(__raw_config: __window_config?): __window_api
 		return if __stdlib.type(__picked_key) == "string" and __picked_key ~= "" then __picked_key else nil
 	end
 
+	local __teardown_hooks: {
+		stop_drag: (() -> ())?,
+		destroy_pages: (() -> ())?,
+	} = {
+		stop_drag = nil,
+		destroy_pages = nil,
+	}
+
 	local function __teardown_bridge(): ()
+		if __teardown_hooks.stop_drag ~= nil then
+			__stdlib.pcall(__teardown_hooks.stop_drag)
+		end
+		__h.set_cursor_active(false)
 		if __stdlib.type(__win._mouse_conns) == "table" then
 			__h.disconnect_list(__win._mouse_conns)
+		end
+		if __teardown_hooks.destroy_pages ~= nil then
+			__stdlib.pcall(__teardown_hooks.destroy_pages)
 		end
 		local __fn: (() -> ())? = __resolve_on_destroy()
 		local __key: string? = __resolve_cleanup_key()
@@ -552,13 +609,16 @@ local function __open(__raw_config: __window_config?): __window_api
 		if __win._destroying then
 			return
 		end
-		local __env_vp: any = __core.env.viewport
+		local __cam: Camera? = __svc.workspace and __svc.workspace.CurrentCamera or nil
 		local __viewport: Vector2
-		if __stdlib.typeof(__env_vp) == "Vector2" then
-			__viewport = __env_vp :: Vector2
+		if __cam ~= nil and __stdlib.typeof(__cam.ViewportSize) == "Vector2" then
+			__viewport = __cam.ViewportSize
+			__core.env.viewport = __viewport
 		else
-			local __cam: Camera? = __svc.workspace.CurrentCamera
-			__viewport = if __cam ~= nil then __cam.ViewportSize else __ctor.v2(1280, 720)
+			local __env_vp: any = __core.env.viewport
+			__viewport = if __stdlib.typeof(__env_vp) == "Vector2"
+				then (__env_vp :: Vector2)
+				else __ctor.v2(1280, 720)
 		end
 		local __margin: number = if __core.env.mobile then 30 else 90
 		local __next_scale: number = __stdlib.math.clamp(
@@ -584,23 +644,32 @@ local function __open(__raw_config: __window_config?): __window_api
 
 	local function __bind_viewport_scale(): ()
 		if __viewport_conn ~= nil then
-			__stdlib.pcall(__viewport_conn.Disconnect, __viewport_conn)
+			if __util and __stdlib.type(__util.__disconnect) == "function" then
+				__stdlib.pcall(__util.__disconnect, __viewport_conn)
+			else
+				__stdlib.pcall(__viewport_conn.Disconnect, __viewport_conn)
+			end
 			__viewport_conn = nil
 		end
-		local __cam: Camera? = __svc.workspace.CurrentCamera
+		local __cam: Camera? = __svc.workspace and __svc.workspace.CurrentCamera or nil
 		if __cam ~= nil then
-			local __conn: RBXScriptConnection = __cam:GetPropertyChangedSignal("ViewportSize"):Connect(__fit_scale)
-			__viewport_conn = __conn
-			__stdlib.table.insert(__core.state.connections, __conn)
+			local __ok_sig: boolean, __vp_sig: any = __stdlib.pcall(function()
+				return (__cam :: any):GetPropertyChangedSignal("ViewportSize")
+			end)
+			if __ok_sig and __vp_sig ~= nil then
+				__viewport_conn = __util.__connect(__vp_sig, __fit_scale)
+			end
 		end
 		__fit_scale()
 	end
-	if __stdlib.typeof(__core.env.viewport) == "Vector2" then
-		__fit_scale()
-		__util.__connect(__svc.run.Heartbeat, __fit_scale)
-	else
-		__bind_viewport_scale()
-		__util.__connect(__svc.workspace:GetPropertyChangedSignal("CurrentCamera"), __bind_viewport_scale)
+	__bind_viewport_scale()
+	if __svc.workspace ~= nil then
+		local __ok_ws: boolean, __cam_sig: any = __stdlib.pcall(function()
+			return (__svc.workspace :: any):GetPropertyChangedSignal("CurrentCamera")
+		end)
+		if __ok_ws and __cam_sig ~= nil then
+			__util.__connect(__cam_sig, __bind_viewport_scale)
+		end
 	end
 
 	local __root_scale: UIScale = __util.__create("UIScale", { Scale = __REST_SCALE })
@@ -630,24 +699,24 @@ local function __open(__raw_config: __window_config?): __window_api
 		Parent = __holder,
 	})
 
-	local __root: CanvasGroup = __util.__create("CanvasGroup", {
+	local __root: Frame = __util.__create("Frame", {
 		Name = "Root",
 		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
-		GroupTransparency = 1,
+		ClipsDescendants = true,
 		Parent = __holder,
 	}, { __util.__corner(13), __util.__stroke("border", 1.2, 0.35) })
 	__h.bind_theme(__root, "BackgroundColor3", "background")
 	__win.Root = __root
 	__win.root = __root
 
-	local __bg_canvas: CanvasGroup = __util.__create("CanvasGroup", {
+	local __bg_canvas: Frame = __util.__create("Frame", {
 		Name = "VLBackground",
-		Size = __ctor.u2_scl(1, 1),
+		Size = __ctor.u2_off(__layout.width, __layout.height),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
-		GroupTransparency = 0,
+		ClipsDescendants = true,
 		Active = false,
 		Visible = false,
 		ZIndex = 0,
@@ -683,9 +752,32 @@ local function __open(__raw_config: __window_config?): __window_api
 		Visible = true,
 		ZIndex = 2,
 		Parent = __bg_canvas,
-	})
+	}, { __util.__corner(13) })
 	__win.Wallpaper = __wallpaper
 	__win.wallpaper = __wallpaper
+
+	local __fade_mask: Frame = __util.__create("Frame", {
+		Name = "FadeMask",
+		Size = __ctor.u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Active = false,
+		Visible = false,
+		ZIndex = 50,
+		Parent = __root,
+	}, { __util.__corner(13) })
+	__h.bind_theme(__fade_mask, "BackgroundColor3", "background")
+
+	local __drag_shield: Frame = __util.__create("Frame", {
+		Name = "DragShield",
+		Size = __ctor.u2_scl(1, 1),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		Active = true,
+		Visible = false,
+		ZIndex = 60,
+		Parent = __root,
+	})
 
 	local __top_glow: Frame = __util.__create("Frame", {
 		Name = "TopGlow",
@@ -775,9 +867,15 @@ local function __open(__raw_config: __window_config?): __window_api
 
 		local __hover_key: string = __color_key or "text"
 		__util.__hover(__btn, function()
+			if __core.window.dragging == true then
+				return
+			end
 			__util.__tween(__btn, { BackgroundTransparency = 0.25 }, 0.16)
 			__util.__tween(__glyph, { ImageColor3 = __h.theme_color(__hover_key), ImageTransparency = 0 }, 0.16)
 		end, function()
+			if __core.window.dragging == true then
+				return
+			end
 			__util.__tween(__btn, { BackgroundTransparency = 1 }, 0.2)
 			__util.__tween(__glyph, { ImageColor3 = __h.theme_color("sub_text"), ImageTransparency = 0.25 }, 0.2)
 		end)
@@ -838,10 +936,11 @@ local function __open(__raw_config: __window_config?): __window_api
 	})
 	__h.bind_theme(__top_divider, "BackgroundColor3", "border")
 
+	local __body_fixed_h: number = __layout.height - (__layout.topbar_h + 1)
 	local __sidebar: Frame = __util.__create("Frame", {
 		Name = "Sidebar",
 		Position = __ctor.u2(0, 0, 0, __layout.topbar_h + 1),
-		Size = __ctor.u2(0, __layout.sidebar_w, 1, -(__layout.topbar_h + 1)),
+		Size = __ctor.u2_off(__layout.sidebar_w, __body_fixed_h),
 		BackgroundTransparency = __SIDEBAR_BASE_TRANSPARENCY,
 		BorderSizePixel = 0,
 		ZIndex = 4,
@@ -915,71 +1014,218 @@ local function __open(__raw_config: __window_config?): __window_api
 	local __content: Frame = __util.__create("Frame", {
 		Name = "Content",
 		Position = __ctor.u2(0, __layout.sidebar_w + 1, 0, __layout.topbar_h + 1),
-		Size = __ctor.u2(1, -(__layout.sidebar_w + 1), 1, -(__layout.topbar_h + 1)),
+		Size = __ctor.u2_off(__layout.width - (__layout.sidebar_w + 1), __body_fixed_h),
 		BackgroundTransparency = 1,
+		ClipsDescendants = true,
 		ZIndex = 4,
 		Parent = __root,
 	})
 	__win.Content = __content
 	__win.content = __content
 
-	local __dragging: boolean = false
-	local __drag_start: Vector3? = nil
-	local __start_position: UDim2? = nil
-	local __drag_moved: boolean = false
+	local __anim: {
+		vis_tw: Tween?,
+		shadow_tw: Tween?,
+		pos_tw: Tween?,
+		size_tw: Tween?,
+		vis_token: number,
+		min_token: number,
+		rest_pos: UDim2,
+	} = {
+		vis_tw = nil,
+		shadow_tw = nil,
+		pos_tw = nil,
+		size_tw = nil,
+		vis_token = 0,
+		min_token = 0,
+		rest_pos = __holder.Position,
+	}
 
-	__util.__connect(__topbar.InputBegan, function(__input: InputObject)
-		if __core.window.block_drag then
-			return
-		end
-		local __ut: EnumItem = __input.UserInputType
-		if __ut ~= __enum.UserInputType.MouseButton1 and __ut ~= __enum.UserInputType.Touch then
-			return
-		end
-		__dragging = true
-		__drag_moved = false
-		__drag_start = __input.Position
-		__start_position = __holder.Position
-	end)
+	local __drag: {
+		active: boolean,
+		moved: boolean,
+		dirty: boolean,
+		first_applied: boolean,
+		start: Vector3?,
+		start_pos: UDim2?,
+		pending_pos: Vector3?,
+		conns: { RBXScriptConnection },
+	} = {
+		active = false,
+		moved = false,
+		dirty = false,
+		first_applied = false,
+		start = nil,
+		start_pos = nil,
+		pending_pos = nil,
+		conns = {},
+	}
 
-	__util.__connect(__svc.user_input.InputChanged, function(__input: InputObject)
-		if not __dragging or __drag_start == nil or __start_position == nil then
+	local function __apply_drag_pos(__pos: Vector3): ()
+		local __ds: Vector3? = __drag.start
+		local __sp: UDim2? = __drag.start_pos
+		if __ds == nil or __sp == nil then
 			return
 		end
-		local __ut: EnumItem = __input.UserInputType
-		if __ut ~= __enum.UserInputType.MouseMovement and __ut ~= __enum.UserInputType.Touch then
-			return
-		end
-		local __delta: Vector3 = __input.Position - __drag_start
+		local __delta: Vector3 = __pos - __ds
 		if __delta.Magnitude > 4 then
-			__drag_moved = true
+			__drag.moved = true
 		end
 		local __inv_scale: number = __stdlib.math.max(__scaler.Scale, 0.01)
-		__holder.Position = __ctor.u2(
-			__start_position.X.Scale,
-			__start_position.X.Offset + __delta.X / __inv_scale,
-			__start_position.Y.Scale,
-			__start_position.Y.Offset + __delta.Y / __inv_scale
-		)
-	end)
+		local __next_x: number = __stdlib.math.floor(__sp.X.Offset + (__delta.X / __inv_scale) + 0.5)
+		local __next_y: number = __stdlib.math.floor(__sp.Y.Offset + (__delta.Y / __inv_scale) + 0.5)
+		local __next_pos: UDim2 = __ctor.u2(__sp.X.Scale, __next_x, __sp.Y.Scale, __next_y)
+		__anim.rest_pos = __next_pos
+		__holder.Position = __next_pos
+	end
 
-	__util.__connect(__svc.user_input.InputEnded, function(__input: InputObject)
+	local function __stop_drag(__flush: boolean): ()
+		if __flush and __drag.dirty and __drag.pending_pos ~= nil then
+			__drag.dirty = false
+			__apply_drag_pos(__drag.pending_pos)
+		end
+		local __was_active: boolean = __drag.active
+		__drag.active = false
+		__drag.dirty = false
+		__drag.first_applied = false
+		__drag.pending_pos = nil
+		__h.disconnect_list(__drag.conns)
+		__core.window.dragging = false
+		__drag_shield.Visible = false
+		if __was_active then
+			__h.call_media("__notify_resume", "__notify_resume")
+		end
+	end
+	__teardown_hooks.stop_drag = function()
+		__stop_drag(false)
+	end
+
+	__util.__connect(__topbar.InputBegan, function(__input: InputObject)
+		if __core.window.block_drag or __win._destroying then
+			return
+		end
 		local __ut: EnumItem = __input.UserInputType
 		if __ut ~= __enum.UserInputType.MouseButton1 and __ut ~= __enum.UserInputType.Touch then
 			return
 		end
-		local __was_click: boolean = __dragging and not __drag_moved
-		__dragging = false
-		if __was_click and __stdlib.type(__win.CompactPillActive) == "function" and __win.CompactPillActive() then
-			__win:Toggle()
+		if __anim.pos_tw ~= nil then
+			__stdlib.pcall(__anim.pos_tw.Cancel, __anim.pos_tw)
+			__anim.pos_tw = nil
 		end
+		if __fade_mask.Visible and __win.Open then
+			__fade_mask.Visible = false
+		end
+		__anim.vis_token += 1
+		__h.disconnect_list(__drag.conns)
+		__drag.active = true
+		__drag.moved = false
+		__drag.dirty = false
+		__drag.first_applied = false
+		__drag.pending_pos = nil
+		__drag.start = __input.Position
+		__drag.start_pos = __holder.Position
+		__anim.rest_pos = __holder.Position
+		__core.window.dragging = true
+		__drag_shield.Visible = true
+
+		__stdlib.table.insert(
+			__drag.conns,
+			__svc.user_input.InputChanged:Connect(function(__move_input: InputObject)
+				if not __drag.active then
+					return
+				end
+				local __mut: EnumItem = __move_input.UserInputType
+				if __mut ~= __enum.UserInputType.MouseMovement and __mut ~= __enum.UserInputType.Touch then
+					return
+				end
+				local __mpos: Vector3 = __move_input.Position
+				if not __drag.first_applied then
+					__drag.first_applied = true
+					__apply_drag_pos(__mpos)
+					return
+				end
+				__drag.pending_pos = __mpos
+				__drag.dirty = true
+			end)
+		)
+
+		__stdlib.table.insert(
+			__drag.conns,
+			__svc.user_input.InputEnded:Connect(function(__end_input: InputObject)
+				local __eut: EnumItem = __end_input.UserInputType
+				if __eut ~= __enum.UserInputType.MouseButton1 and __eut ~= __enum.UserInputType.Touch then
+					return
+				end
+				if not __drag.active then
+					return
+				end
+				if __drag.dirty and __drag.pending_pos ~= nil then
+					__drag.dirty = false
+					__apply_drag_pos(__drag.pending_pos)
+				end
+				local __was_click: boolean = not __drag.moved
+				__stop_drag(false)
+				if __was_click and __stdlib.type(__win.CompactPillActive) == "function" and __win.CompactPillActive() then
+					__win:Toggle()
+				end
+			end)
+		)
+
+		__stdlib.table.insert(
+			__drag.conns,
+			__svc.run.RenderStepped:Connect(function()
+				if not __drag.active or __win._destroying then
+					__stop_drag(false)
+					return
+				end
+				if __drag.dirty and __drag.pending_pos ~= nil then
+					__drag.dirty = false
+					__apply_drag_pos(__drag.pending_pos)
+				end
+			end)
+		)
+
+		__stdlib.pcall(function()
+			local __focus_sig: any = __svc.user_input.WindowFocusReleased
+			if __focus_sig ~= nil then
+				__stdlib.table.insert(
+					__drag.conns,
+					__focus_sig:Connect(function()
+						if __drag.active then
+							__stop_drag(false)
+						end
+					end)
+				)
+			end
+		end)
 	end)
 
 	local __page_mod: any = __core.page
 	local __page_create = __page_mod.__create or __page_mod.create
-	local __search_page: CanvasGroup, __search_scroller: ScrollingFrame, __search_left: Frame, __search_right: Frame =
-		__page_create(__content)
+	local __search_page: Frame, __search_scroller: ScrollingFrame, __search_left: Frame, __search_right: Frame =
+		__page_create(nil)
 	local _unused_search_scroller = __search_scroller
+
+	local function __collect_owned_pages(): { Instance }
+		local __pages: { Instance } = {}
+		if __search_page ~= nil then
+			__stdlib.table.insert(__pages, __search_page)
+		end
+		if __stdlib.type(__win.Tabs) == "table" then
+			for _, __tab_entry: any in __stdlib.ipairs(__win.Tabs) do
+				local __tp: Instance? = __tab_entry.Page or __tab_entry.page
+				if __tp ~= nil then
+					__stdlib.table.insert(__pages, __tp)
+				end
+			end
+		end
+		return __pages
+	end
+	__teardown_hooks.destroy_pages = function()
+		for _, __pg: Instance in __stdlib.ipairs(__collect_owned_pages()) do
+			__stdlib.pcall(__pg.Destroy, __pg)
+		end
+	end
 
 	local __empty_label: TextLabel = __util.__label({
 		Text = "No modules found",
@@ -992,12 +1238,28 @@ local function __open(__raw_config: __window_config?): __window_api
 		Parent = __search_page,
 	})
 
-	local __searching: boolean = false
-	__util.__connect(__search_box:GetPropertyChangedSignal("Text"), function()
+	local __search_state: {
+		active: boolean,
+		token: number,
+		last_at: number,
+		last_query: string,
+		latest_query: string,
+	} = {
+		active = false,
+		token = 0,
+		last_at = 0,
+		last_query = "",
+		latest_query = "",
+	}
+
+	local function __apply_search(__query: string): ()
+		if __win._destroying then
+			return
+		end
 		local __str = __stdlib.string
-		local __query: string = __str.gsub(__str.gsub(__str.lower(__search_box.Text), "^%s+", ""), "%s+$", "")
 		local __active: boolean = __query ~= ""
 		local __matches: number = 0
+		__search_state.last_query = __query
 
 		for _, __tab_entry: any in __stdlib.ipairs(__win.Tabs) do
 			local __mods: any = __tab_entry.Modules or __tab_entry.modules
@@ -1023,28 +1285,62 @@ local function __open(__raw_config: __window_config?): __window_api
 
 		__empty_label.Visible = __active and __matches == 0
 
-		if __active == __searching then
+		if __active == __search_state.active then
 			return
 		end
-		__searching = __active
+		__search_state.active = __active
 
 		local __active_tab: any = __win.ActiveTab or __win.active_tab
 		if __active then
 			if __active_tab ~= nil then
-				local __ap: CanvasGroup = __active_tab.Page or __active_tab.page
+				local __ap: Frame = __active_tab.Page or __active_tab.page
 				__ap.Visible = false
+				__ap.Parent = nil
 			end
+			__search_page.Parent = __content
 			__search_page.Visible = true
-			__search_page.GroupTransparency = 1
-			__util.__tween(__search_page, { GroupTransparency = 0 }, 0.22)
+			__search_page.Position = __ctor.u2_off(0, 6)
+			__util.__tween(__search_page, { Position = __ctor.u2_off(0, 0) }, 0.18)
 		else
 			__search_page.Visible = false
+			__search_page.Parent = nil
 			if __active_tab ~= nil then
-				local __ap: CanvasGroup = __active_tab.Page or __active_tab.page
+				local __ap: Frame = __active_tab.Page or __active_tab.page
+				__ap.Parent = __content
 				__ap.Visible = true
-				__ap.GroupTransparency = 0
+				__ap.Position = __ctor.u2_off(0, 0)
 			end
 		end
+	end
+
+	__util.__connect(__search_box:GetPropertyChangedSignal("Text"), function()
+		local __str = __stdlib.string
+		local __query: string = __str.gsub(__str.gsub(__str.lower(__search_box.Text), "^%s+", ""), "%s+$", "")
+		__search_state.token += 1
+		__search_state.latest_query = __query
+		if __query == "" then
+			__search_state.last_at = 0
+			if __search_state.active or __search_state.last_query ~= "" then
+				__apply_search("")
+			end
+			return
+		end
+		if __query == __search_state.last_query then
+			return
+		end
+		local __now: number = __ctor.clock()
+		if (__now - __search_state.last_at) >= 0.08 then
+			__search_state.last_at = __now
+			__apply_search(__query)
+			return
+		end
+		local __tok: number = __search_state.token
+		__stdlib.task.delay(0.08, function()
+			if __search_state.token == __tok and not __win._destroying then
+				__search_state.last_at = __ctor.clock()
+				__apply_search(__search_state.latest_query)
+			end
+		end)
 	end)
 
 	local __minimized: boolean = false
@@ -1291,15 +1587,52 @@ local function __open(__raw_config: __window_config?): __window_api
 		end
 	end
 
+	local function __cancel_anim_tweens(): ()
+		if __anim.vis_tw ~= nil then
+			__stdlib.pcall(__anim.vis_tw.Cancel, __anim.vis_tw)
+			__anim.vis_tw = nil
+		end
+		if __anim.shadow_tw ~= nil then
+			__stdlib.pcall(__anim.shadow_tw.Cancel, __anim.shadow_tw)
+			__anim.shadow_tw = nil
+		end
+		if __anim.pos_tw ~= nil then
+			__stdlib.pcall(__anim.pos_tw.Cancel, __anim.pos_tw)
+			__anim.pos_tw = nil
+		end
+	end
+
 	local function __set_minimized(__state_val: boolean): ()
+		__anim.min_token += 1
+		local __tok: number = __anim.min_token
 		__minimized = __state_val
 		__apply_compact_chrome()
-		__util.__tween(__holder, { Size = __rest_size() }, 0.4)
+		if __anim.size_tw ~= nil then
+			__stdlib.pcall(__anim.size_tw.Cancel, __anim.size_tw)
+			__anim.size_tw = nil
+		end
+		if not __state_val then
+			__sidebar.Visible = true
+			__content.Visible = true
+			__shadow.Visible = true
+			__h.call_media("__set_internal_paused", "__set_internal_paused", false, __win)
+		end
+		__anim.size_tw = __util.__tween(__holder, { Size = __rest_size() }, 0.34)
 		__util.__tween(
 			__shadow,
 			{ ImageTransparency = if __state_val then 1 else 0.45 },
-			if __state_val then 0.22 else 0.45
+			if __state_val then 0.2 else 0.34
 		)
+		if __state_val then
+			__stdlib.task.delay(0.36, function()
+				if __anim.min_token == __tok and __minimized and not __win._destroying then
+					__sidebar.Visible = false
+					__content.Visible = false
+					__shadow.Visible = false
+					__h.call_media("__set_internal_paused", "__set_internal_paused", true, __win)
+				end
+			end)
+		end
 		__sync_mouse_unlock()
 	end
 
@@ -1312,12 +1645,12 @@ local function __open(__raw_config: __window_config?): __window_api
 			return
 		end
 		__apply_compact_chrome()
-		__util.__tween(__holder, { Size = __rest_size() }, 0.3)
+		if __anim.size_tw ~= nil then
+			__stdlib.pcall(__anim.size_tw.Cancel, __anim.size_tw)
+			__anim.size_tw = nil
+		end
+		__anim.size_tw = __util.__tween(__holder, { Size = __rest_size() }, 0.3)
 	end
-
-	local __visibility_tween: Tween? = nil
-	local __shadow_tween: Tween? = nil
-	local __scale_tween: Tween? = nil
 
 	local function __set_visible(__first: any, __second: any?): ()
 		if __win._destroying then
@@ -1326,58 +1659,76 @@ local function __open(__raw_config: __window_config?): __window_api
 		local __next_state: boolean = if __first == __win then (__second == true) else (__first == true)
 		__win.Open = __next_state
 		__win.open = __next_state
+		__anim.vis_token += 1
+		local __tok: number = __anim.vis_token
 
-		if __visibility_tween ~= nil then
-			__visibility_tween:Cancel()
-			__visibility_tween = nil
-		end
-		if __shadow_tween ~= nil then
-			__shadow_tween:Cancel()
-			__shadow_tween = nil
-		end
-		if __scale_tween ~= nil then
-			__scale_tween:Cancel()
-			__scale_tween = nil
-		end
+		__cancel_anim_tweens()
+		__h.set_cursor_active(__next_state)
 
 		if __next_state then
-			__h.call_media("__set_paused", "SetPaused", false)
 			if __minimized then
+				__anim.min_token += 1
 				__minimized = false
 				__apply_compact_chrome()
+				__sidebar.Visible = true
+				__content.Visible = true
+				__h.call_media("__set_internal_paused", "__set_internal_paused", false, __win)
 			end
 			__holder.Visible = true
 			__shadow.Visible = true
 			__holder.Size = __rest_size()
 			__shadow.Size = __shadow_rest()
-			__root_scale.Scale = __OPEN_SCALE
-			__root.GroupTransparency = 1
+			__h.call_media("__set_paused", "SetPaused", false)
+
+			local __rp: UDim2 = __anim.rest_pos
+			__holder.Position = __ctor.u2(__rp.X.Scale, __rp.X.Offset, __rp.Y.Scale, __rp.Y.Offset + 10)
+			__fade_mask.Visible = true
+			__fade_mask.BackgroundTransparency = 0
 			__shadow.ImageTransparency = 1
-			__scale_tween = __util.__tween(__root_scale, { Scale = __REST_SCALE }, 0.36)
-			__visibility_tween = __util.__tween(__root, { GroupTransparency = 0 }, 0.28)
-			__shadow_tween = __util.__tween(__shadow, { ImageTransparency = 0.45 }, 0.32)
+			__anim.pos_tw = __util.__tween(__holder, { Position = __rp }, 0.22)
+			__anim.vis_tw = __util.__tween(__fade_mask, { BackgroundTransparency = 1 }, 0.22)
+			__anim.shadow_tw = __util.__tween(__shadow, { ImageTransparency = 0.45 }, 0.26)
+			__stdlib.task.delay(0.24, function()
+				if __anim.vis_token == __tok and __win.Open and not __win._destroying then
+					__fade_mask.Visible = false
+					if not __drag.active then
+						__holder.Position = __anim.rest_pos
+					end
+				end
+			end)
 		else
 			__h.call_media("__set_paused", "SetPaused", true)
-			__scale_tween = __util.__tween(
-				__root_scale,
-				{ Scale = __CLOSE_SCALE },
-				0.22,
+			if __drag.active then
+				__stop_drag(false)
+			end
+			if not __fade_mask.Visible and __holder.Visible then
+				__anim.rest_pos = __holder.Position
+			end
+			local __rp: UDim2 = __anim.rest_pos
+			local __close_pos: UDim2 = __ctor.u2(__rp.X.Scale, __rp.X.Offset, __rp.Y.Scale, __rp.Y.Offset + 10)
+			__fade_mask.Visible = true
+			__fade_mask.BackgroundTransparency = 1
+			__anim.pos_tw = __util.__tween(__holder, { Position = __close_pos }, 0.18, __layout.ease, __layout.ease_in)
+			__anim.vis_tw = __util.__tween(
+				__fade_mask,
+				{ BackgroundTransparency = 0 },
+				0.18,
 				__layout.ease,
 				__layout.ease_in
 			)
-			__visibility_tween = __util.__tween(__root, { GroupTransparency = 1 }, 0.2, __layout.ease, __layout.ease_in)
-			__shadow_tween = __util.__tween(
+			__anim.shadow_tw = __util.__tween(
 				__shadow,
 				{ ImageTransparency = 1 },
-				0.2,
+				0.18,
 				__layout.ease,
 				__layout.ease_in
 			)
-			__stdlib.task.delay(0.22, function()
-				if not __win.Open and not __win._destroying then
+			__stdlib.task.delay(0.2, function()
+				if __anim.vis_token == __tok and not __win.Open and not __win._destroying then
 					__holder.Visible = false
 					__shadow.Visible = false
-					__root_scale.Scale = __REST_SCALE
+					__fade_mask.Visible = false
+					__holder.Position = __anim.rest_pos
 					__sync_mouse_unlock()
 				end
 			end)
@@ -1412,20 +1763,18 @@ local function __open(__raw_config: __window_config?): __window_api
 		__win._destroying = true
 		__win.Open = false
 		__win.open = false
+		__anim.vis_token += 1
+		__anim.min_token += 1
+		__search_state.token += 1
+		__stop_drag(false)
+		__h.set_cursor_active(false)
 		__unbind_mouse_unlock()
 		__core.state.ui_mouse_bind = nil
 
-		if __visibility_tween ~= nil then
-			__stdlib.pcall(__visibility_tween.Cancel, __visibility_tween)
-			__visibility_tween = nil
-		end
-		if __shadow_tween ~= nil then
-			__stdlib.pcall(__shadow_tween.Cancel, __shadow_tween)
-			__shadow_tween = nil
-		end
-		if __scale_tween ~= nil then
-			__stdlib.pcall(__scale_tween.Cancel, __scale_tween)
-			__scale_tween = nil
+		__cancel_anim_tweens()
+		if __anim.size_tw ~= nil then
+			__stdlib.pcall(__anim.size_tw.Cancel, __anim.size_tw)
+			__anim.size_tw = nil
 		end
 
 		__stdlib.pcall(__h.call_media, "__stop", "Stop", __win)
@@ -1461,6 +1810,12 @@ local function __open(__raw_config: __window_config?): __window_api
 			end
 		end
 
+		local __owned_pages: { Instance } = __collect_owned_pages()
+		local __prune_roots: { Instance } = { __screen }
+		for _, __pg: Instance in __stdlib.ipairs(__owned_pages) do
+			__stdlib.table.insert(__prune_roots, __pg)
+		end
+
 		local __no_windows_left: boolean = #__zenthra.Windows == 0
 		local __n_gui: ScreenGui? = __h.get_notify_gui()
 		if __no_windows_left then
@@ -1472,30 +1827,29 @@ local function __open(__raw_config: __window_config?): __window_api
 			__stdlib.table.clear(__core.state.connections)
 			__stdlib.table.clear(__zenthra.Options)
 			__stdlib.table.clear(__core.state.theme_bindings)
+			if __theme_mod and __stdlib.type(__theme_mod.__clear) == "function" then
+				__stdlib.pcall(__theme_mod.__clear)
+			else
+				__h.prune_theme_roots(__prune_roots)
+			end
 			__stdlib.table.clear(__zenthra.Binds)
 			__stdlib.table.clear(__core.binds.listeners)
 			if __stdlib.type(__core.binds.bells) == "table" then
 				__stdlib.table.clear(__core.binds.bells)
 			end
 			__core.binds.binding = false
+			if __binds_mod and __stdlib.type(__binds_mod.__reset) == "function" then
+				__stdlib.pcall(__binds_mod.__reset)
+			end
+			if __util and __stdlib.type(__util.__end_drag) == "function" then
+				__stdlib.pcall(__util.__end_drag, true)
+			end
 			local __genv: { [string]: any }? = __h.get_genv()
 			if __genv ~= nil then
 				__stdlib.rawset(__genv, "__ZenthraTeardown", nil)
 			end
 		else
-			local __bindings = __core.state.theme_bindings
-			for __idx = #__bindings, 1, -1 do
-				local __entry = __bindings[__idx]
-				local __inst: any = __entry and __entry.instance
-				if __stdlib.typeof(__inst) ~= "Instance" or __inst.Parent == nil then
-					__stdlib.table.remove(__bindings, __idx)
-				else
-					local __ok_d: boolean, __is_d: any = __stdlib.pcall(__inst.IsDescendantOf, __inst, __screen)
-					if __ok_d and __is_d == true then
-						__stdlib.table.remove(__bindings, __idx)
-					end
-				end
-			end
+			__h.prune_theme_roots(__prune_roots)
 		end
 
 		__h.prune_registry(__screen)
@@ -1503,9 +1857,14 @@ local function __open(__raw_config: __window_config?): __window_api
 			__h.prune_registry(__n_gui)
 		end
 
-		__util.__tween(__root, { GroupTransparency = 1 }, 0.2)
-		__util.__tween(__root_scale, { Scale = 0.9 }, 0.2)
-		__stdlib.task.delay(0.24, function()
+		__fade_mask.Visible = true
+		__fade_mask.BackgroundTransparency = 1
+		__util.__tween(__fade_mask, { BackgroundTransparency = 0 }, 0.18)
+		__util.__tween(__shadow, { ImageTransparency = 1 }, 0.18)
+		__stdlib.task.delay(0.22, function()
+			for _, __pg: Instance in __stdlib.ipairs(__owned_pages) do
+				__stdlib.pcall(__pg.Destroy, __pg)
+			end
 			__stdlib.pcall(__screen.Destroy, __screen)
 			if __no_windows_left and __n_gui ~= nil then
 				__stdlib.pcall(__n_gui.Destroy, __n_gui)
@@ -2241,6 +2600,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		if __start_hidden then
 			__win.Open = false
 			__win.open = false
+			__h.set_cursor_active(false)
 			__h.call_media("__set_paused", "SetPaused", true)
 			__holder.Visible = false
 			__shadow.Visible = false

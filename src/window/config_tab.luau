@@ -42,6 +42,19 @@ local function __selected_profile_name(): string
 	return if __st.type(__raw) == "string" then (__raw :: string) else ""
 end
 
+local function __lists_equal(__a: { string }, __b: { string }): boolean
+	local __na: number = #__a
+	if __na ~= #__b then
+		return false
+	end
+	for __i = 1, __na do
+		if __a[__i] ~= __b[__i] then
+			return false
+		end
+	end
+	return true
+end
+
 local function __mount_config_tab(__win: __window_api, __preloaded_autoload: string?): __tab_api?
 	local __tab_mod: any = __core.tab
 	local __tab_create: any = __tab_mod and (__tab_mod.__create or __tab_mod.create)
@@ -106,24 +119,31 @@ local function __mount_config_tab(__win: __window_api, __preloaded_autoload: str
 		return "None"
 	end
 
+	local __initial_autoload_text: string = "Current: " .. __current_autoload()
 	local __autoload_info: __controller = __profiles_mod:Paragraph({
 		Title = "Auto-Load Profile",
-		Text = "Current: " .. __current_autoload(),
+		Text = __initial_autoload_text,
 	})
+
+	local __last_profiles: { string } = __initial_profiles
+	local __last_autoload_text: string = __initial_autoload_text
 
 	local function __refresh_ui(__select_name: string?): ()
 		local __list: { string } = if __cfg_mod and __st.type(__cfg_mod.__list_profiles) == "function"
 			then __cfg_mod.__list_profiles()
 			else { "None" }
-		local __set_opts = __profile_dropdown.SetOptions or __profile_dropdown.set_options
-		if __st.type(__set_opts) == "function" then
-			__st.pcall(__set_opts, __profile_dropdown, __list)
-		end
 		local __opt_dd: any = __zenthra.Options.cfg_selected_profile
-		if __opt_dd ~= nil and __opt_dd ~= __profile_dropdown then
-			local __opt_set_opts = __opt_dd.SetOptions or __opt_dd.set_options
-			if __st.type(__opt_set_opts) == "function" then
-				__st.pcall(__opt_set_opts, __opt_dd, __list)
+		if not __lists_equal(__list, __last_profiles) then
+			__last_profiles = __list
+			local __set_opts = __profile_dropdown.SetOptions or __profile_dropdown.set_options
+			if __st.type(__set_opts) == "function" then
+				__st.pcall(__set_opts, __profile_dropdown, __list)
+			end
+			if __opt_dd ~= nil and __opt_dd ~= __profile_dropdown then
+				local __opt_set_opts = __opt_dd.SetOptions or __opt_dd.set_options
+				if __st.type(__opt_set_opts) == "function" then
+					__st.pcall(__opt_set_opts, __opt_dd, __list)
+				end
 			end
 		end
 		if __st.type(__select_name) == "string" and __select_name ~= "" then
@@ -139,9 +159,13 @@ local function __mount_config_tab(__win: __window_api, __preloaded_autoload: str
 				end
 			end
 		end
-		local __set_para = __autoload_info.Set or __autoload_info.set
-		if __st.type(__set_para) == "function" then
-			__st.pcall(__set_para, __autoload_info, "Current: " .. __current_autoload())
+		local __next_autoload_text: string = "Current: " .. __current_autoload()
+		if __next_autoload_text ~= __last_autoload_text then
+			__last_autoload_text = __next_autoload_text
+			local __set_para = __autoload_info.Set or __autoload_info.set
+			if __st.type(__set_para) == "function" then
+				__st.pcall(__set_para, __autoload_info, __next_autoload_text)
+			end
 		end
 	end
 

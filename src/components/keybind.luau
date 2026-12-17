@@ -108,7 +108,20 @@ local function __keybind(__parent: Instance, __config: __keybind_config?, __orde
 	}
 	__table_insert(__zenthra.Binds, __entry)
 
-	local function __set_value(__self: __controller, __raw_keycode: any, __skip_callback: boolean?): ()
+	local __use_central: boolean = __binds.__register_trigger ~= nil
+		and __binds.__update_trigger ~= nil
+		and __binds.__begin_capture ~= nil
+	local __trigger_handle: any = nil
+	if __use_central and __callback ~= nil then
+		__trigger_handle = (__binds.__register_trigger :: any)(__current, __callback)
+	end
+
+	local function __apply_value(
+		__self: __controller,
+		__raw_keycode: any,
+		__skip_callback: boolean?,
+		__initial: boolean?
+	): ()
 		local __keycode: EnumItem? = if __raw_keycode == nil then nil else __util.__to_key_code(__raw_keycode)
 		__self.Value = __keycode
 		__self.value = __keycode
@@ -119,10 +132,27 @@ local function __keybind(__parent: Instance, __config: __keybind_config?, __orde
 		end
 		__entry.key = __keycode
 		__entry.Key = __keycode
-		__binds.__changed()
+		if __trigger_handle ~= nil and __binds.__update_trigger ~= nil then
+			__binds.__update_trigger(__trigger_handle, __keycode)
+		end
+		if __initial == true then
+			if __keycode ~= nil then
+				if __binds.__queue_changed ~= nil then
+					__binds.__queue_changed()
+				else
+					__binds.__changed()
+				end
+			end
+		else
+			__binds.__changed()
+		end
 		if not __skip_callback and __changed_cb ~= nil then
 			__task_spawn(__changed_cb, __keycode)
 		end
+	end
+
+	local function __set_value(__self: __controller, __raw_keycode: any, __skip_callback: boolean?): ()
+		__apply_value(__self, __raw_keycode, __skip_callback, false)
 	end
 
 	local function __get_value(__self: __controller): EnumItem?
@@ -134,6 +164,24 @@ local function __keybind(__parent: Instance, __config: __keybind_config?, __orde
 	__controller.Get = __get_value
 	__controller.get = __get_value
 
+	local function __handle_capture(__input: InputObject): boolean
+		if __input.UserInputType ~= __enum_input_keyboard then
+			return false
+		end
+		local __kc = __input.KeyCode
+		if __kc == __enum_key_unknown then
+			return false
+		end
+		__listening = false
+		__core.binds.binding = false
+		if __kc == __enum_key_escape or __kc == __enum_key_backspace then
+			__set_value(__controller, nil)
+		else
+			__set_value(__controller, __kc)
+		end
+		return true
+	end
+
 	__util.__connect(__chip.MouseButton1Click, function(): ()
 		if __listening or __core.binds.binding then
 			return
@@ -142,32 +190,25 @@ local function __keybind(__parent: Instance, __config: __keybind_config?, __orde
 		__core.binds.binding = true
 		__chip_text.Text = "..."
 		__chip_text.TextColor3 = __theme.__get("accent")
+		if __use_central and __binds.__begin_capture ~= nil then
+			__binds.__begin_capture(__handle_capture)
+		end
 	end)
 
-	__util.__connect(__core.services.user_input.InputBegan, function(__input: InputObject, __processed: boolean): ()
-		if __listening then
-			if __input.UserInputType == __enum_input_keyboard then
-				local __kc = __input.KeyCode
-				if __kc == __enum_key_unknown then
-					return
-				end
-				__listening = false
-				__core.binds.binding = false
-				if __kc == __enum_key_escape or __kc == __enum_key_backspace then
-					__set_value(__controller, nil)
-				else
-					__set_value(__controller, __kc)
-				end
+	if not __use_central then
+		__util.__connect(__core.services.user_input.InputBegan, function(__input: InputObject, __processed: boolean): ()
+			if __listening then
+				__handle_capture(__input)
+				return
 			end
-			return
-		end
-		if __processed or __core.binds.binding or __controller.Value == nil then
-			return
-		end
-		if __input.KeyCode == __controller.Value and __callback ~= nil then
-			__task_spawn(__callback)
-		end
-	end)
+			if __processed or __core.binds.binding or __controller.Value == nil then
+				return
+			end
+			if __input.KeyCode == __controller.Value and __callback ~= nil then
+				__task_spawn(__callback)
+			end
+		end)
+	end
 
 	__util.__hover(__chip, function(): ()
 		if not __listening then
@@ -181,7 +222,7 @@ local function __keybind(__parent: Instance, __config: __keybind_config?, __orde
 		__zenthra.Options[__flag :: string] = __controller
 	end
 
-	__set_value(__controller, __current, true)
+	__apply_value(__controller, __current, true, true)
 
 	return __controller
 end

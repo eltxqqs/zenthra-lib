@@ -8,10 +8,10 @@ type __core_bus = __types.__core_bus
 type __page_factory = __types.__page_factory
 
 export type __page_handle = {
-	root: CanvasGroup,
-	Root: CanvasGroup,
-	page: CanvasGroup,
-	Page: CanvasGroup,
+	root: Frame,
+	Root: Frame,
+	page: Frame,
+	Page: Frame,
 	scroller: ScrollingFrame,
 	Scroller: ScrollingFrame,
 	columns: { Frame },
@@ -95,17 +95,18 @@ local function __add_to_columns(left: Frame, right: Frame, child: GuiObject, sid
 	return __target
 end
 
-local function __create_page(parent: Instance): (CanvasGroup, ScrollingFrame, Frame, Frame)
+local function __create_page(parent: Instance?): (Frame, ScrollingFrame, Frame, Frame)
 	local __util: any = __core.util
 
-	local __page: CanvasGroup = __util.__create("CanvasGroup", {
+	local __page: Frame = __util.__create("Frame", {
 		Name = "Page",
 		Size = __u2_scl(1, 1),
 		BackgroundTransparency = 1,
-		GroupTransparency = 1,
+		BorderSizePixel = 0,
+		ClipsDescendants = true,
 		Visible = false,
 		Parent = parent,
-	}) :: CanvasGroup
+	}) :: Frame
 
 	local __scroller: ScrollingFrame = __util.__create("ScrollingFrame", {
 		Size = __u2_scl(1, 1),
@@ -152,7 +153,7 @@ local function __create_page(parent: Instance): (CanvasGroup, ScrollingFrame, Fr
 	return __page, __scroller, __left, __right
 end
 
-local function __create_handle(parent: Instance): __page_handle
+local function __create_handle(parent: Instance?): __page_handle
 	local __page, __scroller, __left, __right = __create_page(parent)
 	local __columns_list: { Frame } = { __left, __right }
 	local __handle: __page_handle
@@ -191,17 +192,18 @@ local function __create_handle(parent: Instance): __page_handle
 end
 
 local __page_mod: __page_factory = __core.page
-__page_mod.__create = __create_page
-__page_mod.create = __create_page
-__page_mod.Create = __create_page
-__page_mod.__create_handle = __create_handle
-__page_mod.create_handle = __create_handle
-__page_mod.CreateHandle = __create_handle
-__page_mod.__next_column = __next_column
-__page_mod.next_column = __next_column
-__page_mod.NextColumn = __next_column
-__page_mod.__add = __add_to_columns
-__page_mod.add = __add_to_columns
-__page_mod.Add = __add_to_columns
+local __page_any: any = __page_mod
+__page_any.__create = __create_page
+__page_any.create = __create_page
+__page_any.Create = __create_page
+__page_any.__create_handle = __create_handle
+__page_any.create_handle = __create_handle
+__page_any.CreateHandle = __create_handle
+__page_any.__next_column = __next_column
+__page_any.next_column = __next_column
+__page_any.NextColumn = __next_column
+__page_any.__add = __add_to_columns
+__page_any.add = __add_to_columns
+__page_any.Add = __add_to_columns
 
 return __page_mod

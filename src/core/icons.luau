@@ -30,6 +30,8 @@ local __table_clear = __stdlib.table.clear
 local __data: { [string]: __icon_entry } = __icons.data
 local __alias_map: { [string]: string } = {}
 local __resolve_cache: { [string]: string } = {}
+local __resolve_entry_cache: { [string]: any } = {}
+local __missing_entry: any = {}
 local __pending: { [any]: string } = __setmetatable({}, { __mode = "k" })
 
 local __cache_paths: { string } = {
@@ -104,6 +106,7 @@ local function __register(name: string, entry: __icon_entry): ()
 	__data[name] = entry
 	__alias_map[__normalize_key(name)] = name
 	__table_clear(__resolve_cache)
+	__table_clear(__resolve_entry_cache)
 end
 
 local function __absorb(parsed: { [string]: __icon_entry }): ()
@@ -114,6 +117,7 @@ local function __absorb(parsed: { [string]: __icon_entry }): ()
 		end
 	end
 	__table_clear(__resolve_cache)
+	__table_clear(__resolve_entry_cache)
 	__refresh()
 end
 
@@ -169,13 +173,25 @@ local function __resolve_entry(name: string?): __icon_entry?
 		return nil
 	end
 	local key: string = name :: string
+	local cached: any = __resolve_entry_cache[key]
+	if cached ~= nil then
+		if cached == __missing_entry then
+			return nil
+		end
+		return cached :: __icon_entry
+	end
 	if __string_sub(key, 1, 13) == "rbxassetid://" or __string_sub(key, 1, 11) == "rbxasset://" then
+		__resolve_entry_cache[key] = key
 		return key
 	end
 	if __string_match(key, "^%d+$") ~= nil then
-		return "rbxassetid://" .. key
+		local uri: string = "rbxassetid://" .. key
+		__resolve_entry_cache[key] = uri
+		return uri
 	end
-	return __lookup_data(key)
+	local entry = __lookup_data(key)
+	__resolve_entry_cache[key] = if entry ~= nil then entry else __missing_entry
+	return entry
 end
 
 for name, uri in __pairs(__core.assets.icons) do

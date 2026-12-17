@@ -226,7 +226,7 @@ local function __toggle(__parent: Instance, __config: __toggle_config?, __order:
 		__zenthra.Options[__flag :: string] = __controller
 	end
 
-	__set_value(__controller, __state_val, true)
+	__set_value(__controller, __state_val, true, true)
 	if __state_val and __callback ~= nil then
 		__task_spawn(__callback, __state_val)
 	end

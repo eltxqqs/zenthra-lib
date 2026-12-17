@@ -27,13 +27,18 @@ local __u2_scl = __ctor.u2_scl
 local __u = __ctor.u
 local __enum = __stdlib.enum
 local __ipairs = __stdlib.ipairs
+local __math_abs = __stdlib.math.abs
+local __math_ceil = __stdlib.math.ceil
 local __math_clamp = __stdlib.math.clamp
 local __math_max = __stdlib.math.max
+local __pcall = __stdlib.pcall
 local __setmetatable = __stdlib.setmetatable
 local __string_gsub = __stdlib.string.gsub
 local __string_lower = __stdlib.string.lower
 local __table_insert = __stdlib.table.insert
 local __table_isfrozen = __stdlib.table.isfrozen
+local __task_defer = __stdlib.task.defer
+local __task_delay = __stdlib.task.delay
 local __task_spawn = __stdlib.task.spawn
 local __tonumber = __stdlib.tonumber
 local __tostring = __stdlib.tostring
@@ -377,8 +382,8 @@ local function __create_module(tab: __tab_api, config: __module_config?): __modu
 
 	local __card: Frame = __util.__create("Frame", {
 		Name = "Module",
-		Size = __u2(1, 0, 0, 0),
-		AutomaticSize = __enum.AutomaticSize.Y,
+		Size = __u2(1, 0, 0, __header_height),
+		AutomaticSize = __enum.AutomaticSize.None,
 		BackgroundTransparency = __card_transparency,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
@@ -449,6 +454,7 @@ local function __create_module(tab: __tab_api, config: __module_config?): __modu
 		Size = __u2(1, 0, 0, 0),
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
+		Visible = false,
 		LayoutOrder = 2,
 		Parent = __card,
 	}) :: Frame
@@ -505,7 +511,100 @@ local function __create_module(tab: __tab_api, config: __module_config?): __modu
 				__raw_h = __fallback_h + __math_max(0, __child_count - 1) * 9
 			end
 		end
-		return __raw_h + 23
+		if __raw_h <= 0 then
+			return 0
+		end
+		return __math_ceil(__raw_h + 23)
+	end
+
+	local __size_state: {
+		last_h: number,
+		queued: boolean,
+		token: number,
+		body_tw: Tween?,
+		card_tw: Tween?,
+	} = {
+		last_h = 0,
+		queued = false,
+		token = 0,
+		body_tw = nil,
+		card_tw = nil,
+	}
+
+	local function __cancel_size_tweens(): ()
+		if __size_state.body_tw ~= nil then
+			__pcall(__size_state.body_tw.Cancel, __size_state.body_tw)
+			__size_state.body_tw = nil
+		end
+		if __size_state.card_tw ~= nil then
+			__pcall(__size_state.card_tw.Cancel, __size_state.card_tw)
+			__size_state.card_tw = nil
+		end
+	end
+
+	local function __apply_size(
+		__height: number,
+		__animate: boolean?,
+		__hide_on_done: boolean,
+		__tok: number,
+		__dur: number
+	): ()
+		__size_state.last_h = __height
+		local __target_body: UDim2 = __u2(1, 0, 0, __height)
+		local __target_card: UDim2 = __u2(1, 0, 0, __header_height + __height)
+		__cancel_size_tweens()
+
+		if __animate == false then
+			__body.Size = __target_body
+			__body.Visible = not __hide_on_done
+			__card.Size = __target_card
+			return
+		end
+
+		if __hide_on_done then
+			if __body.Size.Y.Offset <= 0 and __card.Size.Y.Offset <= __header_height then
+				__body.Size = __target_body
+				__body.Visible = false
+				__card.Size = __target_card
+				return
+			end
+		else
+			__body.Visible = true
+		end
+
+		local __tw_b: Tween? = __util.__tween(__body, { Size = __target_body }, __dur)
+		local __tw_c: Tween? = __util.__tween(__card, { Size = __target_card }, __dur)
+		__size_state.body_tw = __tw_b
+		__size_state.card_tw = __tw_c
+
+		if __hide_on_done then
+			local function __finalize_collapse(): ()
+				if __size_state.token ~= __tok or __self.Expanded == true then
+					return
+				end
+				__body.Visible = false
+				__body.Size = __u2(1, 0, 0, 0)
+				__card.Size = __u2(1, 0, 0, __header_height)
+			end
+
+			local __finish_tw: any = __tw_b or __tw_c
+			if __finish_tw == nil then
+				__finalize_collapse()
+			elseif __finish_tw.Completed ~= nil then
+				local __ps: any = __finish_tw.PlaybackState
+				if __ps == __enum.PlaybackState.Completed or __ps == __enum.PlaybackState.Cancelled then
+					__finalize_collapse()
+				else
+					local __once_fn: any = __finish_tw.Completed.Once
+					if __type(__once_fn) == "function" then
+						__once_fn(__finish_tw.Completed, __finalize_collapse)
+					end
+					__task_delay(__dur + 0.06, __finalize_collapse)
+				end
+			else
+				__task_delay(__dur + 0.06, __finalize_collapse)
+			end
+		end
 	end
 
 	local function __resize(self: __module_api, animate: boolean?): ()
@@ -517,20 +616,33 @@ local function __create_module(tab: __tab_api, config: __module_config?): __modu
 		if not __s.Expanded then
 			return
 		end
-		__body.Visible = true
 		local __height: number = __content_height()
-		if animate == false then
-			__body.Size = __u2(1, 0, 0, __height)
-		else
-			__util.__tween(__body, { Size = __u2(1, 0, 0, __height) }, 0.3)
+		if
+			__body.Visible
+			and __math_abs(__height - __size_state.last_h) < 1
+			and __math_abs(__body.Size.Y.Offset - __height) < 1
+			and __math_abs(__card.Size.Y.Offset - (__header_height + __height)) < 1
+		then
+			return
 		end
+		__size_state.token += 1
+		__apply_size(__height, animate, false, __size_state.token, 0.3)
 	end
 
 	__self.Resize = __resize
 	__self.resize = __resize
 
 	__util.__connect(__list_layout:GetPropertyChangedSignal("AbsoluteContentSize"), function()
-		__resize(__self, true)
+		if __size_state.queued then
+			return
+		end
+		__size_state.queued = true
+		__task_defer(function()
+			__size_state.queued = false
+			if __card.Parent ~= nil then
+				__resize(__self, true)
+			end
+		end)
 	end)
 
 	local function __set_expanded_core(self: __module_api, state: boolean, animate: boolean?): ()
@@ -546,11 +658,17 @@ local function __create_module(tab: __tab_api, config: __module_config?): __modu
 		__s.expanded = __target_state
 
 		local __height: number = if __target_state then __content_height() else 0
-		if animate == false then
-			__body.Size = __u2(1, 0, 0, __height)
-		else
-			__util.__tween(__body, { Size = __u2(1, 0, 0, __height) }, 0.34)
+		local __hide_on_done: boolean = not __target_state
+		if
+			__body.Visible == (not __hide_on_done)
+			and __math_abs(__height - __size_state.last_h) < 1
+			and __math_abs(__body.Size.Y.Offset - __height) < 1
+			and __math_abs(__card.Size.Y.Offset - (__header_height + __height)) < 1
+		then
+			return
 		end
+		__size_state.token += 1
+		__apply_size(__height, animate, __hide_on_done, __size_state.token, 0.34)
 	end
 
 	local function __set_expanded(self: __module_api, state: boolean, animate: boolean?): ()
@@ -656,27 +774,48 @@ local function __create_module(tab: __tab_api, config: __module_config?): __modu
 		__s.enabled = __next_state
 		__set_flag(__flag, __next_state)
 
-		if __switch ~= nil and __knob ~= nil then
-			__util.__tween(__switch, {
-				BackgroundColor3 = __next_state and __theme_get("accent") or __theme_get("surface_alt"),
-				BackgroundTransparency = __next_state and 0.05 or 0.45,
+		local __is_instant: boolean = instant == true
+		local __sw_bg: Color3 = __next_state and __theme_get("accent") or __theme_get("surface_alt")
+		local __sw_tr: number = __next_state and 0.05 or 0.45
+		local __knob_pos: UDim2 = __next_state and __u2(1, -15, 0.5, 0) or __u2(0, 3, 0.5, 0)
+		local __knob_bg: Color3 = __next_state and __theme_get("background") or __theme_get("muted")
+		local __stroke_col: Color3 = __next_state and __theme_get("accent") or __theme_get("border")
+		local __stroke_tr: number = __next_state and 0.55 or 0.3
+		local __title_col: Color3 = (__next_state or not __toggleable) and __theme_get("text") or __theme_get("sub_text")
+
+		if __is_instant then
+			if __switch ~= nil and __knob ~= nil then
+				__switch.BackgroundColor3 = __sw_bg
+				__switch.BackgroundTransparency = __sw_tr
+				__knob.Position = __knob_pos
+				__knob.BackgroundColor3 = __knob_bg
+			end
+			if __stroke ~= nil then
+				__stroke.Color = __stroke_col
+				__stroke.Transparency = __stroke_tr
+			end
+			__title_label.TextColor3 = __title_col
+		else
+			if __switch ~= nil and __knob ~= nil then
+				__util.__tween(__switch, {
+					BackgroundColor3 = __sw_bg,
+					BackgroundTransparency = __sw_tr,
+				}, 0.26)
+				__util.__tween(__knob, {
+					Position = __knob_pos,
+					BackgroundColor3 = __knob_bg,
+				}, 0.32)
+			end
+			if __stroke ~= nil then
+				__util.__tween(__stroke, {
+					Color = __stroke_col,
+					Transparency = __stroke_tr,
+				}, 0.3)
+			end
+			__util.__tween(__title_label, {
+				TextColor3 = __title_col,
 			}, 0.26)
-			__util.__tween(__knob, {
-				Position = __next_state and __u2(1, -15, 0.5, 0) or __u2(0, 3, 0.5, 0),
-				BackgroundColor3 = __next_state and __theme_get("background") or __theme_get("muted"),
-			}, 0.32)
 		end
-
-		if __stroke ~= nil then
-			__util.__tween(__stroke, {
-				Color = __next_state and __theme_get("accent") or __theme_get("border"),
-				Transparency = __next_state and 0.55 or 0.3,
-			}, 0.3)
-		end
-
-		__util.__tween(__title_label, {
-			TextColor3 = (__next_state or not __toggleable) and __theme_get("text") or __theme_get("sub_text"),
-		}, 0.26)
 
 		if __toggleable then
 			__set_expanded(self, true, not instant)
@@ -755,11 +894,17 @@ local function __create_module(tab: __tab_api, config: __module_config?): __modu
 	end)
 
 	__util.__hover(__header, function()
+		if __core.window.dragging == true then
+			return
+		end
 		if not __self.Enabled and __stroke ~= nil then
 			__util.__tween(__stroke, { Color = __theme_get("muted"), Transparency = 0.55 }, 0.18)
 		end
 		__util.__tween(__title_label, { TextColor3 = __theme_get("text") }, 0.18)
 	end, function()
+		if __core.window.dragging == true then
+			return
+		end
 		if not __self.Enabled then
 			if __stroke ~= nil then
 				__util.__tween(__stroke, { Color = __theme_get("border"), Transparency = 0.3 }, 0.22)

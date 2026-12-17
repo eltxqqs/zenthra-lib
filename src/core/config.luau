@@ -786,7 +786,7 @@ local function __apply_single_flag(
 	if __ctrl_type == "Colorpicker" then
 		local __set_fn: any = __ctrl.Set or __ctrl.set
 		if __st.typeof(__val) == "Color3" and __st.type(__set_fn) == "function" then
-			__st.pcall(__set_fn, __ctrl, __val, false)
+			__st.pcall(__set_fn, __ctrl, __val, false, true)
 		end
 		local __rb_val: any = __decoded_map[__flag .. "__rainbow"]
 		local __set_rb: any = __ctrl.SetRainbow or __ctrl.set_rainbow
@@ -796,7 +796,7 @@ local function __apply_single_flag(
 	else
 		local __set_fn: any = __ctrl.Set or __ctrl.set
 		if __st.type(__set_fn) == "function" then
-			__st.pcall(__set_fn, __ctrl, __val, false)
+			__st.pcall(__set_fn, __ctrl, __val, false, true)
 		end
 	end
 end
@@ -829,7 +829,28 @@ local function __index_toggleable_modules(): { [string]: { any } }
 	return __map
 end
 
-local function __sync_inline_meta(__flag: string, __val: any, __decoded_map: { [string]: any }): ()
+local function __index_binds_by_flag(): { [string]: { any } }
+	local __map: { [string]: { any } } = {}
+	for _, __entry: any in __st.ipairs(__zenthra.Binds) do
+		local __entry_flag: any = __entry.flag or __entry.Flag
+		if __st.type(__entry_flag) == "string" and __entry_flag ~= "" and __st.type(__entry._sync) == "function" then
+			local __bucket: { any }? = __map[__entry_flag]
+			if __bucket == nil then
+				__map[__entry_flag] = { __entry }
+			else
+				__bucket[#__bucket + 1] = __entry
+			end
+		end
+	end
+	return __map
+end
+
+local function __sync_inline_meta(
+	__flag: string,
+	__val: any,
+	__decoded_map: { [string]: any },
+	__binds_by_flag: { [string]: { any } }
+): ()
 	local __str = __st.string
 	local __rb_base: string? = __str.match(__flag, "^(.+)__rainbow$")
 	if __rb_base ~= nil then
@@ -847,9 +868,9 @@ local function __sync_inline_meta(__flag: string, __val: any, __decoded_map: { [
 
 	local __kb_base: string? = __str.match(__flag, "^(.+)__key$")
 	if __kb_base ~= nil then
-		for _, __entry: any in __st.ipairs(__zenthra.Binds) do
-			local __entry_flag: any = __entry.flag or __entry.Flag
-			if __entry_flag == __kb_base and __st.type(__entry._sync) == "function" then
+		local __bucket: { any }? = __binds_by_flag[__kb_base]
+		if __bucket ~= nil then
+			for _, __entry: any in __st.ipairs(__bucket) do
 				__st.pcall(__entry._sync, __val)
 			end
 		end
@@ -890,12 +911,22 @@ local function __apply_payload(__payload: any, __save_after: boolean?): (boolean
 
 	__st.pcall(function()
 		local __modules_by_flag: { [string]: { any } } = __index_toggleable_modules()
+		local __theme_batch: any = __core.theme.__set_batching
+		local __binds_batch: any = __core.binds.__set_batching
 
-		for _, __t_flag in __st.ipairs(__theme_priority_flags) do
-			local __t_val: any = __decoded_map[__t_flag]
-			if __t_val ~= nil then
-				__apply_single_flag(__t_flag, __t_val, __decoded_map, __modules_by_flag)
+		if __st.type(__theme_batch) == "function" then
+			__st.pcall(__theme_batch, true)
+		end
+		__st.pcall(function()
+			for _, __t_flag in __st.ipairs(__theme_priority_flags) do
+				local __t_val: any = __decoded_map[__t_flag]
+				if __t_val ~= nil then
+					__apply_single_flag(__t_flag, __t_val, __decoded_map, __modules_by_flag)
+				end
 			end
+		end)
+		if __st.type(__theme_batch) == "function" then
+			__st.pcall(__theme_batch, false)
 		end
 
 		local __str = __st.string
@@ -910,8 +941,17 @@ local function __apply_payload(__payload: any, __save_after: boolean?): (boolean
 			end
 		end
 
-		for __flag, __val in __st.pairs(__decoded_map) do
-			__sync_inline_meta(__flag, __val, __decoded_map)
+		local __binds_by_flag: { [string]: { any } } = __index_binds_by_flag()
+		if __st.type(__binds_batch) == "function" then
+			__st.pcall(__binds_batch, true)
+		end
+		__st.pcall(function()
+			for __flag, __val in __st.pairs(__decoded_map) do
+				__sync_inline_meta(__flag, __val, __decoded_map, __binds_by_flag)
+			end
+		end)
+		if __st.type(__binds_batch) == "function" then
+			__st.pcall(__binds_batch, false)
 		end
 
 		local __npos: any = __decoded_map.zenthra_notify_position

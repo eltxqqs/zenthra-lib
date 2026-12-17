@@ -57,9 +57,32 @@ local __drawing_hosts: { [Instance]: boolean } = __setmetatable({}, { __mode = "
 local __drawing_host_probe_done: boolean = false
 local __last_drawing_guard: number = 0
 
-local __viewport_alive: boolean = false
-local __viewport_token: number = 0
-local __viewport_thread: thread? = nil
+local __vp_ws_conn: RBXScriptConnection? = nil
+local __vp_cam_conn: RBXScriptConnection? = nil
+local __vp_poll_alive: boolean = false
+local __vp_poll_token: number = 0
+local __vp_poll_thread: thread? = nil
+
+type __cursor_pair = {
+	from: any,
+	to: any,
+	is_root: boolean,
+	is_gui: boolean,
+	is_img: boolean,
+	is_txt: boolean,
+}
+
+local __cursor_overlay: Frame? = nil
+local __cursor_source: any = nil
+local __cursor_clone: any = nil
+local __cursor_pairs: { __cursor_pair } = {}
+local __cursor_rs_conn: RBXScriptConnection? = nil
+local __cursor_pg_conn: RBXScriptConnection? = nil
+local __cursor_if_conn: RBXScriptConnection? = nil
+local __cursor_probe_conn: RBXScriptConnection? = nil
+local __cursor_enabled: boolean = false
+local __cursor_active: boolean = false
+local __cursor_probed: boolean = false
 
 local function __get_genv(): { [string]: any }?
 	local fn = __exec.getgenv
@@ -732,56 +755,554 @@ local function __sync_cursor_prop(to: any, from: any, prop: string): ()
 	end
 end
 
-local function __paint_cursor(from: any, to: any, is_root: boolean): ()
+local function __drop_env_conn(conn: RBXScriptConnection?): ()
+	if conn == nil then
+		return
+	end
+	local disc = __core.util.__disconnect
+	if __type(disc) == "function" then
+		__pcall(disc, conn)
+		return
+	end
+	__pcall(__disconnect_conn, conn)
+	local conns = __core.state.connections
+	local count: number = #conns
+	for idx = count, 1, -1 do
+		if conns[idx] == conn then
+			if idx < count then
+				conns[idx] = conns[count]
+			end
+			conns[count] = nil :: any
+			break
+		end
+	end
+end
+
+local function __track_env_conn(signal: any, fn: (...any) -> ()): RBXScriptConnection?
+	if signal == nil then
+		return nil
+	end
+	local util_conn = __core.util.__connect
+	if __type(util_conn) == "function" then
+		local ok_u, c_u = __pcall(util_conn, signal, fn)
+		if ok_u and c_u ~= nil then
+			return c_u :: RBXScriptConnection
+		end
+		return nil
+	end
+	local ok_c, c_raw = __pcall(signal.Connect, signal, fn)
+	if ok_c and c_raw ~= nil then
+		__table_insert(__core.state.connections, c_raw :: RBXScriptConnection)
+		return c_raw :: RBXScriptConnection
+	end
+	return nil
+end
+
+local function __collect_cursor_pairs(from: any, to: any, is_root: boolean, out: { __cursor_pair }): ()
 	if __typeof(from) ~= "Instance" or __typeof(to) ~= "Instance" then
 		return
 	end
-	if from:IsA("GuiObject") and to:IsA("GuiObject") then
-		__sync_cursor_prop(to, from, "Visible")
-		__sync_cursor_prop(to, from, "AnchorPoint")
-		__sync_cursor_prop(to, from, "Rotation")
-		if is_root then
-			local abs = from.AbsolutePosition
-			local size = from.AbsoluteSize
-			local anc = from.AnchorPoint
-			local parent = to.Parent
-			local origin = (parent and parent:IsA("GuiObject")) and parent.AbsolutePosition or __v2(0, 0)
-			local want_size = __u2_off(size.X, size.Y)
-			local want_pos = __u2_off(
-				abs.X + size.X * anc.X - origin.X,
-				abs.Y + size.Y * anc.Y - origin.Y
-			)
-			if to.Size ~= want_size then
-				to.Size = want_size
+	local ok_fg, f_gui = __pcall(from.IsA, from, "GuiObject")
+	local ok_tg, t_gui = __pcall(to.IsA, to, "GuiObject")
+	local ok_fi, f_img = __pcall(from.IsA, from, "ImageLabel")
+	local ok_ti, t_img = __pcall(to.IsA, to, "ImageLabel")
+	local ok_ft, f_txt = __pcall(from.IsA, from, "TextLabel")
+	local ok_tt, t_txt = __pcall(to.IsA, to, "TextLabel")
+	out[#out + 1] = {
+		from = from,
+		to = to,
+		is_root = is_root,
+		is_gui = ok_fg and ok_tg and f_gui == true and t_gui == true,
+		is_img = ok_fi and ok_ti and f_img == true and t_img == true,
+		is_txt = ok_ft and ok_tt and f_txt == true and t_txt == true,
+	}
+	local ok_ch, children = __pcall(from.GetChildren, from)
+	if ok_ch and __type(children) == "table" then
+		for _, child in __ipairs(children :: { Instance }) do
+			local ok_fc, copy = __pcall(to.FindFirstChild, to, child.Name)
+			if ok_fc and copy ~= nil then
+				__collect_cursor_pairs(child, copy, false, out)
 			end
-			if to.Position ~= want_pos then
-				to.Position = want_pos
+		end
+	end
+end
+
+local function __paint_cursor_cached(): ()
+	for idx = 1, #__cursor_pairs do
+		local pair: __cursor_pair = __cursor_pairs[idx]
+		local from = pair.from
+		local to = pair.to
+		if pair.is_gui then
+			__sync_cursor_prop(to, from, "Visible")
+			__sync_cursor_prop(to, from, "AnchorPoint")
+			__sync_cursor_prop(to, from, "Rotation")
+			if pair.is_root then
+				local abs = from.AbsolutePosition
+				local size = from.AbsoluteSize
+				local anc = from.AnchorPoint
+				local parent = to.Parent
+				local origin = (parent and parent:IsA("GuiObject")) and parent.AbsolutePosition or __v2(0, 0)
+				local want_size = __u2_off(size.X, size.Y)
+				local want_pos = __u2_off(
+					abs.X + size.X * anc.X - origin.X,
+					abs.Y + size.Y * anc.Y - origin.Y
+				)
+				if to.Size ~= want_size then
+					to.Size = want_size
+				end
+				if to.Position ~= want_pos then
+					to.Position = want_pos
+				end
+			else
+				__sync_cursor_prop(to, from, "Size")
+				__sync_cursor_prop(to, from, "Position")
 			end
+		end
+		if pair.is_img then
+			__sync_cursor_prop(to, from, "Image")
+			__sync_cursor_prop(to, from, "ImageColor3")
+			__sync_cursor_prop(to, from, "ImageTransparency")
+			__sync_cursor_prop(to, from, "ImageRectOffset")
+			__sync_cursor_prop(to, from, "ImageRectSize")
+			__sync_cursor_prop(to, from, "ScaleType")
+		end
+		if pair.is_txt then
+			__sync_cursor_prop(to, from, "Text")
+			__sync_cursor_prop(to, from, "TextColor3")
+			__sync_cursor_prop(to, from, "TextTransparency")
+			__sync_cursor_prop(to, from, "TextStrokeTransparency")
+			__sync_cursor_prop(to, from, "TextSize")
+		end
+	end
+end
+
+local function __sync_viewport_from_cam(cam: any): ()
+	if cam == nil then
+		return
+	end
+	local sz = cam.ViewportSize
+	if __typeof(sz) == "Vector2" and sz.X > 0 and sz.Y > 0 then
+		__env.viewport = sz
+	end
+end
+
+local function __stop_vp_poll(): ()
+	__vp_poll_alive = false
+	__vp_poll_token += 1
+	local thr = __vp_poll_thread
+	__vp_poll_thread = nil
+	if thr ~= nil and __task_cancel ~= nil then
+		__pcall(__task_cancel, thr)
+	end
+end
+
+local function __start_vp_poll_fallback(): ()
+	__stop_vp_poll()
+	if __svc.workspace == nil or __task_wait == nil then
+		return
+	end
+	__vp_poll_alive = true
+	__vp_poll_token += 1
+	local tok: number = __vp_poll_token
+	__vp_poll_thread = __task_spawn(function()
+		while __vp_poll_alive and __vp_poll_token == tok do
+			__task_wait(0.3)
+			if not __vp_poll_alive or __vp_poll_token ~= tok then
+				break
+			end
+			local ws = __svc.workspace
+			if ws ~= nil then
+				local ok_c, cur_cam = __pcall(function()
+					return ws.CurrentCamera
+				end)
+				if ok_c and cur_cam ~= nil then
+					__pcall(__sync_viewport_from_cam, cur_cam)
+				end
+			end
+		end
+	end)
+end
+
+local function __bind_camera_viewport(cam: any): ()
+	if __vp_cam_conn ~= nil then
+		local prev = __vp_cam_conn
+		__vp_cam_conn = nil
+		__drop_env_conn(prev)
+	end
+	__stop_vp_poll()
+	if cam == nil then
+		return
+	end
+	__pcall(__sync_viewport_from_cam, cam)
+	local ok_sig, sig = __pcall(function()
+		return cam:GetPropertyChangedSignal("ViewportSize")
+	end)
+	if ok_sig and sig ~= nil then
+		__vp_cam_conn = __track_env_conn(sig, function()
+			__pcall(__sync_viewport_from_cam, cam)
+		end)
+	end
+	if __vp_cam_conn == nil then
+		__start_vp_poll_fallback()
+	end
+end
+
+local function __stop_viewport_tracker(): ()
+	__stop_vp_poll()
+	if __vp_ws_conn ~= nil then
+		local prev_ws = __vp_ws_conn
+		__vp_ws_conn = nil
+		__drop_env_conn(prev_ws)
+	end
+	if __vp_cam_conn ~= nil then
+		local prev_cam = __vp_cam_conn
+		__vp_cam_conn = nil
+		__drop_env_conn(prev_cam)
+	end
+end
+
+local function __start_viewport_tracker(): ()
+	__stop_viewport_tracker()
+	local ws = __svc.workspace
+	if ws == nil then
+		return
+	end
+	local ok_cam, cam = __pcall(function()
+		return ws.CurrentCamera
+	end)
+	if ok_cam and cam ~= nil then
+		__bind_camera_viewport(cam)
+	end
+	local ok_sig, sig = __pcall(function()
+		return ws:GetPropertyChangedSignal("CurrentCamera")
+	end)
+	if ok_sig and sig ~= nil then
+		__vp_ws_conn = __track_env_conn(sig, function()
+			local ok_next, next_cam = __pcall(function()
+				return ws.CurrentCamera
+			end)
+			__bind_camera_viewport(if ok_next then next_cam else nil)
+		end)
+	end
+end
+
+local function __ensure_viewport_tracker(): ()
+	if __vp_ws_conn == nil or (__vp_ws_conn :: any).Connected ~= true then
+		__start_viewport_tracker()
+	end
+end
+
+local function __disconnect_cursor_watchers(): ()
+	if __cursor_pg_conn ~= nil then
+		local c = __cursor_pg_conn
+		__cursor_pg_conn = nil
+		__drop_env_conn(c)
+	end
+	if __cursor_if_conn ~= nil then
+		local c = __cursor_if_conn
+		__cursor_if_conn = nil
+		__drop_env_conn(c)
+	end
+	if __cursor_probe_conn ~= nil then
+		local c = __cursor_probe_conn
+		__cursor_probe_conn = nil
+		__drop_env_conn(c)
+	end
+end
+
+local function __disconnect_cursor_render(): ()
+	if __cursor_rs_conn ~= nil then
+		local c = __cursor_rs_conn
+		__cursor_rs_conn = nil
+		__drop_env_conn(c)
+	end
+end
+
+local function __destroy_cursor_clone(): ()
+	__table_clear(__cursor_pairs)
+	if __cursor_clone ~= nil then
+		local dead = __cursor_clone
+		__cursor_clone = nil
+		__pcall(__destroy_instance, dead)
+	end
+end
+
+local function __reset_cursor_state(): ()
+	__disconnect_cursor_render()
+	__disconnect_cursor_watchers()
+	__destroy_cursor_clone()
+	__cursor_source = nil
+	__cursor_overlay = nil
+	__cursor_enabled = false
+	__cursor_active = false
+	__cursor_probed = false
+end
+
+local function __mount_cursor_source(candidate: any): boolean
+	local overlay = __cursor_overlay
+	if overlay == nil or overlay.Parent == nil then
+		return false
+	end
+	if not __is_valid_cursor_source(candidate) then
+		return false
+	end
+	__destroy_cursor_clone()
+	local ok_clone, cloned = __pcall(candidate.Clone, candidate)
+	if not ok_clone or cloned == nil then
+		return false
+	end
+	cloned.Name = "Cursor"
+	local ok_gui, is_gui = __pcall(cloned.IsA, cloned, "GuiObject")
+	if ok_gui and is_gui == true then
+		cloned.ZIndex = 100001
+		cloned.Active = false
+	end
+	local ok_parent = __pcall(__write_parent, cloned, overlay)
+	if not ok_parent then
+		__ensure_plugin_cap(true)
+		ok_parent = __pcall(__write_parent, cloned, overlay)
+	end
+	if not ok_parent or cloned.Parent ~= overlay then
+		__pcall(__destroy_instance, cloned)
+		return false
+	end
+	__cursor_source = candidate
+	__cursor_clone = cloned
+	__collect_cursor_pairs(candidate, cloned, true, __cursor_pairs)
+	return true
+end
+
+local function __probe_cursor_once(): boolean
+	local player_gui = __find_player_gui_no_wait()
+	if player_gui == nil then
+		return false
+	end
+	local ok_if, iface = __pcall(player_gui.FindFirstChild, player_gui, "Interface")
+	local candidate: any = nil
+	if ok_if and iface ~= nil then
+		local ok_c, found = __pcall(iface.FindFirstChild, iface, "Cursor")
+		if ok_c then
+			candidate = found
+		end
+	end
+	if __mount_cursor_source(candidate) then
+		return true
+	end
+	local ok_deep, deep = __pcall(player_gui.FindFirstChild, player_gui, "Cursor", true)
+	if ok_deep and deep ~= nil then
+		return __mount_cursor_source(deep)
+	end
+	return false
+end
+
+local __start_cursor_render: () -> ()
+local __attach_cursor_watchers: () -> ()
+
+__attach_cursor_watchers = function(): ()
+	__disconnect_cursor_watchers()
+	if not __cursor_enabled or not __cursor_active or __cursor_source ~= nil then
+		return
+	end
+	local player_gui = __find_player_gui_no_wait()
+	if player_gui == nil then
+		return
+	end
+	local function __watch_interface(iface: any): ()
+		if __cursor_if_conn ~= nil then
+			local prev = __cursor_if_conn
+			__cursor_if_conn = nil
+			__drop_env_conn(prev)
+		end
+		if iface == nil then
+			return
+		end
+		local ok_sig, sig = __pcall(function()
+			return iface.ChildAdded
+		end)
+		if ok_sig and sig ~= nil then
+			__cursor_if_conn = __track_env_conn(sig, function(child: any)
+				if not __cursor_enabled or not __cursor_active or __cursor_source ~= nil then
+					return
+				end
+				local ok_nm, nm = __pcall(__read_name, child)
+				if ok_nm and nm == "Cursor" and __mount_cursor_source(child) then
+					__disconnect_cursor_watchers()
+					__start_cursor_render()
+				end
+			end)
+		end
+	end
+	local ok_if, existing_if = __pcall(player_gui.FindFirstChild, player_gui, "Interface")
+	if ok_if and existing_if ~= nil then
+		__watch_interface(existing_if)
+	end
+	local ok_pg_sig, pg_sig = __pcall(function()
+		return player_gui.ChildAdded
+	end)
+	if ok_pg_sig and pg_sig ~= nil then
+		__cursor_pg_conn = __track_env_conn(pg_sig, function(child: any)
+			if not __cursor_enabled or not __cursor_active or __cursor_source ~= nil then
+				return
+			end
+			local ok_nm, nm = __pcall(__read_name, child)
+			if not ok_nm then
+				return
+			end
+			if nm == "Cursor" then
+				if __mount_cursor_source(child) then
+					__disconnect_cursor_watchers()
+					__start_cursor_render()
+				end
+			elseif nm == "Interface" then
+				local ok_fc, found = __pcall(child.FindFirstChild, child, "Cursor")
+				if ok_fc and found ~= nil and __mount_cursor_source(found) then
+					__disconnect_cursor_watchers()
+					__start_cursor_render()
+					return
+				end
+				__watch_interface(child)
+			end
+		end)
+	end
+	if __cursor_pg_conn == nil and __svc.run ~= nil then
+		__cursor_probe_conn = __track_env_conn(__svc.run.RenderStepped, function()
+			local overlay = __cursor_overlay
+			if not __cursor_enabled or not __cursor_active or overlay == nil or overlay.Parent == nil then
+				__disconnect_cursor_watchers()
+				return
+			end
+			if __cursor_source ~= nil then
+				__disconnect_cursor_watchers()
+				__start_cursor_render()
+				return
+			end
+			local pg = __find_player_gui_no_wait()
+			if pg == nil then
+				return
+			end
+			local ok_i, if_node = __pcall(pg.FindFirstChild, pg, "Interface")
+			local cand: any = nil
+			if ok_i and if_node ~= nil then
+				local ok_c, found = __pcall(if_node.FindFirstChild, if_node, "Cursor")
+				if ok_c then
+					cand = found
+				end
+			end
+			if cand == nil then
+				local ok_d, direct = __pcall(pg.FindFirstChild, pg, "Cursor")
+				if ok_d then
+					cand = direct
+				end
+			end
+			if cand ~= nil and __mount_cursor_source(cand) then
+				__disconnect_cursor_watchers()
+				__pcall(__paint_cursor_cached)
+				if not overlay.Visible then
+					__pcall(function()
+						overlay.Visible = true
+					end)
+				end
+				__start_cursor_render()
+			end
+		end)
+	end
+end
+
+__start_cursor_render = function(): ()
+	if not __cursor_enabled or not __cursor_active or __svc.run == nil then
+		return
+	end
+	if __cursor_rs_conn ~= nil and (__cursor_rs_conn :: any).Connected == true then
+		return
+	end
+	if __cursor_source == nil or __cursor_clone == nil or __cursor_overlay == nil then
+		return
+	end
+	local overlay = __cursor_overlay
+	__cursor_rs_conn = __track_env_conn(__svc.run.RenderStepped, function()
+		__ensure_plugin_cap(false)
+		if not __cursor_enabled or not __cursor_active or overlay.Parent == nil then
+			__disconnect_cursor_render()
+			if overlay.Parent == nil then
+				__reset_cursor_state()
+			elseif overlay.Visible then
+				__pcall(function()
+					overlay.Visible = false
+				end)
+			end
+			return
+		end
+		local src = __cursor_source
+		local cln = __cursor_clone
+		local ok_sp, src_parent = __pcall(__read_parent, src)
+		if not ok_sp or src_parent == nil or cln == nil or cln.Parent ~= overlay then
+			__cursor_source = nil
+			__destroy_cursor_clone()
+			if overlay.Visible then
+				__pcall(function()
+					overlay.Visible = false
+				end)
+			end
+			__disconnect_cursor_render()
+			__attach_cursor_watchers()
+			return
+		end
+		__pcall(__paint_cursor_cached)
+		if not overlay.Visible then
+			__pcall(function()
+				overlay.Visible = true
+			end)
+		end
+	end)
+end
+
+local function __set_cursor_active(active: boolean): ()
+	if active == true then
+		__ensure_viewport_tracker()
+		local overlay = __cursor_overlay
+		if not __cursor_enabled or overlay == nil or overlay.Parent == nil then
+			return
+		end
+		__cursor_active = true
+		if __cursor_source ~= nil then
+			local ok_sp, src_parent = __pcall(__read_parent, __cursor_source)
+			if not ok_sp or src_parent == nil or __cursor_clone == nil or __cursor_clone.Parent ~= overlay then
+				__cursor_source = nil
+				__destroy_cursor_clone()
+			end
+		end
+		if __cursor_source == nil and not __cursor_probed then
+			__cursor_probed = true
+			__probe_cursor_once()
+		end
+		if __cursor_source ~= nil then
+			__disconnect_cursor_watchers()
+			__start_cursor_render()
 		else
-			__sync_cursor_prop(to, from, "Size")
-			__sync_cursor_prop(to, from, "Position")
+			if overlay.Visible then
+				__pcall(function()
+					overlay.Visible = false
+				end)
+			end
+			__disconnect_cursor_render()
+			__attach_cursor_watchers()
+		end
+		return
+	end
+
+	for _, win: any in __ipairs(__zenthra.Windows) do
+		if win.Open == true and win._destroying ~= true then
+			return
 		end
 	end
-	if from:IsA("ImageLabel") and to:IsA("ImageLabel") then
-		__sync_cursor_prop(to, from, "Image")
-		__sync_cursor_prop(to, from, "ImageColor3")
-		__sync_cursor_prop(to, from, "ImageTransparency")
-		__sync_cursor_prop(to, from, "ImageRectOffset")
-		__sync_cursor_prop(to, from, "ImageRectSize")
-		__sync_cursor_prop(to, from, "ScaleType")
-	end
-	if from:IsA("TextLabel") and to:IsA("TextLabel") then
-		__sync_cursor_prop(to, from, "Text")
-		__sync_cursor_prop(to, from, "TextColor3")
-		__sync_cursor_prop(to, from, "TextTransparency")
-		__sync_cursor_prop(to, from, "TextStrokeTransparency")
-		__sync_cursor_prop(to, from, "TextSize")
-	end
-	for _, child in __ipairs(from:GetChildren()) do
-		local copy = to:FindFirstChild(child.Name)
-		if copy ~= nil then
-			__paint_cursor(child, copy, false)
-		end
+	__cursor_active = false
+	__disconnect_cursor_render()
+	__disconnect_cursor_watchers()
+	if __cursor_overlay ~= nil and __cursor_overlay.Visible then
+		local ov = __cursor_overlay
+		__pcall(function()
+			ov.Visible = false
+		end)
 	end
 end
 
@@ -793,6 +1314,8 @@ local function __bind_game_cursor(screen: ScreenGui): ()
 	if ok_existing and existing ~= nil then
 		return
 	end
+
+	__reset_cursor_state()
 
 	local overlay = __inst("Frame") :: Frame
 	overlay.Name = "GameCursor"
@@ -808,165 +1331,29 @@ local function __bind_game_cursor(screen: ScreenGui): ()
 		__pcall(__write_parent, overlay, screen)
 	end
 
-	local source: any = nil
-	local clone: any = nil
-	local locate_at: number = -1
-
-	local function __destroy_clone(): ()
-		if clone ~= nil then
-			__pcall(__destroy_instance, clone)
-			clone = nil
-		end
-	end
-
-	local function __locate(): any
-		if source ~= nil then
-			if __is_valid_cursor_source(source) then
-				if clone ~= nil and clone.Parent == overlay then
-					return source
-				end
-			else
-				source = nil
-				__destroy_clone()
-			end
-		end
-
-		if source == nil then
-			local now: number = __clock()
-			if now - locate_at < 1 then
-				return nil
-			end
-			locate_at = now
-			local player_gui = __find_player_gui_no_wait()
-			local iface = player_gui and player_gui:FindFirstChild("Interface") or nil
-			local candidate: any = iface and iface:FindFirstChild("Cursor") or nil
-			if not __is_valid_cursor_source(candidate) and player_gui ~= nil then
-				candidate = player_gui:FindFirstChild("Cursor", true)
-			end
-			if not __is_valid_cursor_source(candidate) then
-				source = nil
-				__destroy_clone()
-				return nil
-			end
-			source = candidate
-		end
-
-		if source ~= nil and (clone == nil or clone.Parent ~= overlay) then
-			__destroy_clone()
-			local ok_clone, cloned = __pcall(source.Clone, source)
-			if ok_clone and cloned ~= nil then
-				clone = cloned
-				clone.Name = "Cursor"
-				if clone:IsA("GuiObject") then
-					clone.ZIndex = 100001
-					clone.Active = false
-				end
-				local ok_parent = __pcall(__write_parent, clone, overlay)
-				if not ok_parent then
-					__ensure_plugin_cap(true)
-					ok_parent = __pcall(__write_parent, clone, overlay)
-				end
-				if not ok_parent or clone.Parent ~= overlay then
-					__destroy_clone()
-				end
-			end
-		end
-
-		return source
-	end
-
-	local ok_conn, conn = __pcall(function(): RBXScriptConnection
-		return __svc.run.RenderStepped:Connect(function()
-			__ensure_plugin_cap(false)
-			if not overlay or not overlay.Parent then
-				__destroy_clone()
-				source = nil
-				return
-			end
-			local ok_loc, src = __pcall(__locate)
-			local resolved_src = ok_loc and src or nil
-			if resolved_src ~= nil and clone ~= nil and clone.Parent == overlay then
-				__pcall(__paint_cursor, resolved_src, clone, true)
-				if not overlay.Visible then
-					__pcall(function()
-						overlay.Visible = true
-					end)
-				end
-			else
-				__destroy_clone()
-				if overlay.Visible then
-					__pcall(function()
-						overlay.Visible = false
-					end)
-				end
-			end
-		end)
-	end)
-	if ok_conn and conn ~= nil then
-		__table_insert(__core.state.connections, conn)
-	end
-end
-
-local function __read_camera_viewport(): Vector2?
-	local ws = __svc.workspace
-	if ws == nil then
-		return nil
-	end
-	local cam = ws.CurrentCamera
-	if cam ~= nil then
-		local sz = cam.ViewportSize
-		if __typeof(sz) == "Vector2" and sz.X > 0 and sz.Y > 0 then
-			return sz
-		end
-	end
-	return nil
-end
-
-local function __stop_viewport_poller(): ()
-	__viewport_alive = false
-	__viewport_token += 1
-	local thr = __viewport_thread
-	__viewport_thread = nil
-	if thr ~= nil and __task_cancel ~= nil then
-		__pcall(__task_cancel, thr)
-	end
-end
-
-local function __start_viewport_poller(): ()
-	__stop_viewport_poller()
-	if __svc.workspace == nil then
-		return
-	end
-	__viewport_alive = true
-	__viewport_token += 1
-	local token: number = __viewport_token
-	__viewport_thread = __task_spawn(function()
-		local ok_first, first_vp = __pcall(__read_camera_viewport)
-		if ok_first and first_vp ~= nil then
-			__env.viewport = first_vp
-		end
-		while __viewport_alive and __viewport_token == token do
-			__task_wait(0.3)
-			if not __viewport_alive or __viewport_token ~= token then
-				break
-			end
-			local ok_vp, vp = __pcall(__read_camera_viewport)
-			if ok_vp and vp ~= nil then
-				__env.viewport = vp
-			end
-		end
-	end)
+	__cursor_overlay = overlay
+	__cursor_enabled = true
+	__cursor_probed = false
+	__set_cursor_active(true)
 end
 
 local function __teardown(): ()
 	local genv = __get_genv()
-	__stop_viewport_poller()
+	__stop_viewport_tracker()
+	__reset_cursor_state()
 	__drawing_host_probe_done = false
 	__last_drawing_guard = 0
 	__table_clear(__drawing_hosts)
 
 	__core.state.pending_config_token = (__core.state.pending_config_token or 0) + 1
 	__core.config._queued = false
+	__core.window.dragging = false
+	__core.window.block_drag = false
+
+	local end_drag = __core.util.__end_drag
+	if __type(end_drag) == "function" then
+		__pcall(end_drag, true)
+	end
 
 	local on_destroy = __core.state.on_destroy
 	__core.state.on_destroy = nil
@@ -995,11 +1382,23 @@ local function __teardown(): ()
 	__core.state.thirdperson_active = false
 	__core.state.get_shooter_mouse_locked = nil
 
+	local reset_binds = __core.binds.__reset
+	if __type(reset_binds) == "function" then
+		__pcall(reset_binds)
+	end
+
 	for _, conn in __ipairs(__core.state.connections) do
 		__pcall(__disconnect_conn, conn)
 	end
 	__table_clear(__core.state.connections)
-	__table_clear(__core.state.theme_bindings)
+
+	local clear_theme = __core.theme.__clear
+	if __type(clear_theme) == "function" then
+		__pcall(clear_theme)
+	else
+		__table_clear(__core.state.theme_bindings)
+	end
+
 	__table_clear(__zenthra.Options)
 	__table_clear(__zenthra.Binds)
 	__table_clear(__core.binds.listeners)
@@ -1032,6 +1431,7 @@ __env.__adopt = __adopt
 __env.__hide_drawing_host = __hide_drawing_host
 __env.__guard_drawing = __guard_drawing
 __env.__bind_game_cursor = __bind_game_cursor
+__env.__set_cursor_active = __set_cursor_active
 __env.__teardown = __teardown
 
 __env.get_genv = __get_genv
@@ -1048,6 +1448,7 @@ __env.adopt = __adopt
 __env.hide_drawing_host = __hide_drawing_host
 __env.guard_drawing = __guard_drawing
 __env.bind_game_cursor = __bind_game_cursor
+__env.set_cursor_active = __set_cursor_active
 __env.teardown = __teardown
 
 __core.window.__bind_game_cursor = __bind_game_cursor
@@ -1072,7 +1473,7 @@ do
 	if genv then
 		__rawset(genv, "__ZenthraTeardown", __teardown)
 	end
-	__start_viewport_poller()
+	__start_viewport_tracker()
 end
 
 return __env

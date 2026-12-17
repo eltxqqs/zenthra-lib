@@ -31,7 +31,6 @@ local __string_lower = __stdlib.string.lower
 local __table_clone = __stdlib.table.clone
 local __table_insert = __stdlib.table.insert
 local __table_sort = __stdlib.table.sort
-local __task_delay = __stdlib.task.delay
 local __task_defer = __stdlib.task.defer
 local __tostring = __stdlib.tostring
 local __type = __stdlib.type
@@ -252,8 +251,8 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	local __text: TextLabel = __util.__create("TextLabel", __text_props) :: TextLabel
 
 	local __page_ctor: any = __page_factory.__create or __page_factory.create
-	local __page: CanvasGroup, __scroller: ScrollingFrame, __left: Frame, __right: Frame =
-		__page_ctor(__content_host)
+	local __page: Frame, __scroller: ScrollingFrame, __left: Frame, __right: Frame =
+		__page_ctor(nil)
 
 	local __self: any = {
 		Window = window,
@@ -312,6 +311,10 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 
 		local __previous: any = __win.ActiveTab or __win.active_tab
 		if __previous == self then
+			if __page.Parent ~= __content_host then
+				__page.Parent = __content_host
+			end
+			__page.Visible = true
 			return
 		end
 		__win.ActiveTab = self
@@ -320,37 +323,42 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 		local __animate: boolean = instant ~= true
 
 		if __previous ~= nil then
-			local __prev_page: CanvasGroup? = __previous.Page or __previous.page
+			local __prev_page: Frame? = __previous.Page or __previous.page
 			local __prev_text: TextLabel? = __previous.Text or __previous.text
 			local __prev_glyph: ImageLabel? = __previous.Glyph or __previous.glyph
-			local __fade_dur: number = __animate and 0.16 or 0
-			local __tint_dur: number = __animate and 0.2 or 0
 
 			if __prev_page ~= nil then
-				__util.__tween(__prev_page, { GroupTransparency = 1 }, __fade_dur)
-				__task_delay(__fade_dur, function()
-					local __now_active: any = __win.ActiveTab or __win.active_tab
-					if __now_active ~= __previous then
-						__prev_page.Visible = false
-					end
-				end)
+				__prev_page.Visible = false
+				__prev_page.Parent = nil
 			end
-			if __prev_text ~= nil then
-				__util.__tween(__prev_text, { TextColor3 = __theme_get("sub_text") }, __tint_dur)
-			end
-			if __prev_glyph ~= nil then
-				__util.__tween(__prev_glyph, {
-					ImageColor3 = __theme_get("sub_text"),
-					ImageTransparency = 0.35,
-				}, __tint_dur)
+			if __animate then
+				if __prev_text ~= nil then
+					__util.__tween(__prev_text, { TextColor3 = __theme_get("sub_text") }, 0.2)
+				end
+				if __prev_glyph ~= nil then
+					__util.__tween(__prev_glyph, {
+						ImageColor3 = __theme_get("sub_text"),
+						ImageTransparency = 0.35,
+					}, 0.2)
+				end
+			else
+				if __prev_text ~= nil then
+					__prev_text.TextColor3 = __theme_get("sub_text")
+				end
+				if __prev_glyph ~= nil then
+					__prev_glyph.ImageColor3 = __theme_get("sub_text")
+					__prev_glyph.ImageTransparency = 0.35
+				end
 			end
 		end
 
+		if __page.Parent ~= __content_host then
+			__page.Parent = __content_host
+		end
 		__page.Visible = true
 		if __animate then
-			__page.GroupTransparency = 1
 			__page.Position = __u2_off(0, 8)
-			__util.__tween(__page, { GroupTransparency = 0, Position = __u2_off(0, 0) }, 0.3)
+			__util.__tween(__page, { Position = __u2_off(0, 0) }, 0.22)
 			__util.__tween(__text, { TextColor3 = __theme_get("text") }, 0.22)
 			if __glyph ~= nil then
 				__util.__tween(__glyph, {
@@ -359,7 +367,6 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 				}, 0.22)
 			end
 		else
-			__page.GroupTransparency = 0
 			__page.Position = __u2_off(0, 0)
 			__text.TextColor3 = __theme_get("text")
 			if __glyph ~= nil then
@@ -371,11 +378,14 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 		__sync_indicator(self, __animate and __previous ~= nil)
 		for _, __mod in __ipairs(__modules) do
 			local __mod_any: any = __mod
-			if __mod_any.AlwaysOpen == true
-				or __mod_any.always_open == true
-				or __mod_any.Expanded == true
-				or __mod_any.expanded == true
-			then
+			local __is_exp: boolean = __mod_any.Expanded == true or __mod_any.expanded == true
+			local __is_ao: boolean = __mod_any.AlwaysOpen == true or __mod_any.always_open == true
+			if __is_exp then
+				local __res_fn: any = __mod_any.Resize or __mod_any.resize
+				if __type(__res_fn) == "function" then
+					__res_fn(__mod, false)
+				end
+			elseif __is_ao then
 				local __set_exp: any = __mod_any.SetExpanded or __mod_any.set_expanded
 				if __type(__set_exp) == "function" then
 					__set_exp(__mod, true, false)
@@ -494,6 +504,9 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	end)
 
 	__util.__hover(__button, function()
+		if __core.window.dragging == true then
+			return
+		end
 		if (__win.ActiveTab or __win.active_tab) ~= __self then
 			__util.__tween(__text, { TextColor3 = __theme_get("text") }, 0.16)
 			if __glyph ~= nil then
@@ -501,6 +514,9 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 			end
 		end
 	end, function()
+		if __core.window.dragging == true then
+			return
+		end
 		if (__win.ActiveTab or __win.active_tab) ~= __self then
 			__util.__tween(__text, { TextColor3 = __theme_get("sub_text") }, 0.2)
 			if __glyph ~= nil then
@@ -519,7 +535,7 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	end
 
 	__task_defer(function()
-		if (__win.ActiveTab or __win.active_tab) == __self then
+		if not __win._destroying and (__win.ActiveTab or __win.active_tab) == __self then
 			__sync_indicator(__self, false)
 		end
 	end)

@@ -15,6 +15,7 @@ type __dropdown_row = {
 	frame: TextButton,
 	text: TextLabel,
 	tick: ImageLabel,
+	picked: boolean,
 }
 
 local __rt: __types.__runtime = __state.rt
@@ -84,6 +85,14 @@ end
 
 local function __disconnect_list(__conns: { RBXScriptConnection }): ()
 	if #__conns == 0 then
+		return
+	end
+	local __disc = __core.util.__disconnect
+	if __disc ~= nil then
+		for __idx = 1, #__conns do
+			__disc(__conns[__idx])
+		end
+		__stdlib.table.clear(__conns)
 		return
 	end
 	local __drop: { [RBXScriptConnection]: boolean } = {}
@@ -232,6 +241,7 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 		Size = __ctor.u2(1, 0, 0, 0),
 		BackgroundTransparency = 1,
 		ClipsDescendants = true,
+		Visible = false,
 		Parent = __root,
 	})
 
@@ -300,12 +310,13 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 
 	local __rows: { [any]: __dropdown_row } = {}
 	local __row_conns: { RBXScriptConnection } = {}
+	local __row_keybinds: { any } = {}
 	local __option_set: { [any]: boolean } = {}
 	local __search_query: string = ""
 	local __open: boolean = false
+	local __open_token: number = 0
 	local __rows_dirty: boolean = true
 	local __rendered_count: number = 0
-	local __scroll_dragging: boolean = false
 
 	local __controller: __controller = {
 		Type = "Dropdown",
@@ -342,8 +353,7 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 		return __count
 	end
 
-	local function __refresh_display(__animate: boolean?): ()
-		__ensure_cap()
+	local function __update_display_text(): ()
 		local __opts: { string } = __controller.Options or {}
 		if __multi then
 			local __picked: { string } = {}
@@ -367,26 +377,41 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 			__display.Text = if __controller.Value ~= nil then __stdlib.tostring(__controller.Value) else "None"
 			__display.TextColor3 = if __controller.Value ~= nil then __theme.__get("text") else __theme.__get("muted")
 		end
+	end
+
+	local function __refresh_display(__animate: boolean?): ()
+		__ensure_cap()
+		__update_display_text()
 
 		local __text_col: Color3 = __theme.__get("text")
 		local __sub_col: Color3 = __theme.__get("sub_text")
 		local __accent_col: Color3 = __theme.__get("accent")
 		local __use_tween: boolean = (__animate ~= false) and __open
+		local __bind_each: boolean = __max_render == nil
 		for __item, __row in __stdlib.pairs(__rows) do
 			local __picked: boolean = __is_picked(__item)
-			local __t_col: Color3 = if __picked then __text_col else __sub_col
-			local __bg_tr: number = if __picked then 0.86 else 1
-			local __tk_tr: number = if __picked then 0 else 1
-			__row.frame.BackgroundColor3 = __accent_col
-			__row.tick.ImageColor3 = __accent_col
-			if __use_tween and __row.frame.Visible then
-				__util.__tween(__row.text, { TextColor3 = __t_col }, 0.16)
-				__util.__tween(__row.frame, { BackgroundTransparency = __bg_tr }, 0.16)
-				__util.__tween(__row.tick, { ImageTransparency = __tk_tr }, 0.16)
-			else
-				__row.text.TextColor3 = __t_col
-				__row.frame.BackgroundTransparency = __bg_tr
-				__row.tick.ImageTransparency = __tk_tr
+			if not __bind_each then
+				if __row.frame.BackgroundColor3 ~= __accent_col then
+					__row.frame.BackgroundColor3 = __accent_col
+				end
+				if __row.tick.ImageColor3 ~= __accent_col then
+					__row.tick.ImageColor3 = __accent_col
+				end
+			end
+			if __row.picked ~= __picked then
+				__row.picked = __picked
+				local __t_col: Color3 = if __picked then __text_col else __sub_col
+				local __bg_tr: number = if __picked then 0.86 else 1
+				local __tk_tr: number = if __picked then 0 else 1
+				if __use_tween and __row.frame.Visible then
+					__util.__tween(__row.text, { TextColor3 = __t_col }, 0.16)
+					__util.__tween(__row.frame, { BackgroundTransparency = __bg_tr }, 0.16)
+					__util.__tween(__row.tick, { ImageTransparency = __tk_tr }, 0.16)
+				else
+					__row.text.TextColor3 = __t_col
+					__row.frame.BackgroundTransparency = __bg_tr
+					__row.tick.ImageTransparency = __tk_tr
+				end
 			end
 		end
 	end
@@ -401,8 +426,22 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 
 	local function __clear_rows(): ()
 		__disconnect_list(__row_conns)
+		for __idx = 1, #__row_keybinds do
+			local __kb = __row_keybinds[__idx]
+			if __kb ~= nil then
+				local __disc_kb = __kb.disconnect or __kb.Disconnect
+				if __stdlib.type(__disc_kb) == "function" then
+					__stdlib.pcall(__disc_kb)
+				end
+			end
+		end
+		__stdlib.table.clear(__row_keybinds)
+		local __unbind = __theme.__unbind
 		for _, __row in __stdlib.pairs(__rows) do
 			if __row ~= nil and __row.frame ~= nil then
+				if __unbind ~= nil then
+					__stdlib.pcall(__unbind, __row.frame)
+				end
 				__stdlib.pcall(__row.frame.Destroy, __row.frame)
 			end
 		end
@@ -488,7 +527,7 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 				end
 
 				if __keybind_opt == true and __has_flag then
-					__binds.__attach_keybind({
+					local __kb_handle = __binds.__attach_keybind({
 						parent = __row_btn,
 						host = __row_btn,
 						layout_order = 2,
@@ -499,6 +538,9 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 							__choose(__item)
 						end,
 					})
+					if __kb_handle ~= nil then
+						__row_keybinds[#__row_keybinds + 1] = __kb_handle
+					end
 				end
 
 				local __check_icon: ImageLabel = __util.__image({
@@ -517,17 +559,24 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 					frame = __row_btn,
 					text = __text,
 					tick = __check_icon,
+					picked = __picked,
 				}
 
 				__stdlib.table.insert(__row_conns, __util.__connect(__row_btn.MouseButton1Click, function(): ()
 					__choose(__item)
 				end))
 				__stdlib.table.insert(__row_conns, __util.__connect(__row_btn.MouseEnter, function(): ()
+					if __core.window.dragging or __core.window.block_drag then
+						return
+					end
 					if not __is_picked(__item) then
 						__util.__tween(__row_btn, { BackgroundTransparency = 0.93 }, 0.14)
 					end
 				end))
 				__stdlib.table.insert(__row_conns, __util.__connect(__row_btn.MouseLeave, function(): ()
+					if __core.window.dragging then
+						return
+					end
 					if not __is_picked(__item) then
 						__util.__tween(__row_btn, { BackgroundTransparency = 1 }, 0.18)
 					end
@@ -580,6 +629,9 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 	local function __set_open(__next_open: boolean): ()
 		__ensure_cap()
 		__open = __next_open == true
+		__open_token += 1
+		local __tok: number = __open_token
+		local __resized_sync: boolean = false
 		if __open then
 			if __on_open ~= nil then
 				__stdlib.pcall(__on_open)
@@ -587,6 +639,8 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 			if __rows_dirty or (__lazy and __rendered_count == 0 and #(__controller.Options or {}) > 0) then
 				__build_rows()
 			end
+			__drawer.Visible = true
+			__util.__tween(__drawer, { Size = __ctor.u2(1, 0, 0, __drawer_height()) }, 0.28)
 		else
 			if __has_search and __search_box ~= nil and __search_box.Text ~= "" then
 				__search_query = ""
@@ -599,8 +653,64 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 					end
 				end
 			end
+			local __tw: any = __util.__tween(__drawer, { Size = __ctor.u2(1, 0, 0, 0) }, 0.28)
+			local __closed_done: boolean = false
+			local function __finalize_close(): ()
+				if __closed_done or __open_token ~= __tok or __open then
+					return
+				end
+				__closed_done = true
+				__drawer.Visible = false
+				if __on_resize ~= nil then
+					__stdlib.pcall(__on_resize)
+				end
+			end
+			if __tw == nil then
+				__resized_sync = true
+				__finalize_close()
+			elseif __tw.Completed ~= nil then
+				local __ps: any = __tw.PlaybackState
+				if __ps == __enum.PlaybackState.Completed or __ps == __enum.PlaybackState.Cancelled then
+					__resized_sync = true
+					__finalize_close()
+				else
+					local __once_fn: any = __tw.Completed.Once
+					if __stdlib.type(__once_fn) == "function" then
+						__once_fn(__tw.Completed, __finalize_close)
+					else
+						local __conn_fn: any = __tw.Completed.Connect
+						if __stdlib.type(__conn_fn) == "function" then
+							local __c: any = nil
+							__c = __conn_fn(__tw.Completed, function()
+								if __c ~= nil then
+									__stdlib.pcall(__c.Disconnect, __c)
+									__c = nil
+								end
+								__finalize_close()
+							end)
+						end
+					end
+					local __task_delay = __stdlib.task.delay
+					if __task_delay ~= nil then
+						__task_delay(0.32, __finalize_close)
+					end
+				end
+			else
+				local __ps: any = __tw.PlaybackState
+				if __ps == nil or __ps == __enum.PlaybackState.Completed or __ps == __enum.PlaybackState.Cancelled then
+					__resized_sync = true
+					__finalize_close()
+				else
+					local __task_delay = __stdlib.task.delay
+					if __task_delay ~= nil then
+						__task_delay(0.32, __finalize_close)
+					else
+						__resized_sync = true
+						__finalize_close()
+					end
+				end
+			end
 		end
-		__util.__tween(__drawer, { Size = __ctor.u2(1, 0, 0, if __open then __drawer_height() else 0) }, 0.28)
 		__util.__tween(__arrow, { Rotation = if __open then 180 else 0 }, 0.28)
 		if __box_stroke ~= nil then
 			__util.__tween(__box_stroke, {
@@ -608,12 +718,12 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 				Transparency = if __open then 0.4 else 0.25,
 			}, 0.22)
 		end
-		if __on_resize ~= nil then
+		if not __resized_sync and __on_resize ~= nil then
 			__stdlib.pcall(__on_resize)
 		end
 	end
 
-	local __set_value: (__self: __controller, __value: any, __skip_callback: boolean?) -> ()
+	local __set_value: (__self: __controller, __value: any, __skip_callback: boolean?, __instant: boolean?) -> ()
 
 	__choose = function(__item: any): ()
 		if __multi then
@@ -656,7 +766,12 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 		end
 	end
 
-	__set_value = function(__self: __controller, __value: any, __skip_callback: boolean?): ()
+	__set_value = function(
+		__self: __controller,
+		__value: any,
+		__skip_callback: boolean?,
+		__instant: boolean?
+	): ()
 		__ensure_cap()
 		local __resolved: any
 		if __multi then
@@ -671,7 +786,7 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 		if __has_flag then
 			__cfg_mod.__set_flag(__flag, __resolved)
 		end
-		__refresh_display(not __skip_callback)
+		__refresh_display((not __skip_callback) and (__instant ~= true))
 		if not __skip_callback then
 			if __callback ~= nil then
 				__stdlib.task.spawn(__callback, __resolved)
@@ -751,12 +866,12 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 
 		if __lazy and not __open then
 			__rows_dirty = true
-			__refresh_display(false)
+			__update_display_text()
 			return
 		end
 
 		__build_rows()
-		__refresh_display(false)
+		__update_display_text()
 		if __open then
 			__util.__tween(__drawer, { Size = __ctor.u2(1, 0, 0, __drawer_height()) }, 0.18)
 			if __on_resize ~= nil then
@@ -782,20 +897,28 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 		if __kind ~= __enum.UserInputType.MouseButton1 and __kind ~= __enum.UserInputType.Touch then
 			return
 		end
-		__scroll_dragging = true
-		__core.window.block_drag = true
-	end)
-
-	__util.__connect(__core.services.user_input.InputEnded, function(__input: InputObject): ()
-		if not __scroll_dragging then
-			return
+		if __util.__begin_drag ~= nil then
+			__util.__begin_drag(nil, nil)
+		else
+			local __scroll_dragging: boolean = true
+			__core.window.block_drag = true
+			local __end_c: RBXScriptConnection? = nil
+			__end_c = __util.__connect(__core.services.user_input.InputEnded, function(__ev: InputObject): ()
+				if not __scroll_dragging then
+					return
+				end
+				local __k = __ev.UserInputType
+				if __k ~= __enum.UserInputType.MouseButton1 and __k ~= __enum.UserInputType.Touch then
+					return
+				end
+				__scroll_dragging = false
+				if __end_c ~= nil then
+					__end_c:Disconnect()
+					__end_c = nil
+				end
+				__core.window.block_drag = false
+			end)
 		end
-		local __kind = __input.UserInputType
-		if __kind ~= __enum.UserInputType.MouseButton1 and __kind ~= __enum.UserInputType.Touch then
-			return
-		end
-		__scroll_dragging = false
-		__core.window.block_drag = false
 	end)
 
 	__util.__connect(__box.MouseButton1Click, function(): ()
@@ -818,13 +941,15 @@ local function __dropdown(__parent: Instance, __config: __dropdown_config?, __or
 
 	if not (__lazy and #__options == 0) then
 		__set_options(__controller, __options)
-		__set_value(__controller, __controller.Value, true)
+		if __has_flag then
+			__cfg_mod.__set_flag(__flag, __controller.Value)
+		end
 	else
 		__rows_dirty = true
 		if __has_flag then
 			__cfg_mod.__set_flag(__flag, __controller.Value)
 		end
-		__refresh_display(false)
+		__update_display_text()
 	end
 	if __callback ~= nil then
 		__stdlib.task.spawn(__callback, __controller.Value)

@@ -219,7 +219,17 @@ local function __slider(__parent: Instance, __config: __slider_config?, __order:
 			return
 		end
 		local __alpha: number = __math_clamp((__pos.X - __track.AbsolutePosition.X) / __width, 0, 1)
-		__set_value(__controller, __min_val + (__max_val - __min_val) * __alpha, false, true)
+		local __next_val: number = __snap_value(__min_val + (__max_val - __min_val) * __alpha)
+		if __next_val == __controller.Value then
+			return
+		end
+		__set_value(__controller, __next_val, false, true)
+	end
+
+	local function __finish_drag(): ()
+		__dragging = false
+		__util.__tween(__knob, { Size = __u2_off(9, 9) }, 0.24)
+		__cfg_mod.__queue()
 	end
 
 	__util.__connect(__hit.InputBegan, function(__input: InputObject): ()
@@ -228,33 +238,43 @@ local function __slider(__parent: Instance, __config: __slider_config?, __order:
 			return
 		end
 		__dragging = true
-		__core.window.block_drag = true
 		__util.__tween(__knob, { Size = __u2_off(12, 12) }, 0.18)
+		if __util.__begin_drag ~= nil then
+			__util.__begin_drag(__apply_pos, __finish_drag)
+		else
+			__core.window.block_drag = true
+			local __move_c: RBXScriptConnection? = nil
+			local __end_c: RBXScriptConnection? = nil
+			__move_c = __util.__connect(__core.services.user_input.InputChanged, function(__ev: InputObject): ()
+				if not __dragging then
+					return
+				end
+				local __k = __ev.UserInputType
+				if __k == __enum_input_move or __k == __enum_input_touch then
+					__apply_pos(__ev.Position)
+				end
+			end)
+			__end_c = __util.__connect(__core.services.user_input.InputEnded, function(__ev: InputObject): ()
+				if not __dragging then
+					return
+				end
+				local __k = __ev.UserInputType
+				if __k ~= __enum_input_mb1 and __k ~= __enum_input_touch then
+					return
+				end
+				if __move_c ~= nil then
+					__move_c:Disconnect()
+					__move_c = nil
+				end
+				if __end_c ~= nil then
+					__end_c:Disconnect()
+					__end_c = nil
+				end
+				__core.window.block_drag = false
+				__finish_drag()
+			end)
+		end
 		__apply_pos(__input.Position)
-	end)
-
-	__util.__connect(__core.services.user_input.InputChanged, function(__input: InputObject): ()
-		if not __dragging then
-			return
-		end
-		local __kind = __input.UserInputType
-		if __kind == __enum_input_move or __kind == __enum_input_touch then
-			__apply_pos(__input.Position)
-		end
-	end)
-
-	__util.__connect(__core.services.user_input.InputEnded, function(__input: InputObject): ()
-		if not __dragging then
-			return
-		end
-		local __kind = __input.UserInputType
-		if __kind ~= __enum_input_mb1 and __kind ~= __enum_input_touch then
-			return
-		end
-		__dragging = false
-		__core.window.block_drag = false
-		__util.__tween(__knob, { Size = __u2_off(9, 9) }, 0.24)
-		__cfg_mod.__queue()
 	end)
 
 	__util.__hover(__hit, function(): ()

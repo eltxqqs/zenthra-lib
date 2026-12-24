@@ -304,6 +304,13 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	end
 
 	local function __select_tab(self: __tab_api, instant: boolean?): ()
+		local __env_mod: any = __core.env
+		if __env_mod ~= nil then
+			local __cap_fn: any = __env_mod.__ensure_plugin_cap or __env_mod.ensure_plugin_cap
+			if __type(__cap_fn) == "function" then
+				__cap_fn(false)
+			end
+		end
 		local __search_box: TextBox? = __win.SearchBox or __win.search_box
 		if __search_box ~= nil and __search_box.Text ~= "" then
 			__search_box.Text = ""

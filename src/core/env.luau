@@ -248,13 +248,10 @@ local function __try_parent_gui(gui: any, container: any): boolean
 	return ok_check and parent_now ~= nil
 end
 
-local function __ensure_plugin_cap(force_flip: boolean?): number?
+local function __ensure_plugin_cap(_force_flip: boolean?): number?
 	local set_id = __exec.setidentity
 	if not set_id then
 		return nil
-	end
-	if not force_flip and __cap_ready then
-		return __last_identity
 	end
 	local get_id = __exec.getidentity
 	local prev: number? = nil
@@ -263,12 +260,6 @@ local function __ensure_plugin_cap(force_flip: boolean?): number?
 		if ok_cur and __type(cur) == "number" then
 			prev = cur :: number
 		end
-	end
-	local cur_num: number = prev or 8
-	if cur_num >= 7 then
-		__last_identity = prev
-		__cap_ready = true
-		return prev
 	end
 	__pcall(set_id, 8)
 	__last_identity = prev

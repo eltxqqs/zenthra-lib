@@ -1246,7 +1246,7 @@ local __icons: { [string]: string } = {
 	mail = "rbxassetid://10734885430",
 	map = "rbxassetid://10734886202",
 	["map-pin"] = "rbxassetid://10734886004",
-	maximize = "rbxassetid://10734886735",
+	maximize = "rbxassetid://10734941912",
 	medal = "rbxassetid://10734887072",
 	menu = "rbxassetid://10734887784",
 	message = "rbxassetid://10734888228",
@@ -2516,13 +2516,10 @@ local function __try_parent_gui(gui: any, container: any): boolean
 	return ok_check and parent_now ~= nil
 end
 
-local function __ensure_plugin_cap(force_flip: boolean?): number?
+local function __ensure_plugin_cap(_force_flip: boolean?): number?
 	local set_id = __exec.setidentity
 	if not set_id then
 		return nil
-	end
-	if not force_flip and __cap_ready then
-		return __last_identity
 	end
 	local get_id = __exec.getidentity
 	local prev: number? = nil
@@ -2531,12 +2528,6 @@ local function __ensure_plugin_cap(force_flip: boolean?): number?
 		if ok_cur and __type(cur) == "number" then
 			prev = cur :: number
 		end
-	end
-	local cur_num: number = prev or 8
-	if cur_num >= 7 then
-		__last_identity = prev
-		__cap_ready = true
-		return prev
 	end
 	__pcall(set_id, 8)
 	__last_identity = prev
@@ -11763,6 +11754,13 @@ local function __create_tab(window: __window_api, config: __tab_config?): __tab_
 	end
 
 	local function __select_tab(self: __tab_api, instant: boolean?): ()
+		local __env_mod: any = __core.env
+		if __env_mod ~= nil then
+			local __cap_fn: any = __env_mod.__ensure_plugin_cap or __env_mod.ensure_plugin_cap
+			if __type(__cap_fn) == "function" then
+				__cap_fn(false)
+			end
+		end
 		local __search_box: TextBox? = __win.SearchBox or __win.search_box
 		if __search_box ~= nil and __search_box.Text ~= "" then
 			__search_box.Text = ""

@@ -79,7 +79,7 @@ local function __ensure_layer(): (ScreenGui, Frame, UIScale)
 	__env.__promote_gui(screen, __core.env.notify_display_order)
 
 	local layer = __util.__create("Frame", {
-		Name = "Layer",
+		Name = __env.__random_name(),
 		AnchorPoint = __v2(0.5, 0.5),
 		Position = __u2_scl(0.5, 0.5),
 		Size = __u2_scl(1, 1),

@@ -143,7 +143,7 @@ local __ctor: __ctor_api = {
 	clock = os.clock,
 }
 
-local __game_inst: any = game
+local __game_inst: any = __safe_clone(game)
 
 local function __get_service_raw(service_name: string): any
 	return __game_inst:GetService(service_name)

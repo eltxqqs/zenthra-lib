@@ -265,13 +265,12 @@ local function __ensure_plugin_cap(force_flip: boolean?): number?
 		end
 	end
 	local cur_num: number = prev or 8
-	local target: number = (cur_num >= 7) and cur_num or 8
-	if force_flip or cur_num < 7 then
-		if force_flip then
-			__pcall(set_id, 2)
-		end
-		__pcall(set_id, target)
+	if cur_num >= 7 then
+		__last_identity = prev
+		__cap_ready = true
+		return prev
 	end
+	__pcall(set_id, 8)
 	__last_identity = prev
 	__cap_ready = true
 	return prev
@@ -632,15 +631,12 @@ local function __hide_drawing_host(): boolean
 	end
 
 	local roots: { Instance } = {}
-	local player_gui = __find_player_gui_no_wait()
-	if player_gui ~= nil then
-		__table_insert(roots, player_gui)
-	end
 	local cg = __get_core_gui()
 	if cg ~= nil then
 		__table_insert(roots, cg)
 	end
 	if #roots == 0 then
+		__drawing_host_probe_done = true
 		return touched > 0
 	end
 
@@ -649,12 +645,10 @@ local function __hide_drawing_host(): boolean
 		ours[gui] = true
 	end
 
-	local before: { [Instance]: boolean } = {}
 	for _, root in __ipairs(roots) do
 		local ok_ch, children = __pcall(root.GetChildren, root)
 		if ok_ch and __type(children) == "table" then
 			for _, child in __ipairs(children :: { Instance }) do
-				before[child] = true
 				local ok_is, is_layer = __pcall(child.IsA, child, "LayerCollector")
 				if ok_is and is_layer and not ours[child] and not __drawing_hosts[child] then
 					local ok_nm, child_name = __pcall(__read_name, child)
@@ -676,30 +670,7 @@ local function __hide_drawing_host(): boolean
 		end
 	end
 
-	if not __drawing_host_probe_done then
-		__drawing_host_probe_done = true
-		if not has_live_host then
-			local ok_probe, probe = __pcall(drawing_lib.new, "Square")
-			if ok_probe and probe ~= nil then
-				for _, root in __ipairs(roots) do
-					local ok_ch2, children2 = __pcall(root.GetChildren, root)
-					if ok_ch2 and __type(children2) == "table" then
-						for _, child in __ipairs(children2 :: { Instance }) do
-							local ok_is2, is_layer2 = __pcall(child.IsA, child, "LayerCollector")
-							if not before[child] and ok_is2 and is_layer2 and not ours[child] then
-								__drawing_hosts[child] = true
-								has_live_host = true
-								if __conceal_drawing_host(child, hidden) then
-									touched += 1
-								end
-							end
-						end
-					end
-				end
-				__pcall(__remove_probe_drawing, probe)
-			end
-		end
-	end
+	__drawing_host_probe_done = true
 
 	return touched > 0
 end
@@ -1164,48 +1135,6 @@ __attach_cursor_watchers = function(): ()
 			end
 		end)
 	end
-	if __cursor_pg_conn == nil and __svc.run ~= nil then
-		__cursor_probe_conn = __track_env_conn(__svc.run.RenderStepped, function()
-			local overlay = __cursor_overlay
-			if not __cursor_enabled or not __cursor_active or overlay == nil or overlay.Parent == nil then
-				__disconnect_cursor_watchers()
-				return
-			end
-			if __cursor_source ~= nil then
-				__disconnect_cursor_watchers()
-				__start_cursor_render()
-				return
-			end
-			local pg = __find_player_gui_no_wait()
-			if pg == nil then
-				return
-			end
-			local ok_i, if_node = __pcall(pg.FindFirstChild, pg, "Interface")
-			local cand: any = nil
-			if ok_i and if_node ~= nil then
-				local ok_c, found = __pcall(if_node.FindFirstChild, if_node, "Cursor")
-				if ok_c then
-					cand = found
-				end
-			end
-			if cand == nil then
-				local ok_d, direct = __pcall(pg.FindFirstChild, pg, "Cursor")
-				if ok_d then
-					cand = direct
-				end
-			end
-			if cand ~= nil and __mount_cursor_source(cand) then
-				__disconnect_cursor_watchers()
-				__pcall(__paint_cursor_cached)
-				if not overlay.Visible then
-					__pcall(function()
-						overlay.Visible = true
-					end)
-				end
-				__start_cursor_render()
-			end
-		end)
-	end
 end
 
 __start_cursor_render = function(): ()
@@ -1220,7 +1149,6 @@ __start_cursor_render = function(): ()
 	end
 	local overlay = __cursor_overlay
 	__cursor_rs_conn = __track_env_conn(__svc.run.RenderStepped, function()
-		__ensure_plugin_cap(false)
 		if not __cursor_enabled or not __cursor_active or overlay.Parent == nil then
 			__disconnect_cursor_render()
 			if overlay.Parent == nil then
@@ -1310,15 +1238,14 @@ local function __bind_game_cursor(screen: ScreenGui): ()
 	if __typeof(screen) ~= "Instance" or __svc.run == nil then
 		return
 	end
-	local ok_existing, existing = __pcall(screen.FindFirstChild, screen, "GameCursor")
-	if ok_existing and existing ~= nil then
+	if __cursor_overlay ~= nil and __cursor_overlay.Parent == screen then
 		return
 	end
 
 	__reset_cursor_state()
 
 	local overlay = __inst("Frame") :: Frame
-	overlay.Name = "GameCursor"
+	overlay.Name = __random_name()
 	overlay.BackgroundTransparency = 1
 	overlay.BorderSizePixel = 0
 	overlay.Size = __u2_scl(1, 1)

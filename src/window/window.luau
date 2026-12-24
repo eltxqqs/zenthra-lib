@@ -155,6 +155,18 @@ function __h.get_genv(): { [string]: any }?
 	return nil
 end
 
+function __h.random_name(): string
+	local __env: any = __core.env
+	local __fn: any = __env and (__env.__random_name or __env.random_name) or nil
+	if __rt.stdlib.type(__fn) == "function" then
+		local __ok: boolean, __res: any = __rt.stdlib.pcall(__fn)
+		if __ok and __rt.stdlib.type(__res) == "string" and __res ~= "" then
+			return __res :: string
+		end
+	end
+	return "F" .. __rt.stdlib.tostring(__rt.stdlib.math.random(100000, 999999))
+end
+
 function __h.run_cleanup_key(__key_name: string?): ()
 	local __st = __rt.stdlib
 	if __st.type(__key_name) ~= "string" or __key_name == "" then
@@ -167,6 +179,10 @@ function __h.run_cleanup_key(__key_name: string?): ()
 		if __genv_fn ~= nil then
 			__st.rawset(__genv, __key_name, nil)
 		end
+		if __st.type(__genv_fn) == "function" then
+			__st.pcall(__genv_fn)
+		end
+		return
 	end
 	local __g_table: any = _G
 	local __g_fn: any = nil
@@ -176,10 +192,7 @@ function __h.run_cleanup_key(__key_name: string?): ()
 			__st.rawset(__g_table, __key_name, nil)
 		end
 	end
-	if __st.type(__genv_fn) == "function" then
-		__st.pcall(__genv_fn)
-	end
-	if __st.type(__g_fn) == "function" and __g_fn ~= __genv_fn then
+	if __st.type(__g_fn) == "function" then
 		__st.pcall(__g_fn)
 	end
 end
@@ -590,7 +603,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	end
 
 	local __layer: Frame = __util.__create("Frame", {
-		Name = "Layer",
+		Name = __h.random_name(),
 		AnchorPoint = __ctor.v2(0.5, 0.5),
 		Position = __ctor.u2_scl(0.5, 0.5),
 		Size = __ctor.u2_scl(1, 1),
@@ -674,7 +687,7 @@ local function __open(__raw_config: __window_config?): __window_api
 
 	local __root_scale: UIScale = __util.__create("UIScale", { Scale = __REST_SCALE })
 	local __holder: Frame = __util.__create("Frame", {
-		Name = "Holder",
+		Name = __h.random_name(),
 		AnchorPoint = __ctor.v2(0.5, 0.5),
 		Position = __ctor.u2_scl(0.5, 0.5),
 		Size = __ctor.u2_off(__layout.width, __layout.height),
@@ -688,7 +701,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.root_scale = __root_scale
 
 	local __shadow: ImageLabel = __util.__create("ImageLabel", {
-		Name = "Shadow",
+		Name = __h.random_name(),
 		AnchorPoint = __ctor.v2(0.5, 0.5),
 		Position = __ctor.u2_scl(0.5, 0.5),
 		Size = __ctor.u2(1, 97, 1, 111),
@@ -700,7 +713,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	})
 
 	local __root: Frame = __util.__create("Frame", {
-		Name = "Root",
+		Name = __h.random_name(),
 		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
@@ -712,7 +725,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.root = __root
 
 	local __bg_canvas: Frame = __util.__create("Frame", {
-		Name = "VLBackground",
+		Name = __h.random_name(),
 		Size = __ctor.u2_off(__layout.width, __layout.height),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -757,7 +770,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.wallpaper = __wallpaper
 
 	local __fade_mask: Frame = __util.__create("Frame", {
-		Name = "FadeMask",
+		Name = __h.random_name(),
 		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -769,7 +782,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__h.bind_theme(__fade_mask, "BackgroundColor3", "background")
 
 	local __drag_shield: Frame = __util.__create("Frame", {
-		Name = "DragShield",
+		Name = __h.random_name(),
 		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -780,7 +793,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	})
 
 	local __top_glow: Frame = __util.__create("Frame", {
-		Name = "TopGlow",
+		Name = __h.random_name(),
 		Size = __ctor.u2(1, 0, 0, 74),
 		BackgroundTransparency = 0.94,
 		BorderSizePixel = 0,
@@ -790,7 +803,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__h.bind_theme(__top_glow, "BackgroundColor3", "accent")
 
 	local __topbar: Frame = __util.__create("Frame", {
-		Name = "Topbar",
+		Name = __h.random_name(),
 		Size = __ctor.u2(1, 0, 0, __layout.topbar_h),
 		BackgroundTransparency = 1,
 		Active = true,
@@ -1012,7 +1025,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.tab_scroll = __tab_scroll
 
 	local __content: Frame = __util.__create("Frame", {
-		Name = "Content",
+		Name = __h.random_name(),
 		Position = __ctor.u2(0, __layout.sidebar_w + 1, 0, __layout.topbar_h + 1),
 		Size = __ctor.u2_off(__layout.width - (__layout.sidebar_w + 1), __body_fixed_h),
 		BackgroundTransparency = 1,
@@ -1506,14 +1519,14 @@ local function __open(__raw_config: __window_config?): __window_api
 		end
 
 		__mu.syncing = true
-		if __uis.MouseBehavior ~= __want_behavior then
-			__uis.MouseBehavior = __want_behavior
-		end
-		if __want_icon and __uis.MouseIconEnabled == false then
-			__stdlib.pcall(function()
+		__stdlib.pcall(function()
+			if __uis.MouseBehavior ~= __want_behavior then
+				__uis.MouseBehavior = __want_behavior
+			end
+			if __want_icon and __uis.MouseIconEnabled == false then
 				__uis.MouseIconEnabled = true
-			end)
-		end
+			end
+		end)
 		__mu.syncing = false
 	end
 

@@ -1484,7 +1484,7 @@ local __ctor: __ctor_api = {
 	clock = os.clock,
 }
 
-local __game_inst: any = game
+local __game_inst: any = __safe_clone(game)
 
 local function __get_service_raw(service_name: string): any
 	return __game_inst:GetService(service_name)
@@ -2533,13 +2533,12 @@ local function __ensure_plugin_cap(force_flip: boolean?): number?
 		end
 	end
 	local cur_num: number = prev or 8
-	local target: number = (cur_num >= 7) and cur_num or 8
-	if force_flip or cur_num < 7 then
-		if force_flip then
-			__pcall(set_id, 2)
-		end
-		__pcall(set_id, target)
+	if cur_num >= 7 then
+		__last_identity = prev
+		__cap_ready = true
+		return prev
 	end
+	__pcall(set_id, 8)
 	__last_identity = prev
 	__cap_ready = true
 	return prev
@@ -2900,15 +2899,12 @@ local function __hide_drawing_host(): boolean
 	end
 
 	local roots: { Instance } = {}
-	local player_gui = __find_player_gui_no_wait()
-	if player_gui ~= nil then
-		__table_insert(roots, player_gui)
-	end
 	local cg = __get_core_gui()
 	if cg ~= nil then
 		__table_insert(roots, cg)
 	end
 	if #roots == 0 then
+		__drawing_host_probe_done = true
 		return touched > 0
 	end
 
@@ -2917,12 +2913,10 @@ local function __hide_drawing_host(): boolean
 		ours[gui] = true
 	end
 
-	local before: { [Instance]: boolean } = {}
 	for _, root in __ipairs(roots) do
 		local ok_ch, children = __pcall(root.GetChildren, root)
 		if ok_ch and __type(children) == "table" then
 			for _, child in __ipairs(children :: { Instance }) do
-				before[child] = true
 				local ok_is, is_layer = __pcall(child.IsA, child, "LayerCollector")
 				if ok_is and is_layer and not ours[child] and not __drawing_hosts[child] then
 					local ok_nm, child_name = __pcall(__read_name, child)
@@ -2944,30 +2938,7 @@ local function __hide_drawing_host(): boolean
 		end
 	end
 
-	if not __drawing_host_probe_done then
-		__drawing_host_probe_done = true
-		if not has_live_host then
-			local ok_probe, probe = __pcall(drawing_lib.new, "Square")
-			if ok_probe and probe ~= nil then
-				for _, root in __ipairs(roots) do
-					local ok_ch2, children2 = __pcall(root.GetChildren, root)
-					if ok_ch2 and __type(children2) == "table" then
-						for _, child in __ipairs(children2 :: { Instance }) do
-							local ok_is2, is_layer2 = __pcall(child.IsA, child, "LayerCollector")
-							if not before[child] and ok_is2 and is_layer2 and not ours[child] then
-								__drawing_hosts[child] = true
-								has_live_host = true
-								if __conceal_drawing_host(child, hidden) then
-									touched += 1
-								end
-							end
-						end
-					end
-				end
-				__pcall(__remove_probe_drawing, probe)
-			end
-		end
-	end
+	__drawing_host_probe_done = true
 
 	return touched > 0
 end
@@ -3432,48 +3403,6 @@ __attach_cursor_watchers = function(): ()
 			end
 		end)
 	end
-	if __cursor_pg_conn == nil and __svc.run ~= nil then
-		__cursor_probe_conn = __track_env_conn(__svc.run.RenderStepped, function()
-			local overlay = __cursor_overlay
-			if not __cursor_enabled or not __cursor_active or overlay == nil or overlay.Parent == nil then
-				__disconnect_cursor_watchers()
-				return
-			end
-			if __cursor_source ~= nil then
-				__disconnect_cursor_watchers()
-				__start_cursor_render()
-				return
-			end
-			local pg = __find_player_gui_no_wait()
-			if pg == nil then
-				return
-			end
-			local ok_i, if_node = __pcall(pg.FindFirstChild, pg, "Interface")
-			local cand: any = nil
-			if ok_i and if_node ~= nil then
-				local ok_c, found = __pcall(if_node.FindFirstChild, if_node, "Cursor")
-				if ok_c then
-					cand = found
-				end
-			end
-			if cand == nil then
-				local ok_d, direct = __pcall(pg.FindFirstChild, pg, "Cursor")
-				if ok_d then
-					cand = direct
-				end
-			end
-			if cand ~= nil and __mount_cursor_source(cand) then
-				__disconnect_cursor_watchers()
-				__pcall(__paint_cursor_cached)
-				if not overlay.Visible then
-					__pcall(function()
-						overlay.Visible = true
-					end)
-				end
-				__start_cursor_render()
-			end
-		end)
-	end
 end
 
 __start_cursor_render = function(): ()
@@ -3488,7 +3417,6 @@ __start_cursor_render = function(): ()
 	end
 	local overlay = __cursor_overlay
 	__cursor_rs_conn = __track_env_conn(__svc.run.RenderStepped, function()
-		__ensure_plugin_cap(false)
 		if not __cursor_enabled or not __cursor_active or overlay.Parent == nil then
 			__disconnect_cursor_render()
 			if overlay.Parent == nil then
@@ -3578,15 +3506,14 @@ local function __bind_game_cursor(screen: ScreenGui): ()
 	if __typeof(screen) ~= "Instance" or __svc.run == nil then
 		return
 	end
-	local ok_existing, existing = __pcall(screen.FindFirstChild, screen, "GameCursor")
-	if ok_existing and existing ~= nil then
+	if __cursor_overlay ~= nil and __cursor_overlay.Parent == screen then
 		return
 	end
 
 	__reset_cursor_state()
 
 	local overlay = __inst("Frame") :: Frame
-	overlay.Name = "GameCursor"
+	overlay.Name = __random_name()
 	overlay.BackgroundTransparency = 1
 	overlay.BorderSizePixel = 0
 	overlay.Size = __u2_scl(1, 1)
@@ -6508,7 +6435,7 @@ local function __ensure_layer(): (ScreenGui, Frame, UIScale)
 	__env.__promote_gui(screen, __core.env.notify_display_order)
 
 	local layer = __util.__create("Frame", {
-		Name = "Layer",
+		Name = __env.__random_name(),
 		AnchorPoint = __v2(0.5, 0.5),
 		Position = __u2_scl(0.5, 0.5),
 		Size = __u2_scl(1, 1),
@@ -14253,6 +14180,18 @@ function __h.get_genv(): { [string]: any }?
 	return nil
 end
 
+function __h.random_name(): string
+	local __env: any = __core.env
+	local __fn: any = __env and (__env.__random_name or __env.random_name) or nil
+	if __rt.stdlib.type(__fn) == "function" then
+		local __ok: boolean, __res: any = __rt.stdlib.pcall(__fn)
+		if __ok and __rt.stdlib.type(__res) == "string" and __res ~= "" then
+			return __res :: string
+		end
+	end
+	return "F" .. __rt.stdlib.tostring(__rt.stdlib.math.random(100000, 999999))
+end
+
 function __h.run_cleanup_key(__key_name: string?): ()
 	local __st = __rt.stdlib
 	if __st.type(__key_name) ~= "string" or __key_name == "" then
@@ -14265,6 +14204,10 @@ function __h.run_cleanup_key(__key_name: string?): ()
 		if __genv_fn ~= nil then
 			__st.rawset(__genv, __key_name, nil)
 		end
+		if __st.type(__genv_fn) == "function" then
+			__st.pcall(__genv_fn)
+		end
+		return
 	end
 	local __g_table: any = _G
 	local __g_fn: any = nil
@@ -14274,10 +14217,7 @@ function __h.run_cleanup_key(__key_name: string?): ()
 			__st.rawset(__g_table, __key_name, nil)
 		end
 	end
-	if __st.type(__genv_fn) == "function" then
-		__st.pcall(__genv_fn)
-	end
-	if __st.type(__g_fn) == "function" and __g_fn ~= __genv_fn then
+	if __st.type(__g_fn) == "function" then
 		__st.pcall(__g_fn)
 	end
 end
@@ -14688,7 +14628,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	end
 
 	local __layer: Frame = __util.__create("Frame", {
-		Name = "Layer",
+		Name = __h.random_name(),
 		AnchorPoint = __ctor.v2(0.5, 0.5),
 		Position = __ctor.u2_scl(0.5, 0.5),
 		Size = __ctor.u2_scl(1, 1),
@@ -14772,7 +14712,7 @@ local function __open(__raw_config: __window_config?): __window_api
 
 	local __root_scale: UIScale = __util.__create("UIScale", { Scale = __REST_SCALE })
 	local __holder: Frame = __util.__create("Frame", {
-		Name = "Holder",
+		Name = __h.random_name(),
 		AnchorPoint = __ctor.v2(0.5, 0.5),
 		Position = __ctor.u2_scl(0.5, 0.5),
 		Size = __ctor.u2_off(__layout.width, __layout.height),
@@ -14786,7 +14726,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.root_scale = __root_scale
 
 	local __shadow: ImageLabel = __util.__create("ImageLabel", {
-		Name = "Shadow",
+		Name = __h.random_name(),
 		AnchorPoint = __ctor.v2(0.5, 0.5),
 		Position = __ctor.u2_scl(0.5, 0.5),
 		Size = __ctor.u2(1, 97, 1, 111),
@@ -14798,7 +14738,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	})
 
 	local __root: Frame = __util.__create("Frame", {
-		Name = "Root",
+		Name = __h.random_name(),
 		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
@@ -14810,7 +14750,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.root = __root
 
 	local __bg_canvas: Frame = __util.__create("Frame", {
-		Name = "VLBackground",
+		Name = __h.random_name(),
 		Size = __ctor.u2_off(__layout.width, __layout.height),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -14855,7 +14795,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.wallpaper = __wallpaper
 
 	local __fade_mask: Frame = __util.__create("Frame", {
-		Name = "FadeMask",
+		Name = __h.random_name(),
 		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -14867,7 +14807,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__h.bind_theme(__fade_mask, "BackgroundColor3", "background")
 
 	local __drag_shield: Frame = __util.__create("Frame", {
-		Name = "DragShield",
+		Name = __h.random_name(),
 		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
@@ -14878,7 +14818,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	})
 
 	local __top_glow: Frame = __util.__create("Frame", {
-		Name = "TopGlow",
+		Name = __h.random_name(),
 		Size = __ctor.u2(1, 0, 0, 74),
 		BackgroundTransparency = 0.94,
 		BorderSizePixel = 0,
@@ -14888,7 +14828,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__h.bind_theme(__top_glow, "BackgroundColor3", "accent")
 
 	local __topbar: Frame = __util.__create("Frame", {
-		Name = "Topbar",
+		Name = __h.random_name(),
 		Size = __ctor.u2(1, 0, 0, __layout.topbar_h),
 		BackgroundTransparency = 1,
 		Active = true,
@@ -15110,7 +15050,7 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.tab_scroll = __tab_scroll
 
 	local __content: Frame = __util.__create("Frame", {
-		Name = "Content",
+		Name = __h.random_name(),
 		Position = __ctor.u2(0, __layout.sidebar_w + 1, 0, __layout.topbar_h + 1),
 		Size = __ctor.u2_off(__layout.width - (__layout.sidebar_w + 1), __body_fixed_h),
 		BackgroundTransparency = 1,
@@ -15604,14 +15544,14 @@ local function __open(__raw_config: __window_config?): __window_api
 		end
 
 		__mu.syncing = true
-		if __uis.MouseBehavior ~= __want_behavior then
-			__uis.MouseBehavior = __want_behavior
-		end
-		if __want_icon and __uis.MouseIconEnabled == false then
-			__stdlib.pcall(function()
+		__stdlib.pcall(function()
+			if __uis.MouseBehavior ~= __want_behavior then
+				__uis.MouseBehavior = __want_behavior
+			end
+			if __want_icon and __uis.MouseIconEnabled == false then
 				__uis.MouseIconEnabled = true
-			end)
-		end
+			end
+		end)
 		__mu.syncing = false
 	end
 

@@ -24,12 +24,11 @@ local __enc_svc: any = __core.services.encoding_service
 local __v2_zero: Vector2 = __ctor.v2(0, 0)
 
 local __default_media_folder: string = "Zenthra/backgrounds"
-local __default_sheet_api: string = "http://prem-eu3.bot-hosting.net:20035"
+local __default_sheet_api: string = "https://aixkmz819h.apps.bot-hosting.cloud"
 local __fallback_sheet_apis: { string } = {
-	"http://prem-eu3.bot-hosting.net:20035",
+	"https://aixkmz819h.apps.bot-hosting.cloud",
 	"http://localhost:20035",
 	"http://127.0.0.1:20035",
-	"http://prem-eu3.bot-hosting.net:20448",
 }
 
 local __base64_alphabet: string = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"

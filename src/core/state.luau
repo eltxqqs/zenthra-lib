@@ -147,7 +147,7 @@ local __icons_data: { [string]: __types.__icon_entry } = {}
 local __media_slot: __types.__media_module = {}
 
 local __version: string = "1.0.0"
-local __sheet_api_url: string = "http://prem-eu3.bot-hosting.net:20035"
+local __sheet_api_url: string = "https://aixkmz819h.apps.bot-hosting.cloud"
 local __media_folder: string = "Zenthra/backgrounds"
 
 local __core: __core_bus = {

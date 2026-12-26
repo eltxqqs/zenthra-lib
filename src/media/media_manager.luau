@@ -1295,9 +1295,9 @@ local function __play_pages(__assets: { string }, __meta: __media_meta, __window
 		return
 	end
 
-	local __cell_w: number = __st.tonumber(__meta_any.cellW or __meta_any.frame_w) or 0
-	local __cell_h: number = __st.tonumber(__meta_any.cellH or __meta_any.frame_h) or 0
-	local __cols: number = __st.math.max(1, __st.tonumber(__meta_any.cols) or 1)
+	local __cell_w: number = __st.math.max(0, __st.math.floor((__st.tonumber(__meta_any.cellW or __meta_any.frame_w) or 0) + 0.5))
+	local __cell_h: number = __st.math.max(0, __st.math.floor((__st.tonumber(__meta_any.cellH or __meta_any.frame_h) or 0) + 0.5))
+	local __cols: number = __st.math.max(1, __st.math.floor((__st.tonumber(__meta_any.cols) or 1) + 0.5))
 	local __counts_tbl: { number }? = __meta_any.counts
 
 	local __frames: { __frame_entry } = __st.table.create(__total_count)
@@ -1306,9 +1306,11 @@ local function __play_pages(__assets: { string }, __meta: __media_meta, __window
 		local __per_page: number = (if __counts_tbl ~= nil then __counts_tbl[__page_idx] else nil) or __total_count
 		for __index = 0, __per_page - 1 do
 			__written += 1
+			local __ox: number = __st.math.floor((__index % __cols) * __cell_w + 0.5)
+			local __oy: number = __st.math.floor(__st.math.floor(__index / __cols) * __cell_h + 0.5)
 			__frames[__written] = {
 				__asset,
-				__ctor.v2((__index % __cols) * __cell_w, __st.math.floor(__index / __cols) * __cell_h),
+				__ctor.v2(__ox, __oy),
 			}
 			if __written >= __total_count then
 				break

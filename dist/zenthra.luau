@@ -13304,9 +13304,9 @@ local function __play_pages(__assets: { string }, __meta: __media_meta, __window
 		return
 	end
 
-	local __cell_w: number = __st.tonumber(__meta_any.cellW or __meta_any.frame_w) or 0
-	local __cell_h: number = __st.tonumber(__meta_any.cellH or __meta_any.frame_h) or 0
-	local __cols: number = __st.math.max(1, __st.tonumber(__meta_any.cols) or 1)
+	local __cell_w: number = __st.math.max(0, __st.math.floor((__st.tonumber(__meta_any.cellW or __meta_any.frame_w) or 0) + 0.5))
+	local __cell_h: number = __st.math.max(0, __st.math.floor((__st.tonumber(__meta_any.cellH or __meta_any.frame_h) or 0) + 0.5))
+	local __cols: number = __st.math.max(1, __st.math.floor((__st.tonumber(__meta_any.cols) or 1) + 0.5))
 	local __counts_tbl: { number }? = __meta_any.counts
 
 	local __frames: { __frame_entry } = __st.table.create(__total_count)
@@ -13315,9 +13315,11 @@ local function __play_pages(__assets: { string }, __meta: __media_meta, __window
 		local __per_page: number = (if __counts_tbl ~= nil then __counts_tbl[__page_idx] else nil) or __total_count
 		for __index = 0, __per_page - 1 do
 			__written += 1
+			local __ox: number = __st.math.floor((__index % __cols) * __cell_w + 0.5)
+			local __oy: number = __st.math.floor(__st.math.floor(__index / __cols) * __cell_h + 0.5)
 			__frames[__written] = {
 				__asset,
-				__ctor.v2((__index % __cols) * __cell_w, __st.math.floor(__index / __cols) * __cell_h),
+				__ctor.v2(__ox, __oy),
 			}
 			if __written >= __total_count then
 				break
@@ -14746,10 +14748,11 @@ local function __open(__raw_config: __window_config?): __window_api
 	__win.Root = __root
 	__win.root = __root
 
-	local __bg_canvas: Frame = __util.__create("Frame", {
+	local __bg_canvas: CanvasGroup = __util.__create("CanvasGroup", {
 		Name = __h.random_name(),
 		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 1,
+		GroupTransparency = 0,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
 		Active = false,
@@ -14762,7 +14765,9 @@ local function __open(__raw_config: __window_config?): __window_api
 
 	local __bg_video: VideoFrame = __util.__create("VideoFrame", {
 		Name = "Video",
-		Size = __ctor.u2_scl(1, 1),
+		AnchorPoint = __ctor.v2(0.5, 0.5),
+		Position = __ctor.u2_scl(0.5, 0.5),
+		Size = __ctor.u2_off(__layout.width, __layout.height),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Active = false,
@@ -14777,7 +14782,9 @@ local function __open(__raw_config: __window_config?): __window_api
 
 	local __wallpaper: ImageLabel = __util.__create("ImageLabel", {
 		Name = "Image",
-		Size = __ctor.u2_scl(1, 1),
+		AnchorPoint = __ctor.v2(0.5, 0.5),
+		Position = __ctor.u2_scl(0.5, 0.5),
+		Size = __ctor.u2_off(__layout.width, __layout.height),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		Active = false,
@@ -14787,7 +14794,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		Visible = true,
 		ZIndex = 2,
 		Parent = __bg_canvas,
-	}, { __util.__corner(13) })
+	})
 	__win.Wallpaper = __wallpaper
 	__win.wallpaper = __wallpaper
 
@@ -14972,6 +14979,13 @@ local function __open(__raw_config: __window_config?): __window_api
 	__h.bind_theme(__top_divider, "BackgroundColor3", "border")
 
 	local __body_fixed_h: number = __layout.height - (__layout.topbar_h + 1)
+	local __sidebar_fade: NumberSequence = __ctor.number_sequence.new({
+		__ctor.number_sequence_keypoint.new(0, 0.1),
+		__ctor.number_sequence_keypoint.new(0.48, 0.4),
+		__ctor.number_sequence_keypoint.new(0.94, 0.7),
+		__ctor.number_sequence_keypoint.new(0.968, 1),
+		__ctor.number_sequence_keypoint.new(1, 1),
+	})
 	local __sidebar: Frame = __util.__create("Frame", {
 		Name = "Sidebar",
 		Position = __ctor.u2(0, 0, 0, __layout.topbar_h + 1),
@@ -14980,7 +14994,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		BorderSizePixel = 0,
 		ZIndex = 4,
 		Parent = __root,
-	}, { __util.__gradient(nil, __util.__fade(0.1, 0.4, 0.7), 90) })
+	}, { __util.__gradient(nil, __sidebar_fade, 90) })
 	__h.bind_theme(__sidebar, "BackgroundColor3", "surface")
 	__win.Sidebar = __sidebar
 	__win.sidebar = __sidebar
@@ -15675,8 +15689,11 @@ local function __open(__raw_config: __window_config?): __window_api
 			__shadow.Visible = true
 			__h.call_media("__set_internal_paused", "__set_internal_paused", false, __win)
 		else
-			__bg_video.Visible = false
+			__sidebar.Visible = false
+			__content.Visible = false
 			__top_divider.Visible = false
+			__bg_video.Visible = false
+			__h.call_media("__set_internal_paused", "__set_internal_paused", true, __win)
 		end
 		__anim.size_tw = __util.__tween(__holder, { Size = __rest_size() }, 0.34)
 		__anim.glow_tw = __util.__tween(__top_glow, { Size = __glow_rest_size() }, 0.34)
@@ -15686,12 +15703,9 @@ local function __open(__raw_config: __window_config?): __window_api
 			if __state_val then 0.2 else 0.34
 		)
 		if __state_val then
-			__stdlib.task.delay(0.36, function()
+			__stdlib.task.delay(0.22, function()
 				if __anim.min_token == __tok and __minimized and not __win._destroying then
-					__sidebar.Visible = false
-					__content.Visible = false
 					__shadow.Visible = false
-					__h.call_media("__set_internal_paused", "__set_internal_paused", true, __win)
 				end
 			end)
 		end
@@ -15715,8 +15729,11 @@ local function __open(__raw_config: __window_config?): __window_api
 			__stdlib.pcall(__anim.glow_tw.Cancel, __anim.glow_tw)
 			__anim.glow_tw = nil
 		end
+		__sidebar.Visible = false
+		__content.Visible = false
 		__top_divider.Visible = false
 		__bg_video.Visible = false
+		__h.call_media("__set_internal_paused", "__set_internal_paused", true, __win)
 		__anim.size_tw = __util.__tween(__holder, { Size = __rest_size() }, 0.3)
 		__anim.glow_tw = __util.__tween(__top_glow, { Size = __glow_rest_size() }, 0.3)
 	end
@@ -15742,13 +15759,13 @@ local function __open(__raw_config: __window_config?): __window_api
 				__top_divider.Visible = true
 				__sidebar.Visible = true
 				__content.Visible = true
-				__top_glow.Size = __glow_rest_size()
 				__h.call_media("__set_internal_paused", "__set_internal_paused", false, __win)
 			end
 			__holder.Visible = true
 			__shadow.Visible = true
 			__holder.Size = __rest_size()
 			__shadow.Size = __shadow_rest()
+			__top_glow.Size = __glow_rest_size()
 			__h.call_media("__set_paused", "SetPaused", false)
 
 			local __rp: UDim2 = __anim.rest_pos
@@ -15812,14 +15829,12 @@ local function __open(__raw_config: __window_config?): __window_api
 			if __win.Open and __holder.Visible then
 				__set_visible(__win, false)
 			else
-				__minimized = false
 				__set_visible(__win, true)
 			end
 			return
 		end
 
 		if not __win.Open or not __holder.Visible then
-			__minimized = false
 			__set_visible(__win, true)
 			return
 		end

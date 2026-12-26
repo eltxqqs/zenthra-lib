@@ -726,7 +726,7 @@ local function __open(__raw_config: __window_config?): __window_api
 
 	local __bg_canvas: Frame = __util.__create("Frame", {
 		Name = __h.random_name(),
-		Size = __ctor.u2_off(__layout.width, __layout.height),
+		Size = __ctor.u2_scl(1, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ClipsDescendants = true,
@@ -799,7 +799,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		BorderSizePixel = 0,
 		ZIndex = 3,
 		Parent = __root,
-	}, { __util.__gradient(nil, __util.__fade(0, 0.45, 1, 1), 90) })
+	}, { __util.__corner(13), __util.__gradient(nil, __util.__fade(0, 0.45, 1, 1), 90) })
 	__h.bind_theme(__top_glow, "BackgroundColor3", "accent")
 
 	local __topbar: Frame = __util.__create("Frame", {
@@ -1041,6 +1041,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		shadow_tw: Tween?,
 		pos_tw: Tween?,
 		size_tw: Tween?,
+		glow_tw: Tween?,
 		vis_token: number,
 		min_token: number,
 		rest_pos: UDim2,
@@ -1049,6 +1050,7 @@ local function __open(__raw_config: __window_config?): __window_api
 		shadow_tw = nil,
 		pos_tw = nil,
 		size_tw = nil,
+		glow_tw = nil,
 		vis_token = 0,
 		min_token = 0,
 		rest_pos = __holder.Position,
@@ -1380,6 +1382,10 @@ local function __open(__raw_config: __window_config?): __window_api
 		return __ctor.u2_off(__w, __layout.topbar_h)
 	end
 
+	local function __glow_rest_size(): UDim2
+		return __ctor.u2(1, 0, 0, if __minimized then __layout.topbar_h else 74)
+	end
+
 	local function __shadow_rest(): UDim2
 		return __ctor.u2(1, 97, 1, 111)
 	end
@@ -1613,6 +1619,14 @@ local function __open(__raw_config: __window_config?): __window_api
 			__stdlib.pcall(__anim.pos_tw.Cancel, __anim.pos_tw)
 			__anim.pos_tw = nil
 		end
+		if __anim.size_tw ~= nil then
+			__stdlib.pcall(__anim.size_tw.Cancel, __anim.size_tw)
+			__anim.size_tw = nil
+		end
+		if __anim.glow_tw ~= nil then
+			__stdlib.pcall(__anim.glow_tw.Cancel, __anim.glow_tw)
+			__anim.glow_tw = nil
+		end
 	end
 
 	local function __set_minimized(__state_val: boolean): ()
@@ -1624,14 +1638,27 @@ local function __open(__raw_config: __window_config?): __window_api
 			__stdlib.pcall(__anim.size_tw.Cancel, __anim.size_tw)
 			__anim.size_tw = nil
 		end
+		if __anim.glow_tw ~= nil then
+			__stdlib.pcall(__anim.glow_tw.Cancel, __anim.glow_tw)
+			__anim.glow_tw = nil
+		end
+		if __anim.shadow_tw ~= nil then
+			__stdlib.pcall(__anim.shadow_tw.Cancel, __anim.shadow_tw)
+			__anim.shadow_tw = nil
+		end
 		if not __state_val then
+			__top_divider.Visible = true
 			__sidebar.Visible = true
 			__content.Visible = true
 			__shadow.Visible = true
 			__h.call_media("__set_internal_paused", "__set_internal_paused", false, __win)
+		else
+			__bg_video.Visible = false
+			__top_divider.Visible = false
 		end
 		__anim.size_tw = __util.__tween(__holder, { Size = __rest_size() }, 0.34)
-		__util.__tween(
+		__anim.glow_tw = __util.__tween(__top_glow, { Size = __glow_rest_size() }, 0.34)
+		__anim.shadow_tw = __util.__tween(
 			__shadow,
 			{ ImageTransparency = if __state_val then 1 else 0.45 },
 			if __state_val then 0.2 else 0.34
@@ -1662,7 +1689,14 @@ local function __open(__raw_config: __window_config?): __window_api
 			__stdlib.pcall(__anim.size_tw.Cancel, __anim.size_tw)
 			__anim.size_tw = nil
 		end
+		if __anim.glow_tw ~= nil then
+			__stdlib.pcall(__anim.glow_tw.Cancel, __anim.glow_tw)
+			__anim.glow_tw = nil
+		end
+		__top_divider.Visible = false
+		__bg_video.Visible = false
 		__anim.size_tw = __util.__tween(__holder, { Size = __rest_size() }, 0.3)
+		__anim.glow_tw = __util.__tween(__top_glow, { Size = __glow_rest_size() }, 0.3)
 	end
 
 	local function __set_visible(__first: any, __second: any?): ()
@@ -1683,8 +1717,10 @@ local function __open(__raw_config: __window_config?): __window_api
 				__anim.min_token += 1
 				__minimized = false
 				__apply_compact_chrome()
+				__top_divider.Visible = true
 				__sidebar.Visible = true
 				__content.Visible = true
+				__top_glow.Size = __glow_rest_size()
 				__h.call_media("__set_internal_paused", "__set_internal_paused", false, __win)
 			end
 			__holder.Visible = true
